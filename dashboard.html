@@ -80,7 +80,6 @@
             margin-bottom: 20px;
         }
         
-        /* FIX: Tabelle breiter machen und Zeilenumbrüche verhindern */
         .data-table { 
             width: 100%; 
             border-collapse: collapse; 
@@ -93,18 +92,36 @@
             padding: 12px 15px; 
             text-align: left; 
             border-bottom: 1px solid var(--border); 
-            white-space: nowrap; /* Verhindert Zeilenumbrüche in Zellen */
+            white-space: nowrap;
         }
 
         /* Spezifische Anpassung nur für die Bestellungen-Tabelle */
-        #lf-table th, #lf-table td {
-            padding: 10px 8px;
-            font-size: 0.9em;
+        #lf-table {
+            table-layout: fixed;
         }
-        #lf-table th:nth-child(6), #lf-table td:nth-child(6) { /* Rabatt-Spalte */
-            max-width: 90px;
+        #lf-table th, #lf-table td {
+            padding: 8px 6px;
+            font-size: 0.85em;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+        #lf-table th:nth-child(1), #lf-table td:nth-child(1) { width: 85px; }  /* ID */
+        #lf-table th:nth-child(2), #lf-table td:nth-child(2) { width: 110px; } /* Kunde */
+        #lf-table th:nth-child(3), #lf-table td:nth-child(3) { width: auto; }  /* Items */
+        #lf-table th:nth-child(4), #lf-table td:nth-child(4) { width: 75px; }  /* Option */
+        #lf-table th:nth-child(5), #lf-table td:nth-child(5) { width: 85px; }  /* Preis */
+        #lf-table th:nth-child(6), #lf-table td:nth-child(6) { width: 80px; }  /* Rabatt */
+        #lf-table th:nth-child(7), #lf-table td:nth-child(7) { width: 120px; } /* Deadline */
+        #lf-table th:nth-child(8), #lf-table td:nth-child(8) { width: 125px; } /* Status */
+        #lf-table th:nth-child(9), #lf-table td:nth-child(9) { width: 105px; } /* Bezahlung */
+        #lf-table th:nth-child(10), #lf-table td:nth-child(10) { width: 165px; overflow: visible; } /* Aktionen */
+
+        #lf-table .row-actions {
+            gap: 4px;
+        }
+        #lf-table .row-actions button {
+            padding: 4px 6px;
+            font-size: 0.9em;
         }
 
         .view { 
@@ -430,7 +447,7 @@
                 </div>
                 
                 <div class="table-responsive">
-                    <table class="data-table" id="lf-table">
+                    <table class="data-table">
                         <thead>
                             <tr>
                                 <th>Code</th>
@@ -489,7 +506,7 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table class="data-table">
+                    <table class="data-table" id="lf-table">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -1122,9 +1139,71 @@
         });
 
         window.actionDeleteRabatt = function(c) { if(!confirm(`Code "${c}" löschen?`)) return; push(ref(db, 'dashboard_commands'), { action: "rabatt_delete", name: c }); }
-        window.openCreateRabattModal = function() { /* Logik hier einfügen (wie zuvor) */ closeModal('create-rabatt-modal'); }
-        window.openEditRabattModal = function(c) { /* Logik hier einfügen (wie zuvor) */ closeModal('create-rabatt-modal'); }
-        window.actionSaveRabatt = function() { /* Logik hier einfügen (wie zuvor) */ closeModal('create-rabatt-modal'); }
+        window.openCreateRabattModal = function() {
+            editingRabattCode = null;
+            document.getElementById('rabatt-modal-title').textContent = '➕ Neuen Rabattcode erstellen';
+            document.getElementById('rabatt-submit-btn').textContent = 'Erstellen';
+            const nameInput = document.getElementById('new-rabatt-name');
+            nameInput.value = '';
+            nameInput.readOnly = false;
+            document.getElementById('new-rabatt-reduktion').value = '10';
+            document.getElementById('new-rabatt-von').value = '';
+            document.getElementById('new-rabatt-bis').value = '';
+            document.getElementById('new-rabatt-tage').value = '';
+            document.getElementById('new-rabatt-zeit-von').value = '';
+            document.getElementById('new-rabatt-zeit-bis').value = '';
+            document.getElementById('new-rabatt-aufschlag-faktor').value = '1.0';
+            document.getElementById('new-rabatt-bw-faktor').value = '1.0';
+            document.getElementById('new-rabatt-aufschlag-additiv').value = '0';
+            document.getElementById('new-rabatt-prioritaet').value = '0';
+            document.getElementById('create-rabatt-modal').style.display = 'flex';
+        }
+
+        window.openEditRabattModal = function(c) {
+            const d = currentRabattData[c];
+            if (!d) return;
+            editingRabattCode = c;
+            document.getElementById('rabatt-modal-title').textContent = '✏️ Rabattcode bearbeiten';
+            document.getElementById('rabatt-submit-btn').textContent = 'Speichern';
+            const nameInput = document.getElementById('new-rabatt-name');
+            nameInput.value = c;
+            nameInput.readOnly = true;
+            document.getElementById('new-rabatt-reduktion').value = d.reduktion || 0;
+            document.getElementById('new-rabatt-von').value = tsToDatetimeLocal(d.gueltig_von);
+            document.getElementById('new-rabatt-bis').value = tsToDatetimeLocal(d.gueltig_bis);
+            document.getElementById('new-rabatt-tage').value = Array.isArray(d.wochentage) ? d.wochentage.join(',') : (d.wochentage || '');
+            document.getElementById('new-rabatt-zeit-von').value = d.uhrzeit_von || '';
+            document.getElementById('new-rabatt-zeit-bis').value = d.uhrzeit_bis || '';
+            document.getElementById('new-rabatt-aufschlag-faktor').value = d.aufschlag_faktor ?? 1.0;
+            document.getElementById('new-rabatt-bw-faktor').value = d.bestellwert_faktor ?? 1.0;
+            document.getElementById('new-rabatt-aufschlag-additiv').value = d.aufschlag_additiv ?? 0;
+            document.getElementById('new-rabatt-prioritaet').value = d.prioritaet ?? 0;
+            document.getElementById('create-rabatt-modal').style.display = 'flex';
+        }
+
+        window.actionSaveRabatt = function() {
+            const name = document.getElementById('new-rabatt-name').value.trim().toUpperCase();
+            if (!name) return alert("Bitte einen Code eingeben.");
+            const vonVal = document.getElementById('new-rabatt-von').value;
+            const bisVal = document.getElementById('new-rabatt-bis').value;
+            const tageVal = document.getElementById('new-rabatt-tage').value.trim();
+
+            push(ref(db, 'dashboard_commands'), {
+                action: editingRabattCode ? "rabatt_edit" : "rabatt_create",
+                name: name,
+                reduktion: parseFloat(document.getElementById('new-rabatt-reduktion').value) || 0,
+                gueltig_von: vonVal ? Math.floor(new Date(vonVal).getTime() / 1000) : null,
+                gueltig_bis: bisVal ? Math.floor(new Date(bisVal).getTime() / 1000) : null,
+                wochentage: tageVal ? tageVal.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x)) : [],
+                uhrzeit_von: document.getElementById('new-rabatt-zeit-von').value.trim() || null,
+                uhrzeit_bis: document.getElementById('new-rabatt-zeit-bis').value.trim() || null,
+                aufschlag_faktor: parseFloat(document.getElementById('new-rabatt-aufschlag-faktor').value) || 1.0,
+                bestellwert_faktor: parseFloat(document.getElementById('new-rabatt-bw-faktor').value) || 1.0,
+                aufschlag_additiv: parseFloat(document.getElementById('new-rabatt-aufschlag-additiv').value) || 0,
+                prioritaet: parseInt(document.getElementById('new-rabatt-prioritaet').value) || 0
+            });
+            closeModal('create-rabatt-modal');
+        }
 
         // ==========================================
         // LIEFERANDO
@@ -1245,7 +1324,6 @@
                 if (!isPaid && o.status !== 'abgelehnt') act += `<button class="btn-primary btn-icon" onclick="actionMarkPaidLieferando('${o.id}')">💶</button>`;
                 act += `<button class="btn-icon" onclick="openLieferandoDetail('${o.id}')" style="background: var(--border);">👁️</button><button class="btn-danger btn-icon" onclick="actionDeleteLieferando('${o.id}')">🗑️</button>`;
 
-                // FIX: Bezahlungs-Badge wiederhergestellt
                 let payBadge = isPaid 
                     ? '<span class="badge badge-success">✅ Bezahlt</span>' 
                     : '<span class="badge badge-warning">⏳ Ausstehend</span>';
@@ -1253,7 +1331,7 @@
                 const tr = document.createElement('tr');
                 tr.setAttribute('data-status', o.status);
                 tr.setAttribute('data-search', `${o.id} ${o.user_name} ${o.ingame} ${o.rabatt_code||''}`.toLowerCase());
-                tr.innerHTML = `<td style="font-family: monospace; color: var(--primary); font-weight: bold;">${o.id}</td><td><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;">${(o.items_text||'').substring(0,30)}...</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td>${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${payBadge}</td><td><div class="row-actions">${act}</div></td>`;
+                tr.innerHTML = `<td style="font-family: monospace; color: var(--primary); font-weight: bold;">${o.id}</td><td title="${o.user_name||'?'}"><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;" title="${o.items_text||''}">${o.items_text||'-'}</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td title="${o.rabatt_code||'-'}">${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${payBadge}</td><td><div class="row-actions">${act}</div></td>`;
                 tbody.appendChild(tr);
             });
             filterLieferando();
@@ -1268,7 +1346,23 @@
             });
         }
 
-        window.openLieferandoDetail = function(id) { /* Logik hier einfügen (wie zuvor) */ }
+        window.openLieferandoDetail = function(id) {
+            const o = currentLieferandoOrders.find(x => String(x.id) === String(id));
+            if (!o) return;
+            document.getElementById('lf-detail-title').textContent = `🛒 Bestellung #${o.id}`;
+            document.getElementById('lf-detail-body').innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px;">
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Kunde:</span><br><b>${o.user_name || '-'}</b> (${o.ingame || '-'})</div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Option & Lieferort:</span><br><b>${o.lieferung_oder_abholung || '-'}</b> · ${o.lieferort || '-'}</div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Preis & Trinkgeld:</span><br><b>${formatCoins(o.endpreis)}</b> (+${formatCoins(o.trinkgeld)})</div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Rabattcode & Deadline:</span><br><b>${o.rabatt_code || 'Keiner'}</b> · ${o.deadline || '-'}</div>
+                </div>
+                <label style="color: var(--primary); font-weight: bold;">Bestellte Items:</label>
+                <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); white-space: pre-wrap; font-family: monospace; font-size: 0.9em; max-height: 250px; overflow-y: auto;">${o.items_text || 'Keine Items angegeben.'}</div>
+            `;
+            document.getElementById('lf-detail-actions').innerHTML = `<button onclick="closeModal('lf-detail-modal')" style="background: var(--border); color: var(--text);">Schließen</button>`;
+            document.getElementById('lf-detail-modal').style.display = 'flex';
+        }
         window.openAcceptLieferandoModal = function(id) { activeLieferandoOrder = id; document.getElementById('lf-accept-order-id').textContent = id; document.getElementById('lf-accept-deadline').value = ''; document.getElementById('lf-accept-lieferort').value = ''; document.getElementById('lf-accept-modal').style.display = 'flex'; }
         window.actionAcceptLieferando = function() { push(ref(db, 'dashboard_commands'), { action: "lieferando_accept", order_id: activeLieferandoOrder, deadline: document.getElementById('lf-accept-deadline').value.trim()||'—', lieferort: document.getElementById('lf-accept-lieferort').value.trim()||'Wird nachgereicht' }); closeModal('lf-accept-modal'); }
         window.openTipModal = function(id) { activeLieferandoOrder = id; document.getElementById('lf-tip-order-id').textContent = id; document.getElementById('lf-tip-amount').value = ''; document.getElementById('lf-tip-modal').style.display = 'flex'; }
