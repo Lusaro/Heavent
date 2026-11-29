@@ -65,25 +65,9 @@
         
         .main-content { 
             flex: 1; 
-            min-width: 0; /* NEU: Verhindert, dass der Container durch breite Inhalte aufgebläht wird */
             padding: 30px; 
             overflow-y: auto; 
-            overflow-x: hidden; /* NEU: Verhindert den horizontalen Scrollbalken für die ganze Seite */
             position: relative; 
-        }
-
-        /* NEU: Container für die Tabellen */
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-        
-        .table-responsive .data-table {
-            border: none; /* Rahmen kommt vom Container */
-            margin-bottom: 0;
         }
 
         .view { 
@@ -408,25 +392,22 @@
                         <button onclick="syncRabatte()">🔄 Aktualisieren</button>
                     </div>
                 </div>
-                
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Code</th>
-                                <th>Rabatt</th>
-                                <th>Optionen</th>
-                                <th>Gültig bis</th>
-                                <th>Nutzungen</th>
-                                <th>Status</th>
-                                <th style="text-align: right;">Aktionen</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rabatt-tbody">
-                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Rabatt</th>
+                            <th>Optionen</th>
+                            <th>Gültig bis</th>
+                            <th>Nutzungen</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rabatt-tbody">
+                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- ============ VIEW: LIEFERANDO ============ -->
@@ -468,27 +449,25 @@
                     </select>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Kunde</th>
-                                <th>Items</th>
-                                <th>Option</th>
-                                <th>Preis</th>
-                                <th>Rabatt</th>
-                                <th>Deadline</th>
-                                <th>Status</th>
-                                <th>Bezahlung</th>
-                                <th style="text-align: right;">Aktionen</th>
-                            </tr>
-                        </thead>
-                        <tbody id="lf-tbody">
-                            <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Kunde</th>
+                            <th>Items</th>
+                            <th>Option</th>
+                            <th>Preis</th>
+                            <th>Rabatt</th>
+                            <th>Deadline</th>
+                            <th>Status</th>
+                            <th>Bezahlung</th>
+                            <th style="text-align: right;">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lf-tbody">
+                        <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- ============ VIEW: CREATORS (NEU) ============ -->
@@ -510,24 +489,22 @@
 
                 <input type="text" id="cr-search" class="search-bar" placeholder="🔍 Suche nach Name, ID oder Code..." oninput="filterCreators()">
 
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Creator / ID</th>
-                                <th>Code</th>
-                                <th>Tier</th>
-                                <th>Status</th>
-                                <th>Guthaben</th>
-                                <th>Verdient / Eingelöst</th>
-                                <th style="text-align: right;">Aktionen</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cr-tbody">
-                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Creator / ID</th>
+                            <th>Code</th>
+                            <th>Tier</th>
+                            <th>Status</th>
+                            <th>Guthaben</th>
+                            <th>Verdient / Eingelöst</th>
+                            <th style="text-align: right;">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cr-tbody">
+                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- ============ VIEW: TODOS & MEETINGS ============ -->
@@ -1528,4 +1505,37 @@
         window.openTodoModal = function() { document.getElementById('todo-title').value=''; document.getElementById('todo-desc').value=''; document.getElementById('todo-priority').value='Niedrig'; document.getElementById('todo-modal').style.display='flex'; }
         window.actionCreateTodo = function() { const t = document.getElementById('todo-title').value.trim(); if(!t) return; push(ref(db, 'dashboard_commands'), { action: "todo_create", title: t, description: document.getElementById('todo-desc').value.trim(), priority: document.getElementById('todo-priority').value }); closeModal('todo-modal'); }
         window.actionToggleTodo = function(id) { push(ref(db, 'dashboard_commands'), { action: "todo_toggle", todo_id: id }); }
-        window.actionDeleteTodo = function(id) { if(!confirm('Löschen?')) return;
+        window.actionDeleteTodo = function(id) { if(!confirm('Löschen?')) return; push(ref(db, 'dashboard_commands'), { action: "todo_delete", todo_id: id }); }
+
+        window.openMeetingModal = function() {
+            document.getElementById('meeting-title').value = '';
+            document.getElementById('meeting-date').value = new Date().toISOString().slice(0, 10);
+            const sel = document.getElementById('meeting-todo-selection');
+            const open = Object.entries(currentTodos).filter(([id, t]) => t.status === 'open');
+            if (!open.length) sel.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9em;">Keine offenen Aufgaben.</p>';
+            else {
+                sel.innerHTML = '';
+                open.forEach(([id, t]) => {
+                    const l = document.createElement('label');
+                    l.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 0.9em;';
+                    l.innerHTML = `<input type="checkbox" value="${t.title}" class="meeting-todo-check"> ${t.title}`;
+                    sel.appendChild(l);
+                });
+            }
+            document.getElementById('meeting-modal').style.display = 'flex';
+        }
+
+        window.actionCreateMeeting = function() {
+            const t = document.getElementById('meeting-title').value.trim();
+            const d = document.getElementById('meeting-date').value;
+            if (!t) return alert("Titel fehlt.");
+            const todos = [];
+            document.querySelectorAll('.meeting-todo-check:checked').forEach(cb => todos.push(cb.value));
+            push(ref(db, 'dashboard_commands'), { action: "meeting_create", title: t, date: d, todos: todos });
+            closeModal('meeting-modal');
+        }
+
+        window.actionDeleteMeeting = function(id) { if(!confirm('Löschen?')) return; push(ref(db, 'dashboard_commands'), { action: "meeting_delete", meeting_id: id }); }
+    </script>
+</body>
+</html>
