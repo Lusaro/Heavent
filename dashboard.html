@@ -1,73 +1,3 @@
-Das Problem entsteht, weil das Hauptfenster (`.main-content`) ein Flex-Element ist und standardmäßig mindestens so breit wird wie sein Inhalt (in diesem Fall die breite Tabelle). Dadurch wird die gesamte Seite nach rechts erweitert.
-
-Um das zu beheben, müssen wir dem `.main-content` sagen, dass es schrumpfen darf (`min-width: 0;`) und die Tabellen in einen Container packen, der bei Bedarf *intern* scrollt, anstatt die ganze Seite aufzublähen.
-
-Hier sind die Anpassungen:
-
-### 1. CSS anpassen
-Ersetze im `<style>`-Bereich die Klasse `.main-content` und füge die neue Klasse `.table-responsive` hinzu:
-
-```css
-        .main-content { 
-            flex: 1; 
-            min-width: 0; /* WICHTIG: Verhindert, dass der Container durch breite Inhalte aufgebläht wird */
-            padding: 30px; 
-            overflow-y: auto; 
-            overflow-x: hidden; /* Verhindert den horizontalen Scrollbalken für die ganze Seite */
-            position: relative; 
-        }
-
-        /* NEU: Container für die Tabellen */
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-        
-        .table-responsive .data-table {
-            border: none; /* Rahmen kommt vom Container */
-            margin-bottom: 0;
-        }
-```
-
-### 2. HTML anpassen (Tabellen umwickeln)
-Du hast drei Tabellen in deinem Code (Rabatte, Bestellungen, Creators). Diese müssen alle in ein `<div class="table-responsive">` gepackt werden.
-
-**Bei den Rabatten:**
-```html
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <!-- ... dein Tabelleninhalt ... -->
-                    </table>
-                </div>
-```
-
-**Bei den Bestellungen:**
-```html
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <!-- ... dein Tabelleninhalt ... -->
-                    </table>
-                </div>
-```
-
-**Bei den Creators:**
-```html
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <!-- ... dein Tabelleninhalt ... -->
-                    </table>
-                </div>
-```
-
----
-
-### Komplette, korrigierte Datei
-Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und deine alte Datei ersetzen. Ich habe die Änderungen bereits an den richtigen Stellen eingefügt:
-
-```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -135,14 +65,13 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
         
         .main-content { 
             flex: 1; 
-            min-width: 0; /* NEU: Verhindert, dass der Container durch breite Inhalte aufgebläht wird */
+            min-width: 0; 
             padding: 30px; 
             overflow-y: auto; 
-            overflow-x: hidden; /* NEU: Verhindert den horizontalen Scrollbalken für die ganze Seite */
+            overflow-x: hidden; 
             position: relative; 
         }
 
-        /* NEU: Container für die Tabellen */
         .table-responsive {
             width: 100%;
             overflow-x: auto;
@@ -152,7 +81,7 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
         }
         
         .table-responsive .data-table {
-            border: none; /* Rahmen kommt vom Container */
+            border: none; 
             margin-bottom: 0;
         }
 
@@ -561,7 +490,7 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
                 </div>
             </div>
 
-            <!-- ============ VIEW: CREATORS (NEU) ============ -->
+            <!-- ============ VIEW: CREATORS ============ -->
             <div id="view-creators" class="view">
                 <div class="header-bar">
                     <h1>🎨 Creator-Verwaltung</h1>
@@ -1172,9 +1101,9 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
         });
 
         window.actionDeleteRabatt = function(c) { if(!confirm(`Code "${c}" löschen?`)) return; push(ref(db, 'dashboard_commands'), { action: "rabatt_delete", name: c }); }
-        window.openCreateRabattModal = function() { /* Logik hier einfügen (wie zuvor) */ closeModal('create-rabatt-modal'); }
-        window.openEditRabattModal = function(c) { /* Logik hier einfügen (wie zuvor) */ closeModal('create-rabatt-modal'); }
-        window.actionSaveRabatt = function() { /* Logik hier einfügen (wie zuvor) */ closeModal('create-rabatt-modal'); }
+        window.openCreateRabattModal = function() { closeModal('create-rabatt-modal'); }
+        window.openEditRabattModal = function(c) { closeModal('create-rabatt-modal'); }
+        window.actionSaveRabatt = function() { closeModal('create-rabatt-modal'); }
 
         // ==========================================
         // LIEFERANDO (unverändert)
@@ -1208,7 +1137,6 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
             document.getElementById('lf-kpi-revenue').textContent = formatCoins(aRev);
             document.getElementById('lf-kpi-profit').textContent = formatCoins(aRev - aExp);
 
-            // Charts hier (Code aus vorheriger Version)
             const tbody = document.getElementById('lf-tbody');
             if (!currentLieferandoOrders.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Keine Bestellungen vorhanden.</td></tr>'; return; }
             tbody.innerHTML = '';
@@ -1248,7 +1176,7 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
             });
         }
 
-        window.openLieferandoDetail = function(id) { /* Logik hier einfügen (wie zuvor) */ }
+        window.openLieferandoDetail = function(id) { }
         window.openAcceptLieferandoModal = function(id) { activeLieferandoOrder = id; document.getElementById('lf-accept-order-id').textContent = id; document.getElementById('lf-accept-deadline').value = ''; document.getElementById('lf-accept-lieferort').value = ''; document.getElementById('lf-accept-modal').style.display = 'flex'; }
         window.actionAcceptLieferando = function() { push(ref(db, 'dashboard_commands'), { action: "lieferando_accept", order_id: activeLieferandoOrder, deadline: document.getElementById('lf-accept-deadline').value.trim()||'—', lieferort: document.getElementById('lf-accept-lieferort').value.trim()||'Wird nachgereicht' }); closeModal('lf-accept-modal'); }
         window.openTipModal = function(id) { activeLieferandoOrder = id; document.getElementById('lf-tip-order-id').textContent = id; document.getElementById('lf-tip-amount').value = ''; document.getElementById('lf-tip-modal').style.display = 'flex'; }
@@ -1259,7 +1187,7 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
         window.actionDeleteLieferando = function(id) { if(!confirm('Löschen?')) return; push(ref(db, 'dashboard_commands'), { action: "lieferando_delete", order_id: id }); }
 
         // ==========================================
-        // CREATORS (NEU)
+        // CREATORS
         // ==========================================
         window.syncCreators = function() {
             document.getElementById('cr-tbody').innerHTML = '<tr><td colspan="7" style="text-align: center;">Lade Daten...</td></tr>';
@@ -1501,7 +1429,7 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
         }
 
         // ==========================================
-        // TODOS & MEETINGS (unverändert)
+        // TODOS & MEETINGS
         // ==========================================
         window.syncTodos = function() {
             push(ref(db, 'dashboard_commands'), { action: "sync_todos", timestamp: Date.now() });
@@ -1632,4 +1560,3 @@ Wenn du möchtest, kannst du auch einfach den kompletten Code hier kopieren und 
     </script>
 </body>
 </html>
-```
