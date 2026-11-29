@@ -243,7 +243,7 @@
         let activeItem = { lager: null, item: null };
         let activeAddItemLager = null;
 
-        // Übersetzungs-Tabelle für Minecraft Icons (Deutsch -> Englisch)
+        // Erweiterte Übersetzungs-Tabelle für Minecraft Icons (Deutsch -> Englisch)
         const itemTranslations = {
             "stein": "stone", "bruchstein": "cobblestone", "erde": "dirt", "kies": "gravel",
             "sand": "sand", "glas": "glass", "eichenstamm": "oak_log", "eichenholz": "oak_log",
@@ -271,17 +271,16 @@
             "diorit": "diorite", "granit": "granite"
         };
 
-        // Neue, zuverlässige Icon-Funktion
+        // NEUE, zuverlässige Icon-Funktion (GitHub Texturen)
         function getIconUrl(itemName) {
             let cleanName = itemName.toLowerCase().trim();
             let engName = itemTranslations[cleanName] || cleanName.replace(/ /g, "_");
             
-            // Wir übergeben beide URLs (Item und Block) im HTML, um Fallbacks zu ermöglichen
+            // Wir geben Basis-URLs zurück, den Rest macht die Fallback-Logik im HTML
             return { 
-                itemUrl: `https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.4/items/${engName}.png`,
-                blockUrl: `https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.4/blocks/${engName}.png`,
-                fallbackUrl: `https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.4/items/barrier.png`,
-                engName: engName
+                itemUrl: `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.1/assets/minecraft/textures/item/${engName}.png`,
+                blockUrl: `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.1/assets/minecraft/textures/block/${engName}.png`,
+                fallbackUrl: `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.1/assets/minecraft/textures/item/barrier.png`
             };
         }
 
@@ -388,7 +387,7 @@
                         row.setAttribute('data-item-name', itemName.toLowerCase());
                         row.onclick = () => openModal(lagerName, itemName, ist, soll, urls);
                         
-                        // Hier die clevere Fallback-Logik: Erst Item, dann Block, dann Barrier
+                        // Robuste Fallback-Logik: 1. Item -> 2. Block -> 3. Barrier
                         row.innerHTML = `
                             <img src="${urls.itemUrl}" class="item-icon" 
                                  onerror="if(!this.dataset.triedBlock){ this.dataset.triedBlock=true; this.src='${urls.blockUrl}'; } else { this.src='${urls.fallbackUrl}'; }">
