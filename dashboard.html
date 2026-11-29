@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kommandozentrale</title>
+    <style>
+        body { background: #11111b; color: #cdd6f4; font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: #1e1e2e; padding: 2rem 3rem; border-radius: 12px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #313244; }
+        h1 { color: #89b4fa; margin-bottom: 10px; }
+        p { color: #a6adc8; }
+        .error { color: #f38ba8; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Lade-Bildschirm -->
+    <div id="loading" class="box">
+        <h1>🔄 Authentifizierung...</h1>
+        <p>Validiere Discord-Magic-Link...</p>
+    </div>
+
+    <!-- Fehler-Bildschirm (Wenn kein Token da ist) -->
+    <div id="error-screen" class="box hidden">
+        <h1 class="error">⛔ Zugriff verweigert</h1>
+        <p>Du kannst dieses Dashboard nicht direkt aufrufen.</p>
+        <p>Bitte nutze den Befehl <b>/dashboard</b> in Discord, um einen gültigen Link zu erhalten.</p>
+    </div>
+
+    <!-- Dashboard (Wird nur bei Erfolg angezeigt) -->
+    <div id="dashboard-screen" class="box hidden">
+        <h1>🖥️ Kommandozentrale</h1>
+        <p>Willkommen zurück, <span id="username">Admin</span>!</p>
+        <p style="font-size: 0.8em; color: #585b70;">(Login erfolgreich. Hier entsteht das Dashboard)</p>
+    </div>
+
+    <script>
+        // Token aus der URL holen
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        if (!token) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('error-screen').classList.remove('hidden');
+        } else {
+            // WICHTIG: Trage hier die echte URL deiner OCI Flask-API ein!
+            // Wenn du die API über Nginx/Cloudflare erreichst, nutze diese URL.
+            const API_URL = "https://heavent-shop.de"; // Oder http://DEINE-OCI-IP:8080
+
+            fetch(API_URL + '/api/auth/magic-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: token })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    localStorage.setItem('session_token', data.session_token);
+                    window.history.replaceState({}, document.title, "/dashboard.html");
+                    
+                    document.getElementById('loading').classList.add('hidden');
+                    document.getElementById('dashboard-screen').classList.remove('hidden');
+                    document.getElementById('username').textContent = data.username;
+                } else {
+                    throw new Error(data.error || "Ungültiger Token");
+                }
+            })
+            .catch(err => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('error-screen').classList.remove('hidden');
+                document.querySelector('#error-screen p:nth-child(3)').textContent = "Fehler: " + err.message + " (Bitte hole einen neuen Link über Discord)";
+            });
+        }
+    </script>
+</body>
+</html>
