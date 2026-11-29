@@ -705,6 +705,8 @@
             document.getElementById('view-' + viewName).classList.add('active');
             el.classList.add('active');
             if (viewName === 'home') updateOverview();
+            // WICHTIG: Chart.js muss neu gezeichnet werden, wenn der Reiter sichtbar wird!
+            if (viewName === 'lieferando') renderLieferando(); 
         }
 
         window.closeModal = function(modalId) {
