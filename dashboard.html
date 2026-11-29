@@ -148,12 +148,16 @@
                 </div>
             </div>
 
-            <!-- View: Rabattcodes (Platzhalter für später) -->
+            <!-- View: Rabattcodes -->
             <div id="view-rabatte" class="view">
                 <div class="header-bar">
                     <h1>🎟️ Rabattcodes</h1>
+                    <div class="header-actions">
+                        <button class="btn-success" onclick="alert('Wird gleich gebaut!')">➕ Neuer Code</button>
+                        <button onclick="alert('Wird gleich gebaut!')">🔄 Aktualisieren</button>
+                    </div>
                 </div>
-                <p>Hier entsteht die Rabattcode-Verwaltung.</p>
+                <p style="color: var(--text-muted);">Hier entsteht die Rabattcode-Verwaltung. Schick mir bitte den Code aus `rabatt_codes.py`, damit ich das Backend anbinden kann!</p>
             </div>
 
         </div>
@@ -267,10 +271,18 @@
             "diorit": "diorite", "granit": "granite"
         };
 
-        function getItemIcon(itemName) {
+        // Neue, zuverlässige Icon-Funktion
+        function getIconUrl(itemName) {
             let cleanName = itemName.toLowerCase().trim();
             let engName = itemTranslations[cleanName] || cleanName.replace(/ /g, "_");
-            return `https://mc-heads.net/item/${engName}`;
+            
+            // Wir übergeben beide URLs (Item und Block) im HTML, um Fallbacks zu ermöglichen
+            return { 
+                itemUrl: `https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.4/items/${engName}.png`,
+                blockUrl: `https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.4/blocks/${engName}.png`,
+                fallbackUrl: `https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.4/items/barrier.png`,
+                engName: engName
+            };
         }
 
         // UI Logik
@@ -305,7 +317,7 @@
                     document.getElementById('error-screen').classList.remove('hidden');
                     document.getElementById('error-msg').textContent = "Token abgelaufen. Bitte neu holen.";
                 }
-            }, { onlyOnce: true });
+            }, { once: true });
         }
 
         // --- LAGER SYNC ---
@@ -368,15 +380,18 @@
 
                         const format = (n) => new Intl.NumberFormat('de-DE').format(n);
                         const valueText = soll > 0 ? `${format(ist)} / ${format(soll)}` : `${format(ist)}`;
-                        const iconUrl = getItemIcon(itemName);
+                        
+                        const urls = getIconUrl(itemName);
 
                         const row = document.createElement('div');
                         row.className = 'item-row';
                         row.setAttribute('data-item-name', itemName.toLowerCase());
-                        row.onclick = () => openModal(lagerName, itemName, ist, soll, iconUrl);
+                        row.onclick = () => openModal(lagerName, itemName, ist, soll, urls);
                         
+                        // Hier die clevere Fallback-Logik: Erst Item, dann Block, dann Barrier
                         row.innerHTML = `
-                            <img src="${iconUrl}" class="item-icon" onerror="this.src='https://mc-heads.net/item/chest'">
+                            <img src="${urls.itemUrl}" class="item-icon" 
+                                 onerror="if(!this.dataset.triedBlock){ this.dataset.triedBlock=true; this.src='${urls.blockUrl}'; } else { this.src='${urls.fallbackUrl}'; }">
                             <div class="item-info">
                                 <div class="item-header">
                                     <span class="item-name">${itemName}</span>
@@ -409,9 +424,12 @@
         }
 
         // --- MODAL LOGIK: Item verwalten ---
-        window.openModal = function(lager, item, ist, soll, iconUrl) {
+        window.openModal = function(lager, item, ist, soll, urls) {
             activeItem = { lager, item };
-            document.getElementById('modal-title').innerHTML = `<img src="${iconUrl}" class="item-icon" onerror="this.style.display='none'"> ${item}`;
+            document.getElementById('modal-title').innerHTML = `
+                <img src="${urls.itemUrl}" class="item-icon" 
+                     onerror="if(!this.dataset.triedBlock){ this.dataset.triedBlock=true; this.src='${urls.blockUrl}'; } else { this.src='${urls.fallbackUrl}'; }"> 
+                ${item}`;
             document.getElementById('modal-lager').textContent = `Lager: ${lager}`;
             document.getElementById('modal-values').textContent = `Bestand: ${ist} ${soll > 0 ? '/ Soll: ' + soll : ''}`;
             document.getElementById('modal-input').value = 64;
