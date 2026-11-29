@@ -6,37 +6,47 @@
     <title>Kommandozentrale</title>
     <style>
         body { background: #11111b; color: #cdd6f4; font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .box { background: #1e1e2e; padding: 2rem 3rem; border-radius: 12px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #313244; }
+        .box { background: #1e1e2e; padding: 2rem 3rem; border-radius: 12px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #313244; width: 400px; }
         h1 { color: #89b4fa; margin-bottom: 10px; }
         p { color: #a6adc8; }
         .error { color: #f38ba8; }
         .hidden { display: none; }
+        button { background: #89b4fa; color: #11111b; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 15px; width: 100%; }
+        button:hover { background: #b4befe; }
+        .log { background: #11111b; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 0.8em; text-align: left; margin-top: 20px; max-height: 150px; overflow-y: auto; border: 1px solid #313244; }
     </style>
 </head>
 <body>
 
-    <!-- Lade-Bildschirm -->
     <div id="loading" class="box">
-        <h1>🔄 Authentifizierung...</h1>
-        <p>Validiere Discord-Magic-Link...</p>
+        <h1>🔄 Verbinde mit Firebase...</h1>
     </div>
 
-    <!-- Fehler-Bildschirm (Wenn kein Token da ist) -->
     <div id="error-screen" class="box hidden">
         <h1 class="error">⛔ Zugriff verweigert</h1>
-        <p>Du kannst dieses Dashboard nicht direkt aufrufen.</p>
-        <p>Bitte nutze den Befehl <b>/dashboard</b> in Discord, um einen gültigen Link zu erhalten.</p>
+        <p id="error-msg">Du kannst dieses Dashboard nicht direkt aufrufen.</p>
     </div>
 
-    <!-- Dashboard (Wird nur bei Erfolg angezeigt) -->
     <div id="dashboard-screen" class="box hidden">
         <h1>🖥️ Kommandozentrale</h1>
-        <p>Willkommen zurück, <span id="username">Admin</span>!</p>
-        <p style="font-size: 0.8em; color: #585b70;">(Login erfolgreich. Hier entsteht das Dashboard)</p>
+        <p>Verbunden! Warte auf Befehle...</p>
+        
+        <button onclick="sendPing()">📡 Test-Befehl an Bot senden (Ping)</button>
+        
+        <div class="log" id="log-output">System bereit.</div>
     </div>
 
-    <script>
-        // Token aus der URL holen
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // Deine Firebase-Konfiguration
+        const firebaseConfig = {
+            databaseURL: "https://hvnt-npc-default-rtdb.europe-west1.firebasedatabase.app"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('token');
 
@@ -44,32 +54,41 @@
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('error-screen').classList.remove('hidden');
         } else {
-            // WICHTIG: Trage hier die echte URL deiner OCI Flask-API ein!
-            // Wenn du die API über Nginx/Cloudflare erreichst, nutze diese URL.
-            const API_URL = "http://141.147.4.16:8080"; // Oder http://DEINE-OCI-IP:8080
-
-            fetch(API_URL + '/api/auth/magic-login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ token: token })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    localStorage.setItem('session_token', data.session_token);
-                    window.history.replaceState({}, document.title, "/dashboard.html");
-                    
+            // 1. Login über Firebase prüfen (der Bot schreibt den Token dorthin)
+            const authRef = ref(db, 'dashboard_auth/' + token);
+            
+            onValue(authRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.expires > Date.now() / 1000) {
+                    // Login erfolgreich
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('dashboard-screen').classList.remove('hidden');
-                    document.getElementById('username').textContent = data.username;
+                    log("✅ Login erfolgreich. User-ID: " + data.discord_id);
+                    
+                    // URL säubern
+                    window.history.replaceState({}, document.title, "/dashboard.html");
                 } else {
-                    throw new Error(data.error || "Ungültiger Token");
+                    document.getElementById('loading').classList.add('hidden');
+                    document.getElementById('error-screen').classList.remove('hidden');
+                    document.getElementById('error-msg').textContent = "Token abgelaufen oder ungültig. Bitte neu holen.";
                 }
-            })
-            .catch(err => {
-                document.getElementById('loading').classList.add('hidden');
-                document.getElementById('error-screen').classList.remove('hidden');
-                document.querySelector('#error-screen p:nth-child(3)').textContent = "Fehler: " + err.message + " (Bitte hole einen neuen Link über Discord)";
+            }, { onlyOnce: true });
+        }
+
+        function log(msg) {
+            const el = document.getElementById('log-output');
+            el.innerHTML += "<br>" + msg;
+            el.scrollTop = el.scrollHeight;
+        }
+
+        window.sendPing = function() {
+            log("📤 Sende Ping an Bot...");
+            const cmdRef = ref(db, 'dashboard_commands');
+            push(cmdRef, {
+                action: "ping",
+                timestamp: Date.now()
+            }).then(() => {
+                log("✅ Befehl in Firebase abgelegt.");
             });
         }
     </script>
