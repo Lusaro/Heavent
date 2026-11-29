@@ -69,6 +69,16 @@
         .p-yellow { background: var(--warning); }
         .p-green { background: var(--success); }
 
+        /* Tabellen-Design für Rabatte */
+        .data-table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
+        .data-table th { background: rgba(0,0,0,0.2); color: var(--primary); font-weight: bold; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover { background: rgba(255,255,255,0.02); }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; }
+        .badge-success { background: rgba(166, 227, 161, 0.2); color: var(--success); }
+        .badge-danger { background: rgba(243, 139, 168, 0.2); color: var(--danger); }
+
         /* Modals (Popups) */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 1000; }
         .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: 400px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
@@ -124,23 +134,12 @@
                     </div>
                 </div>
 
-                <!-- KPIs -->
                 <div class="kpi-grid">
-                    <div class="kpi-card">
-                        <div class="kpi-title">Items im Lager</div>
-                        <div class="kpi-value" id="kpi-total-items">-</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-title">Kritische Items (unter Soll)</div>
-                        <div class="kpi-value" id="kpi-missing-items" style="color: var(--danger)">-</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-title">Lagerstätten</div>
-                        <div class="kpi-value" id="kpi-lagers">-</div>
-                    </div>
+                    <div class="kpi-card"><div class="kpi-title">Items im Lager</div><div class="kpi-value" id="kpi-total-items">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Kritische Items (unter Soll)</div><div class="kpi-value" id="kpi-missing-items" style="color: var(--danger)">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Lagerstätten</div><div class="kpi-value" id="kpi-lagers">-</div></div>
                 </div>
 
-                <!-- Suche -->
                 <input type="text" id="search-bar" class="search-bar" placeholder="🔍 Suche nach Items (z.B. Stein, Holz...)" oninput="filterItems()">
 
                 <div id="lager-container" class="lager-grid">
@@ -153,13 +152,49 @@
                 <div class="header-bar">
                     <h1>🎟️ Rabattcodes</h1>
                     <div class="header-actions">
-                        <button class="btn-success" onclick="alert('Wird gleich gebaut!')">➕ Neuer Code</button>
-                        <button onclick="alert('Wird gleich gebaut!')">🔄 Aktualisieren</button>
+                        <button class="btn-success" onclick="openCreateRabattModal()">➕ Neuer Code</button>
+                        <button onclick="syncRabatte()">🔄 Aktualisieren</button>
                     </div>
                 </div>
-                <p style="color: var(--text-muted);">Hier entsteht die Rabattcode-Verwaltung. Schick mir bitte den Code aus `rabatt_codes.py`, damit ich das Backend anbinden kann!</p>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Rabatt</th>
+                            <th>Gültig bis</th>
+                            <th>Nutzungen</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rabatt-tbody">
+                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
+                    </tbody>
+                </table>
             </div>
 
+        </div>
+    </div>
+
+    <!-- MODAL: Rabatt erstellen -->
+    <div id="create-rabatt-modal" class="modal-overlay" onclick="closeModal('create-rabatt-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>➕ Neuen Rabattcode erstellen</h2>
+            
+            <label>Code (z.B. SOMMER2026)</label>
+            <input type="text" id="new-rabatt-name" class="modal-input" placeholder="SOMMER2026" style="text-transform: uppercase;">
+            
+            <label>Reduktion auf den Aufschlag (%)</label>
+            <input type="number" id="new-rabatt-reduktion" class="modal-input" placeholder="z.B. 10" value="10">
+            
+            <label>Gültig bis (leer = unbegrenzt)</label>
+            <input type="datetime-local" id="new-rabatt-gueltig" class="modal-input">
+            
+            <div class="modal-buttons">
+                <button class="btn-success" onclick="actionCreateRabatt()">Erstellen</button>
+                <button onclick="closeModal('create-rabatt-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
+            </div>
         </div>
     </div>
 
@@ -171,22 +206,17 @@
                 <span id="modal-lager">Lager</span>
                 <span id="modal-values">0 / 0</span>
             </div>
-            
             <input type="number" id="modal-input" class="modal-input" value="64">
-            
             <div class="modal-buttons">
                 <button class="btn-success" onclick="actionAddStock(1)">+ Hinzufügen</button>
                 <button class="btn-danger" onclick="actionAddStock(-1)">- Entnehmen</button>
             </div>
-            
             <div class="modal-buttons" style="grid-template-columns: 1fr 1fr 1fr;">
                 <button onclick="setModalInput(64)" style="background: var(--border); color: var(--text);">64</button>
                 <button onclick="setModalInput(576)" style="background: var(--border); color: var(--text);">576</button>
                 <button onclick="setModalInput(1728)" style="background: var(--border); color: var(--text);">1728</button>
             </div>
-            
             <hr style="border-color: var(--border); margin: 20px 0;">
-            
             <div class="modal-buttons" style="grid-template-columns: 1fr;">
                 <button class="btn-danger" onclick="actionRemoveItem()">🗑️ Item komplett löschen</button>
             </div>
@@ -200,11 +230,8 @@
     <div id="create-lager-modal" class="modal-overlay" onclick="closeModal('create-lager-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2>➕ Neues Lager erstellen</h2>
-            <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Erstellt einen neuen Discord-Thread und einen Eintrag im Dashboard.</p>
-            
             <label>Name des Lagers</label>
             <input type="text" id="new-lager-name" class="modal-input" placeholder="z.B. SMD, Clanplotv2">
-            
             <div class="modal-buttons">
                 <button class="btn-success" onclick="actionCreateLager()">Erstellen</button>
                 <button onclick="closeModal('create-lager-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
@@ -217,13 +244,10 @@
         <div class="modal" onclick="event.stopPropagation()">
             <h2>➕ Neues Item hinzufügen</h2>
             <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Fügt ein Item zu <b id="add-item-lager-name"></b> hinzu.</p>
-            
             <label>Item Name (z.B. stone, oak_log)</label>
             <input type="text" id="new-item-name" class="modal-input" placeholder="stone">
-            
             <label>Soll-Bestand (0 = kein Ziel)</label>
             <input type="number" id="new-item-soll" class="modal-input" value="0">
-            
             <div class="modal-buttons">
                 <button class="btn-success" onclick="actionAddItem()">Hinzufügen</button>
                 <button onclick="closeModal('add-item-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
@@ -243,7 +267,6 @@
         let activeItem = { lager: null, item: null };
         let activeAddItemLager = null;
 
-        // Erweiterte Übersetzungs-Tabelle für Minecraft Icons (Deutsch -> Englisch)
         const itemTranslations = {
             "stein": "stone", "bruchstein": "cobblestone", "erde": "dirt", "kies": "gravel",
             "sand": "sand", "glas": "glass", "eichenstamm": "oak_log", "eichenholz": "oak_log",
@@ -271,12 +294,9 @@
             "diorit": "diorite", "granit": "granite"
         };
 
-        // NEUE, zuverlässige Icon-Funktion (GitHub Texturen)
         function getIconUrl(itemName) {
             let cleanName = itemName.toLowerCase().trim();
             let engName = itemTranslations[cleanName] || cleanName.replace(/ /g, "_");
-            
-            // Wir geben Basis-URLs zurück, den Rest macht die Fallback-Logik im HTML
             return { 
                 itemUrl: `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.1/assets/minecraft/textures/item/${engName}.png`,
                 blockUrl: `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.1/assets/minecraft/textures/block/${engName}.png`,
@@ -284,7 +304,6 @@
             };
         }
 
-        // UI Logik
         window.switchView = function(viewName, el) {
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -296,7 +315,6 @@
             document.getElementById(modalId).style.display = 'none';
         }
 
-        // Login Check
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('token');
 
@@ -311,6 +329,10 @@
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('app').classList.remove('hidden');
                     window.history.replaceState({}, document.title, "/dashboard.html");
+                    
+                    // Initial laden
+                    syncLager();
+                    syncRabatte();
                 } else {
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('error-screen').classList.remove('hidden');
@@ -319,13 +341,14 @@
             }, { once: true });
         }
 
-        // --- LAGER SYNC ---
+        // ==========================================
+        // LAGER LOGIK
+        // ==========================================
         window.syncLager = function() {
             document.getElementById('lager-container').innerHTML = '<p>Lade Daten vom Bot...</p>';
             push(ref(db, 'dashboard_commands'), { action: "sync_lager", timestamp: Date.now() });
         }
 
-        // Auf Änderungen hören
         onValue(ref(db, 'dashboard_data/lager'), (snapshot) => {
             currentLagerData = snapshot.val();
             const container = document.getElementById('lager-container');
@@ -336,7 +359,6 @@
             }
 
             container.innerHTML = '';
-            
             let totalItemsCount = 0;
             let missingItemsCount = 0;
             let lagerCount = 0;
@@ -345,7 +367,6 @@
                 lagerCount++;
                 const card = document.createElement('div');
                 card.className = 'lager-card';
-                
                 card.innerHTML = `
                     <div class="lager-card-header">
                         <h3>📦 ${lagerName}</h3>
@@ -379,7 +400,6 @@
 
                         const format = (n) => new Intl.NumberFormat('de-DE').format(n);
                         const valueText = soll > 0 ? `${format(ist)} / ${format(soll)}` : `${format(ist)}`;
-                        
                         const urls = getIconUrl(itemName);
 
                         const row = document.createElement('div');
@@ -387,10 +407,8 @@
                         row.setAttribute('data-item-name', itemName.toLowerCase());
                         row.onclick = () => openModal(lagerName, itemName, ist, soll, urls);
                         
-                        // Robuste Fallback-Logik: 1. Item -> 2. Block -> 3. Barrier
                         row.innerHTML = `
-                            <img src="${urls.itemUrl}" class="item-icon" 
-                                 onerror="if(!this.dataset.triedBlock){ this.dataset.triedBlock=true; this.src='${urls.blockUrl}'; } else { this.src='${urls.fallbackUrl}'; }">
+                            <img src="${urls.itemUrl}" class="item-icon" onerror="if(!this.dataset.triedBlock){ this.dataset.triedBlock=true; this.src='${urls.blockUrl}'; } else { this.src='${urls.fallbackUrl}'; }">
                             <div class="item-info">
                                 <div class="item-header">
                                     <span class="item-name">${itemName}</span>
@@ -410,25 +428,18 @@
             document.getElementById('kpi-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItemsCount);
             document.getElementById('kpi-missing-items').textContent = new Intl.NumberFormat('de-DE').format(missingItemsCount);
             document.getElementById('kpi-lagers').textContent = lagerCount;
-
         });
 
-        // --- SUCHE ---
         window.filterItems = function() {
             const query = document.getElementById('search-bar').value.toLowerCase();
             document.querySelectorAll('.item-row').forEach(row => {
-                const itemName = row.getAttribute('data-item-name');
-                row.style.display = itemName.includes(query) ? 'flex' : 'none';
+                row.style.display = row.getAttribute('data-item-name').includes(query) ? 'flex' : 'none';
             });
         }
 
-        // --- MODAL LOGIK: Item verwalten ---
         window.openModal = function(lager, item, ist, soll, urls) {
             activeItem = { lager, item };
-            document.getElementById('modal-title').innerHTML = `
-                <img src="${urls.itemUrl}" class="item-icon" 
-                     onerror="if(!this.dataset.triedBlock){ this.dataset.triedBlock=true; this.src='${urls.blockUrl}'; } else { this.src='${urls.fallbackUrl}'; }"> 
-                ${item}`;
+            document.getElementById('modal-title').innerHTML = `<img src="${urls.itemUrl}" class="item-icon" onerror="if(!this.dataset.triedBlock){ this.dataset.triedBlock=true; this.src='${urls.blockUrl}'; } else { this.src='${urls.fallbackUrl}'; }"> ${item}`;
             document.getElementById('modal-lager').textContent = `Lager: ${lager}`;
             document.getElementById('modal-values').textContent = `Bestand: ${ist} ${soll > 0 ? '/ Soll: ' + soll : ''}`;
             document.getElementById('modal-input').value = 64;
@@ -449,7 +460,6 @@
             }
         }
 
-        // --- MODAL LOGIK: Neues Lager ---
         window.openCreateLagerModal = function() {
             document.getElementById('new-lager-name').value = '';
             document.getElementById('create-lager-modal').style.display = 'flex';
@@ -466,7 +476,6 @@
             }
         }
 
-        // --- MODAL LOGIK: Neues Item ---
         window.openAddItemModal = function(lagerName) {
             activeAddItemLager = lagerName;
             document.getElementById('add-item-lager-name').textContent = lagerName;
@@ -480,6 +489,95 @@
             if (!item) return alert("Bitte einen Item-Namen eingeben.");
             push(ref(db, 'dashboard_commands'), { action: "lager_additem", lager: activeAddItemLager, item: item, soll: soll });
             closeModal('add-item-modal');
+        }
+
+        // ==========================================
+        // RABATT LOGIK
+        // ==========================================
+        window.syncRabatte = function() {
+            document.getElementById('rabatt-tbody').innerHTML = '<tr><td colspan="6" style="text-align: center;">Lade Daten...</td></tr>';
+            push(ref(db, 'dashboard_commands'), { action: "sync_rabatte", timestamp: Date.now() });
+        }
+
+        onValue(ref(db, 'dashboard_data/rabatte'), (snapshot) => {
+            const data = snapshot.val();
+            const tbody = document.getElementById('rabatt-tbody');
+            
+            if (!data || Object.keys(data).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Keine Rabattcodes vorhanden.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            
+            // Sortiere alphabetisch
+            const sortedKeys = Object.keys(data).sort();
+
+            sortedKeys.forEach(codeName => {
+                const d = data[codeName];
+                const reduktion = d.reduktion || 0;
+                const verwendungen = d.verwendungen || 0;
+                const maxVerwendungen = d.max_verwendungen || "∞";
+                
+                let statusBadge = '<span class="badge badge-success">Aktiv</span>';
+                let gueltigBisStr = "Unbegrenzt";
+                
+                if (d.gueltig_bis) {
+                    const date = new Date(d.gueltig_bis * 1000);
+                    gueltigBisStr = date.toLocaleDateString('de-DE') + " " + date.toLocaleTimeString('de-DE', {hour: '2-digit', minute:'2-digit'});
+                    if (date.getTime() < Date.now()) {
+                        statusBadge = '<span class="badge badge-danger">Abgelaufen</span>';
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: bold; font-family: monospace; font-size: 1.1em;">${codeName}</td>
+                    <td style="color: var(--success); font-weight: bold;">-${reduktion}%</td>
+                    <td>${gueltigBisStr}</td>
+                    <td>${verwendungen} / ${maxVerwendungen}</td>
+                    <td>${statusBadge}</td>
+                    <td style="text-align: right;">
+                        <button class="btn-danger" style="padding: 5px 10px; font-size: 0.9em;" onclick="actionDeleteRabatt('${codeName}')">🗑️ Löschen</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+
+        window.openCreateRabattModal = function() {
+            document.getElementById('new-rabatt-name').value = '';
+            document.getElementById('new-rabatt-reduktion').value = '10';
+            document.getElementById('new-rabatt-gueltig').value = '';
+            document.getElementById('create-rabatt-modal').style.display = 'flex';
+        }
+
+        window.actionCreateRabatt = function() {
+            const name = document.getElementById('new-rabatt-name').value.trim().toUpperCase();
+            const reduktion = parseInt(document.getElementById('new-rabatt-reduktion').value) || 0;
+            const gueltigInput = document.getElementById('new-rabatt-gueltig').value;
+            
+            if (!name) return alert("Bitte einen Code-Namen eingeben.");
+            
+            let gueltigBis = null;
+            if (gueltigInput) {
+                // datetime-local gibt lokale Zeit zurück, wir brauchen Unix Timestamp (Sekunden)
+                gueltigBis = Math.floor(new Date(gueltigInput).getTime() / 1000);
+            }
+
+            push(ref(db, 'dashboard_commands'), { 
+                action: "rabatt_create", 
+                name: name, 
+                reduktion: reduktion, 
+                gueltig_bis: gueltigBis 
+            });
+            closeModal('create-rabatt-modal');
+        }
+
+        window.actionDeleteRabatt = function(name) {
+            if(confirm(`Möchtest du den Rabattcode "${name}" wirklich löschen?`)) {
+                push(ref(db, 'dashboard_commands'), { action: "rabatt_delete", name: name });
+            }
         }
     </script>
 </body>
