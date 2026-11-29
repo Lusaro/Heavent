@@ -5,48 +5,120 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kommandozentrale</title>
     <style>
-        body { background: #11111b; color: #cdd6f4; font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .box { background: #1e1e2e; padding: 2rem 3rem; border-radius: 12px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #313244; width: 400px; }
-        h1 { color: #89b4fa; margin-bottom: 10px; }
-        p { color: #a6adc8; }
-        .error { color: #f38ba8; }
-        .hidden { display: none; }
-        button { background: #89b4fa; color: #11111b; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 15px; width: 100%; }
-        button:hover { background: #b4befe; }
-        .log { background: #11111b; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 0.8em; text-align: left; margin-top: 20px; max-height: 150px; overflow-y: auto; border: 1px solid #313244; }
+        :root {
+            --bg: #11111b;
+            --panel: #1e1e2e;
+            --border: #313244;
+            --text: #cdd6f4;
+            --text-muted: #a6adc8;
+            --primary: #89b4fa;
+            --success: #a6e3a1;
+            --danger: #f38ba8;
+        }
+        body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 250px; background: var(--panel); border-right: 1px solid var(--border); padding: 20px 0; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        .nav-item { padding: 12px 20px; cursor: pointer; border-left: 3px solid transparent; transition: 0.2s; color: var(--text-muted); }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+        .nav-item.active { border-left-color: var(--primary); background: rgba(137, 180, 250, 0.1); color: var(--primary); font-weight: bold; }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h1 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        
+        /* Buttons */
+        button { background: var(--primary); color: var(--bg); border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { opacity: 0.8; }
+        
+        /* Lager Grid */
+        .lager-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .lager-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+        .lager-card h3 { margin-top: 0; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        
+        /* Items & Progress */
+        .item-row { margin-bottom: 15px; }
+        .item-header { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 5px; }
+        .item-name { font-weight: bold; }
+        .item-values { color: var(--text-muted); }
+        .progress-bg { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+        .progress-fill { height: 100%; transition: width 0.5s ease; }
+        .progress-red { background: var(--danger); }
+        .progress-green { background: var(--success); }
+
+        /* Loading/Error */
+        .center-box { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg); z-index: 100; flex-direction: column; }
+        .hidden { display: none !important; }
+        .error { color: var(--danger); }
     </style>
 </head>
 <body>
 
-    <div id="loading" class="box">
+    <!-- Lade-Bildschirm -->
+    <div id="loading" class="center-box">
         <h1>🔄 Verbinde mit Firebase...</h1>
     </div>
 
-    <div id="error-screen" class="box hidden">
+    <!-- Fehler-Bildschirm -->
+    <div id="error-screen" class="center-box hidden">
         <h1 class="error">⛔ Zugriff verweigert</h1>
         <p id="error-msg">Du kannst dieses Dashboard nicht direkt aufrufen.</p>
     </div>
 
-    <div id="dashboard-screen" class="box hidden">
-        <h1>🖥️ Kommandozentrale</h1>
-        <p>Verbunden! Warte auf Befehle...</p>
-        
-        <button onclick="sendPing()">📡 Test-Befehl an Bot senden (Ping)</button>
-        
-        <div class="log" id="log-output">System bereit.</div>
+    <!-- Haupt-Dashboard (versteckt bis Login erfolgreich) -->
+    <div id="app" class="hidden" style="display: flex; width: 100%; height: 100%;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>🖥️ Zentrale</h2>
+            <div class="nav-item active" onclick="switchView('home', this)">🏠 Übersicht</div>
+            <div class="nav-item" onclick="switchView('lager', this)">📦 Lager</div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="main-content">
+            
+            <!-- View: Home -->
+            <div id="view-home" class="view active">
+                <h1>Willkommen zurück</h1>
+                <p>Wähle links eine Kategorie aus, um sie zu verwalten.</p>
+            </div>
+
+            <!-- View: Lager -->
+            <div id="view-lager" class="view">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h1>📦 Lager-Übersicht</h1>
+                    <button onclick="syncLager()">🔄 Daten aktualisieren</button>
+                </div>
+                <div id="lager-container" class="lager-grid">
+                    <p style="color: var(--text-muted);">Klicke auf "Daten aktualisieren", um die Lager zu laden.</p>
+                </div>
+            </div>
+
+        </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-        // Deine Firebase-Konfiguration
-        const firebaseConfig = {
-            databaseURL: "https://hvnt-npc-default-rtdb.europe-west1.firebasedatabase.app"
-        };
+        const firebaseConfig = { databaseURL: "https://hvnt-npc-default-rtdb.europe-west1.firebasedatabase.app" };
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
+        // UI Logik
+        window.switchView = function(viewName, el) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+            el.classList.add('active');
+        }
+
+        // Login Check
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('token');
 
@@ -54,19 +126,16 @@
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('error-screen').classList.remove('hidden');
         } else {
-            // 1. Login über Firebase prüfen (der Bot schreibt den Token dorthin)
             const authRef = ref(db, 'dashboard_auth/' + token);
-            
             onValue(authRef, (snapshot) => {
                 const data = snapshot.val();
                 if (data && data.expires > Date.now() / 1000) {
-                    // Login erfolgreich
                     document.getElementById('loading').classList.add('hidden');
-                    document.getElementById('dashboard-screen').classList.remove('hidden');
-                    log("✅ Login erfolgreich. User-ID: " + data.discord_id);
-                    
-                    // URL säubern
+                    document.getElementById('app').classList.remove('hidden');
                     window.history.replaceState({}, document.title, "/dashboard.html");
+                    
+                    // Beim Login direkt die Lagerdaten laden
+                    syncLager();
                 } else {
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('error-screen').classList.remove('hidden');
@@ -75,22 +144,72 @@
             }, { onlyOnce: true });
         }
 
-        function log(msg) {
-            const el = document.getElementById('log-output');
-            el.innerHTML += "<br>" + msg;
-            el.scrollTop = el.scrollHeight;
+        // --- LAGER FUNKTIONEN ---
+        window.syncLager = function() {
+            document.getElementById('lager-container').innerHTML = '<p>Lade Daten vom Bot...</p>';
+            push(ref(db, 'dashboard_commands'), { action: "sync_lager", timestamp: Date.now() });
         }
 
-        window.sendPing = function() {
-            log("📤 Sende Ping an Bot...");
-            const cmdRef = ref(db, 'dashboard_commands');
-            push(cmdRef, {
-                action: "ping",
-                timestamp: Date.now()
-            }).then(() => {
-                log("✅ Befehl in Firebase abgelegt.");
-            });
-        }
+        // Auf Änderungen in den Lagerdaten hören
+        const lagerRef = ref(db, 'dashboard_data/lager');
+        onValue(lagerRef, (snapshot) => {
+            const data = snapshot.val();
+            const container = document.getElementById('lager-container');
+            
+            if (!data) {
+                container.innerHTML = '<p style="color: var(--text-muted);">Keine Lagerdaten gefunden. Klicke auf Aktualisieren.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            // Jedes Lager durchgehen
+            for (const [lagerName, items] of Object.entries(data)) {
+                const card = document.createElement('div');
+                card.className = 'lager-card';
+                card.innerHTML = `<h3>📦 ${lagerName}</h3>`;
+                
+                const itemKeys = Object.keys(items);
+                if (itemKeys.length === 0) {
+                    card.innerHTML += '<p style="color: var(--text-muted);">Leer</p>';
+                } else {
+                    // Items sortieren
+                    itemKeys.sort().forEach(itemName => {
+                        const val = items[itemName];
+                        const ist = val.ist || 0;
+                        const soll = val.soll || 0;
+                        
+                        let percent = 0;
+                        let barClass = "progress-green";
+                        
+                        if (soll > 0) {
+                            percent = Math.min(100, Math.round((ist / soll) * 100));
+                            if (percent < 50) barClass = "progress-red";
+                        } else {
+                            // Wenn kein Soll existiert, zeigen wir einen vollen Balken bei > 0
+                            percent = ist > 0 ? 100 : 0;
+                        }
+
+                        // Zahl formatting (1000 -> 1.000)
+                        const format = (n) => new Intl.NumberFormat('de-DE').format(n);
+                        const valueText = soll > 0 ? `${format(ist)} / ${format(soll)}` : `${format(ist)}`;
+
+                        card.innerHTML += `
+                            <div class="item-row">
+                                <div class="item-header">
+                                    <span class="item-name">${itemName}</span>
+                                    <span class="item-values">${valueText}</span>
+                                </div>
+                                <div class="progress-bg">
+                                    <div class="progress-fill ${barClass}" style="width: ${percent}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                container.appendChild(card);
+            }
+        });
     </script>
 </body>
 </html>
