@@ -7,81 +7,209 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg: #11111b; --panel: #1e1e2e; --border: #313244;
-            --text: #cdd6f4; --text-muted: #a6adc8;
-            --primary: #89b4fa; --success: #a6e3a1; --warning: #f9e2af; --danger: #f38ba8;
+            --bg: #11111b; 
+            --panel: #1e1e2e; 
+            --border: #313244;
+            --text: #cdd6f4; 
+            --text-muted: #a6adc8;
+            --primary: #89b4fa; 
+            --success: #a6e3a1; 
+            --warning: #f9e2af; 
+            --danger: #f38ba8;
         }
-        body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: system-ui, sans-serif; 
+            margin: 0; 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
         
-        .sidebar { width: 250px; background: var(--panel); border-right: 1px solid var(--border); padding: 20px 0; display: flex; flex-direction: column; }
-        .sidebar h2 { text-align: center; color: var(--primary); margin-top: 0; }
-        .nav-item { padding: 12px 20px; cursor: pointer; border-left: 3px solid transparent; transition: 0.2s; color: var(--text-muted); }
-        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
-        .nav-item.active { border-left-color: var(--primary); background: rgba(137, 180, 250, 0.1); color: var(--primary); font-weight: bold; }
+        .sidebar { 
+            width: 250px; 
+            background: var(--panel); 
+            border-right: 1px solid var(--border); 
+            padding: 20px 0; 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        .sidebar h2 { 
+            text-align: center; 
+            color: var(--primary); 
+            margin-top: 0; 
+        }
+
+        .nav-item { 
+            padding: 12px 20px; 
+            cursor: pointer; 
+            border-left: 3px solid transparent; 
+            transition: 0.2s; 
+            color: var(--text-muted); 
+        }
+
+        .nav-item:hover { 
+            background: rgba(255,255,255,0.05); 
+            color: var(--text); 
+        }
+
+        .nav-item.active { 
+            border-left-color: var(--primary); 
+            background: rgba(137, 180, 250, 0.1); 
+            color: var(--primary); 
+            font-weight: bold; 
+        }
         
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; position: relative; }
-        .view { display: none; }
-        .view.active { display: block; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .main-content { 
+            flex: 1; 
+            padding: 30px; 
+            overflow-y: auto; 
+            position: relative; 
+        }
+
+        .view { 
+            display: none; 
+        }
+
+        .view.active { 
+            display: block; 
+            animation: fadeIn 0.3s ease; 
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(5px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
         
-        .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
-        .header-actions { display: flex; gap: 10px; }
-        h1 { margin: 0; }
+        .header-bar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid var(--border); 
+            padding-bottom: 15px; 
+            margin-bottom: 20px; 
+        }
+
+        .header-actions { 
+            display: flex; 
+            gap: 10px; 
+        }
+
+        h1 { 
+            margin: 0; 
+        }
         
         /* === ÜBERSICHT === */
-        .welcome-section { margin-bottom: 25px; }
-        .welcome-section h1 {
-            font-size: 2.2em; margin: 0 0 8px 0;
-            background: linear-gradient(90deg, var(--primary), var(--success));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        .welcome-section { 
+            margin-bottom: 25px; 
         }
-        .welcome-subtitle { color: var(--text-muted); margin: 0; }
+
+        .welcome-section h1 {
+            font-size: 2.2em; 
+            margin: 0 0 8px 0;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            background-clip: text;
+        }
+
+        .welcome-subtitle { 
+            color: var(--text-muted); 
+            margin: 0; 
+        }
+
         .status-pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 5px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold;
-            background: rgba(166, 227, 161, 0.15); color: var(--success);
+            display: inline-flex; 
+            align-items: center; 
+            gap: 6px;
+            padding: 5px 12px; 
+            border-radius: 20px; 
+            font-size: 0.8em; 
+            font-weight: bold;
+            background: rgba(166, 227, 161, 0.15); 
+            color: var(--success);
             margin-top: 10px;
         }
+
         .status-pill::before {
-            content: ''; width: 8px; height: 8px; border-radius: 50%;
-            background: var(--success); animation: pulse 1.5s infinite;
+            content: ''; 
+            width: 8px; 
+            height: 8px; 
+            border-radius: 50%;
+            background: var(--success); 
+            animation: pulse 1.5s infinite;
         }
-        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+        @keyframes pulse { 
+            0%,100%{opacity:1;} 
+            50%{opacity:0.4;} 
+        }
 
         .overview-grid {
-            display: grid; grid-template-columns: repeat(5, 1fr);
-            gap: 15px; margin-bottom: 25px;
+            display: grid; 
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px; 
+            margin-bottom: 25px;
         }
+
         .overview-card {
-            background: var(--panel); border: 1px solid var(--border);
-            border-radius: 12px; padding: 20px;
-            display: flex; align-items: center; gap: 15px;
-            transition: 0.25s; position: relative; overflow: hidden;
+            background: var(--panel); 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            padding: 20px;
+            display: flex; 
+            align-items: center; 
+            gap: 15px;
+            transition: 0.25s; 
+            position: relative; 
+            overflow: hidden;
         }
+
         .overview-card::before {
-            content: ''; position: absolute; top: 0; left: 0;
-            width: 4px; height: 100%; background: var(--primary);
+            content: ''; 
+            position: absolute; 
+            top: 0; 
+            left: 0;
+            width: 4px; 
+            height: 100%; 
+            background: var(--primary);
         }
-        .overview-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+
+        .overview-card:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.35); 
+        }
+
         .overview-card.danger::before { background: var(--danger); }
         .overview-card.success::before { background: var(--success); }
         .overview-card.warning::before { background: var(--warning); }
+        
         .overview-icon { font-size: 2.2em; opacity: 0.9; }
         .overview-info { flex: 1; min-width: 0; }
         .overview-value { font-size: 2em; font-weight: bold; line-height: 1; margin-bottom: 6px; }
         .overview-label { color: var(--text-muted); font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.6px; }
 
         .overview-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
         .overview-panel {
-            background: var(--panel); border: 1px solid var(--border);
-            border-radius: 12px; padding: 20px;
+            background: var(--panel); 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            padding: 20px;
         }
+
         .overview-panel h3 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        
         .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
         .quick-actions button {
             padding: 12px 15px; font-size: 0.92em; text-align: left;
             display: flex; align-items: center; gap: 8px;
         }
+
         .critical-item-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 10px 12px; border-radius: 8px;
@@ -89,6 +217,7 @@
             border-left: 3px solid var(--danger);
             margin-bottom: 8px; cursor: pointer; transition: 0.2s;
         }
+
         .critical-item-row:hover { background: rgba(243, 139, 168, 0.18); transform: translateX(3px); }
         .critical-item-row .info { display: flex; flex-direction: column; gap: 2px; }
         .critical-item-name { font-weight: bold; font-size: 0.95em; }
@@ -170,18 +299,35 @@
         .hidden { display: none !important; }
         .error { color: var(--danger); }
 
-        @media (max-width: 1400px) {
-            .overview-grid { grid-template-columns: repeat(3, 1fr); }
-        }
-        @media (max-width: 1200px) {
-            .overview-two-col { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 900px) {
-            .overview-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 700px) {
-            .overview-grid { grid-template-columns: 1fr; }
-        }
+        /* === TODO & MEETINGS === */
+        .todo-list { display: flex; flex-direction: column; gap: 10px; }
+        .todo-item { display: flex; align-items: flex-start; gap: 15px; background: var(--bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border); transition: 0.2s; }
+        .todo-item:hover { border-color: var(--primary); }
+        .todo-checkbox { width: 20px; height: 20px; cursor: pointer; margin-top: 2px; accent-color: var(--success); }
+        .todo-content { flex: 1; }
+        .todo-title { font-weight: bold; font-size: 1.05em; margin-bottom: 4px; transition: 0.2s; }
+        .todo-desc { font-size: 0.85em; color: var(--text-muted); }
+        .todo-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.8em; }
+        .todo-priority { padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+        .prio-hoch { background: rgba(243, 139, 168, 0.2); color: var(--danger); }
+        .prio-mittel { background: rgba(249, 226, 175, 0.2); color: var(--warning); }
+        .prio-niedrig { background: rgba(166, 227, 161, 0.2); color: var(--success); }
+        
+        .todo-item.done .todo-title { text-decoration: line-through; color: var(--text-muted); }
+        .todo-item.done { opacity: 0.6; }
+
+        .meeting-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .meeting-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+        .meeting-title { font-weight: bold; font-size: 1.1em; color: var(--primary); }
+        .meeting-date { font-size: 0.85em; color: var(--text-muted); background: var(--panel); padding: 3px 8px; border-radius: 4px; }
+        .meeting-todos { list-style: none; padding: 0; margin: 0; font-size: 0.9em; }
+        .meeting-todos li { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+        .meeting-todos li:last-child { border-bottom: none; }
+
+        @media (max-width: 1400px) { .overview-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (max-width: 1200px) { .overview-two-col { grid-template-columns: 1fr; } }
+        @media (max-width: 900px) { .overview-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 700px) { .overview-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -203,6 +349,7 @@
             <div class="nav-item" onclick="switchView('lager', this)">📦 Lager</div>
             <div class="nav-item" onclick="switchView('rabatte', this)">🎟️ Rabattcodes</div>
             <div class="nav-item" onclick="switchView('lieferando', this)">🛒 Bestellungen</div>
+            <div class="nav-item" onclick="switchView('todos', this)">📋 Aufgaben & Logs</div>
         </div>
 
         <!-- Main Content -->
@@ -252,6 +399,13 @@
                             <div class="overview-label">Offene Bestellungen</div>
                         </div>
                     </div>
+                    <div class="overview-card">
+                        <div class="overview-icon">📋</div>
+                        <div class="overview-info">
+                            <div class="overview-value" id="ov-todos" style="color: var(--primary);">-</div>
+                            <div class="overview-label">Offene Aufgaben</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="overview-two-col">
@@ -267,13 +421,10 @@
                             <button onclick="document.querySelectorAll('.nav-item')[1].click()">📦 Lager öffnen</button>
                             <button onclick="document.querySelectorAll('.nav-item')[2].click()">🎟️ Rabatte öffnen</button>
                             <button onclick="document.querySelectorAll('.nav-item')[3].click()">🛒 Bestellungen öffnen</button>
-                            <button class="btn-success" onclick="openCreateRabattModal()">➕ Neuer Rabatt</button>
+                            <button onclick="document.querySelectorAll('.nav-item')[4].click()">📋 Aufgaben öffnen</button>
                         </div>
                         <h3 style="margin-top: 25px;">🔄 Refresh</h3>
                         <div class="quick-actions">
-                            <button onclick="syncLager()">🔄 Lager sync</button>
-                            <button onclick="syncRabatte()">🔄 Rabatte sync</button>
-                            <button onclick="syncLieferando()">🔄 Bestellungen sync</button>
                             <button onclick="syncAll()">🔁 Alles sync</button>
                         </div>
                     </div>
@@ -414,131 +565,88 @@
                 </table>
             </div>
 
-        </div>
-    </div>
-
-    <!-- ============ MODAL: RABATT (Create + Edit) ============ -->
-    <div id="create-rabatt-modal" class="modal-overlay" onclick="closeModal('create-rabatt-modal')">
-        <div class="modal" onclick="event.stopPropagation()">
-            <h2 id="rabatt-modal-title">➕ Neuen Rabattcode erstellen</h2>
-            
-            <div class="form-row">
-                <div>
-                    <label>Code (z.B. SOMMER2026)</label>
-                    <input type="text" id="new-rabatt-name" class="modal-input" placeholder="SOMMER2026" style="text-transform: uppercase;">
+            <!-- ============ VIEW: TODOS & MEETINGS ============ -->
+            <div id="view-todos" class="view">
+                <div class="header-bar">
+                    <h1>📋 Aufgaben & Logs</h1>
+                    <div class="header-actions">
+                        <button class="btn-success" onclick="openTodoModal()">➕ Neue Aufgabe</button>
+                        <button class="btn-primary" onclick="openMeetingModal()" style="background: var(--warning); color: var(--bg);">📝 Neues Besprechungs-Log</button>
+                        <button onclick="syncTodos()">🔄 Aktualisieren</button>
+                    </div>
                 </div>
-                <div>
-                    <label>Reduktion auf Aufschlag (%)</label>
-                    <input type="number" id="new-rabatt-reduktion" class="modal-input" placeholder="z.B. 10" value="10">
+
+                <div class="overview-two-col">
+                    <!-- To-Do Liste -->
+                    <div class="overview-panel" style="grid-column: span 1;">
+                        <h3>✅ To-Do Liste</h3>
+                        <div id="todo-container" class="todo-list">
+                            <p class="empty-state">Lade Aufgaben...</p>
+                        </div>
+                    </div>
+
+                    <!-- Besprechungs-Logs -->
+                    <div class="overview-panel" style="grid-column: span 1;">
+                        <h3>📝 Besprechungs-Logs</h3>
+                        <div id="meeting-container">
+                            <p class="empty-state">Lade Logs...</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <details>
-                <summary>📅 Zeitraum & Uhrzeit</summary>
-                <div class="details-content">
-                    <div class="form-row">
-                        <div>
-                            <label>Gültig von (leer = sofort)</label>
-                            <input type="datetime-local" id="new-rabatt-von" class="modal-input">
-                        </div>
-                        <div>
-                            <label>Gültig bis (leer = unbegrenzt)</label>
-                            <input type="datetime-local" id="new-rabatt-bis" class="modal-input">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div>
-                            <label>Wochentage (0=Mo ... 6=So)</label>
-                            <input type="text" id="new-rabatt-tage" class="modal-input" placeholder="z.B. 0,2,4 | leer = alle">
-                        </div>
-                        <div>
-                            <label>Uhrzeit von - bis</label>
-                            <div style="display: flex; gap: 5px;">
-                                <input type="text" id="new-rabatt-zeit-von" class="modal-input" placeholder="17:00" style="margin-bottom:0;">
-                                <input type="text" id="new-rabatt-zeit-bis" class="modal-input" placeholder="22:00" style="margin-bottom:0;">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </details>
+        </div>
+    </div>
 
-            <details>
-                <summary>⚙️ Preis-Regeln & Bedingungen</summary>
-                <div class="details-content">
-                    <div class="form-row">
-                        <div>
-                            <label>Aufschlag-Faktor (1.0 = neutral)</label>
-                            <input type="number" step="0.01" id="new-rabatt-aufschlag-faktor" class="modal-input" value="1.0">
-                        </div>
-                        <div>
-                            <label>Bestellwert-Faktor (1.0 = neutral)</label>
-                            <input type="number" step="0.01" id="new-rabatt-bw-faktor" class="modal-input" value="1.0">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div>
-                            <label>Aufschlag Additiv (%)</label>
-                            <input type="number" id="new-rabatt-aufschlag-additiv" class="modal-input" value="0" placeholder="0">
-                        </div>
-                        <div>
-                            <label>Priorität (höher = zuerst)</label>
-                            <input type="number" id="new-rabatt-prioritaet" class="modal-input" value="0" placeholder="0">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div>
-                            <label>Min. Bestellwert</label>
-                            <input type="number" id="new-rabatt-min-bw" class="modal-input" placeholder="0">
-                        </div>
-                        <div>
-                            <label>Max. Bestellwert</label>
-                            <input type="number" id="new-rabatt-max-bw" class="modal-input" placeholder="leer = ∞">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div>
-                            <label>Min. Bestellungen</label>
-                            <input type="number" id="new-rabatt-min-bestellungen" class="modal-input" placeholder="0">
-                        </div>
-                        <div>
-                            <label>&nbsp;</label>
-                            <label style="display: flex; align-items: center; gap: 8px; padding: 10px 0;">
-                                <input type="checkbox" id="new-rabatt-neukunden"> Nur für Neukunden
-                            </label>
-                        </div>
-                    </div>
-                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                        <input type="checkbox" id="new-rabatt-stackable"> Stackable (kombinierbar mit anderen Codes)
-                    </label>
-                    <label style="margin-bottom: 6px;">Gültig für Optionen:</label>
-                    <div class="checkbox-row">
-                        <label><input type="checkbox" id="new-rabatt-option-abholung" checked> Abholung</label>
-                        <label><input type="checkbox" id="new-rabatt-option-lieferung" checked> Lieferung</label>
-                    </div>
-                </div>
-            </details>
+    <!-- ============ MODALS ============ -->
 
-            <details>
-                <summary>🔢 Limits & Berechtigungen</summary>
-                <div class="details-content">
-                    <div class="form-row">
-                        <div>
-                            <label>Max. Verwendungen gesamt</label>
-                            <input type="number" id="new-rabatt-max-verw" class="modal-input" placeholder="leer = unbegrenzt">
-                        </div>
-                        <div>
-                            <label>Max. Verwendungen pro User</label>
-                            <input type="number" id="new-rabatt-max-user" class="modal-input" placeholder="leer = unbegrenzt">
-                        </div>
-                    </div>
-                    <label>Berechtigte User-IDs (Komma getrennt)</label>
-                    <input type="text" id="new-rabatt-berechtigte-user" class="modal-input" placeholder="123456789, 987654321">
-                    
-                    <label>Berechtigte Rollen-IDs (Komma getrennt)</label>
-                    <input type="text" id="new-rabatt-berechtigte-rollen" class="modal-input" placeholder="123456789, 987654321">
+    <!-- MODAL: RABATT -->
+    <div id="create-rabatt-modal" class="modal-overlay" onclick="closeModal('create-rabatt-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2 id="rabatt-modal-title">➕ Neuen Rabattcode erstellen</h2>
+            <div class="form-row">
+                <div><label>Code</label><input type="text" id="new-rabatt-name" class="modal-input" placeholder="SOMMER2026" style="text-transform: uppercase;"></div>
+                <div><label>Reduktion (%)</label><input type="number" id="new-rabatt-reduktion" class="modal-input" value="10"></div>
+            </div>
+            <details><summary>📅 Zeitraum & Uhrzeit</summary><div class="details-content">
+                <div class="form-row">
+                    <div><label>Gültig von</label><input type="datetime-local" id="new-rabatt-von" class="modal-input"></div>
+                    <div><label>Gültig bis</label><input type="datetime-local" id="new-rabatt-bis" class="modal-input"></div>
                 </div>
-            </details>
-
+                <div class="form-row">
+                    <div><label>Wochentage (0=Mo...)</label><input type="text" id="new-rabatt-tage" class="modal-input" placeholder="0,2,4 | leer = alle"></div>
+                    <div><label>Uhrzeit von - bis</label><div style="display: flex; gap: 5px;"><input type="text" id="new-rabatt-zeit-von" class="modal-input" placeholder="17:00" style="margin-bottom:0;"><input type="text" id="new-rabatt-zeit-bis" class="modal-input" placeholder="22:00" style="margin-bottom:0;"></div></div>
+                </div>
+            </div></details>
+            <details><summary>⚙️ Preis-Regeln</summary><div class="details-content">
+                <div class="form-row">
+                    <div><label>Aufschlag-Faktor</label><input type="number" step="0.01" id="new-rabatt-aufschlag-faktor" class="modal-input" value="1.0"></div>
+                    <div><label>Bestellwert-Faktor</label><input type="number" step="0.01" id="new-rabatt-bw-faktor" class="modal-input" value="1.0"></div>
+                </div>
+                <div class="form-row">
+                    <div><label>Aufschlag Additiv (%)</label><input type="number" id="new-rabatt-aufschlag-additiv" class="modal-input" value="0"></div>
+                    <div><label>Priorität</label><input type="number" id="new-rabatt-prioritaet" class="modal-input" value="0"></div>
+                </div>
+                <div class="form-row">
+                    <div><label>Min. Bestellwert</label><input type="number" id="new-rabatt-min-bw" class="modal-input" placeholder="0"></div>
+                    <div><label>Max. Bestellwert</label><input type="number" id="new-rabatt-max-bw" class="modal-input" placeholder="leer = ∞"></div>
+                </div>
+                <div class="form-row">
+                    <div><label>Min. Bestellungen</label><input type="number" id="new-rabatt-min-bestellungen" class="modal-input" placeholder="0"></div>
+                    <div><label>&nbsp;</label><label style="display: flex; align-items: center; gap: 8px; padding: 10px 0;"><input type="checkbox" id="new-rabatt-neukunden"> Nur Neukunden</label></div>
+                </div>
+                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;"><input type="checkbox" id="new-rabatt-stackable"> Stackable</label>
+                <label style="margin-bottom: 6px;">Optionen:</label>
+                <div class="checkbox-row"><label><input type="checkbox" id="new-rabatt-option-abholung" checked> Abholung</label><label><input type="checkbox" id="new-rabatt-option-lieferung" checked> Lieferung</label></div>
+            </div></details>
+            <details><summary>🔢 Limits & Berechtigungen</summary><div class="details-content">
+                <div class="form-row">
+                    <div><label>Max. Verwendungen</label><input type="number" id="new-rabatt-max-verw" class="modal-input" placeholder="leer = unbegrenzt"></div>
+                    <div><label>Max. pro User</label><input type="number" id="new-rabatt-max-user" class="modal-input" placeholder="leer = unbegrenzt"></div>
+                </div>
+                <label>Berechtigte User-IDs</label><input type="text" id="new-rabatt-berechtigte-user" class="modal-input" placeholder="123456789">
+                <label>Berechtigte Rollen-IDs</label><input type="text" id="new-rabatt-berechtigte-rollen" class="modal-input" placeholder="123456789">
+            </div></details>
             <div class="modal-buttons" style="margin-top: 20px;">
                 <button id="rabatt-submit-btn" class="btn-success" onclick="actionSaveRabatt()">Erstellen</button>
                 <button onclick="closeModal('create-rabatt-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
@@ -546,64 +654,43 @@
         </div>
     </div>
 
-    <!-- ============ MODAL: Item Verwaltung ============ -->
+    <!-- MODAL: ITEM -->
     <div id="item-modal" class="modal-overlay" onclick="closeModal('item-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2 id="modal-title"><img id="modal-icon" class="item-icon"> Item Name</h2>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--text-muted);">
-                <span id="modal-lager">Lager</span>
-                <span id="modal-values">0 / 0</span>
-            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--text-muted);"><span id="modal-lager">Lager</span><span id="modal-values">0 / 0</span></div>
             <input type="number" id="modal-input" class="modal-input" value="64">
-            <div class="modal-buttons">
-                <button class="btn-success" onclick="actionAddStock(1)">+ Hinzufügen</button>
-                <button class="btn-danger" onclick="actionAddStock(-1)">- Entnehmen</button>
-            </div>
+            <div class="modal-buttons"><button class="btn-success" onclick="actionAddStock(1)">+ Hinzufügen</button><button class="btn-danger" onclick="actionAddStock(-1)">- Entnehmen</button></div>
             <div class="modal-buttons" style="grid-template-columns: 1fr 1fr 1fr;">
-                <button onclick="setModalInput(64)" style="background: var(--border); color: var(--text);">64</button>
-                <button onclick="setModalInput(576)" style="background: var(--border); color: var(--text);">576</button>
-                <button onclick="setModalInput(1728)" style="background: var(--border); color: var(--text);">1728</button>
+                <button onclick="setModalInput(64)" style="background: var(--border);">64</button><button onclick="setModalInput(576)" style="background: var(--border);">576</button><button onclick="setModalInput(1728)" style="background: var(--border);">1728</button>
             </div>
             <hr style="border-color: var(--border); margin: 20px 0;">
-            <div class="modal-buttons" style="grid-template-columns: 1fr;">
-                <button class="btn-danger" onclick="actionRemoveItem()">🗑️ Item komplett löschen</button>
-            </div>
-            <div class="modal-buttons" style="grid-template-columns: 1fr; margin-top: 5px;">
-                <button onclick="closeModal('item-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
-            </div>
+            <div class="modal-buttons" style="grid-template-columns: 1fr;"><button class="btn-danger" onclick="actionRemoveItem()">🗑️ Item komplett löschen</button></div>
+            <div class="modal-buttons" style="grid-template-columns: 1fr; margin-top: 5px;"><button onclick="closeModal('item-modal')" style="background: var(--border);">Abbrechen</button></div>
         </div>
     </div>
 
-    <!-- ============ MODAL: Neues Lager ============ -->
+    <!-- MODAL: LAGER -->
     <div id="create-lager-modal" class="modal-overlay" onclick="closeModal('create-lager-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2>➕ Neues Lager erstellen</h2>
-            <label>Name des Lagers</label>
-            <input type="text" id="new-lager-name" class="modal-input" placeholder="z.B. SMD, Clanplotv2">
-            <div class="modal-buttons">
-                <button class="btn-success" onclick="actionCreateLager()">Erstellen</button>
-                <button onclick="closeModal('create-lager-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
-            </div>
+            <label>Name des Lagers</label><input type="text" id="new-lager-name" class="modal-input" placeholder="z.B. SMD, Clanplotv2">
+            <div class="modal-buttons"><button class="btn-success" onclick="actionCreateLager()">Erstellen</button><button onclick="closeModal('create-lager-modal')" style="background: var(--border);">Abbrechen</button></div>
         </div>
     </div>
 
-    <!-- ============ MODAL: Neues Item ============ -->
+    <!-- MODAL: NEUES ITEM -->
     <div id="add-item-modal" class="modal-overlay" onclick="closeModal('add-item-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2>➕ Neues Item hinzufügen</h2>
             <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Fügt ein Item zu <b id="add-item-lager-name"></b> hinzu.</p>
-            <label>Item Name (z.B. stone, oak_log)</label>
-            <input type="text" id="new-item-name" class="modal-input" placeholder="stone">
-            <label>Soll-Bestand (0 = kein Ziel)</label>
-            <input type="number" id="new-item-soll" class="modal-input" value="0">
-            <div class="modal-buttons">
-                <button class="btn-success" onclick="actionAddItem()">Hinzufügen</button>
-                <button onclick="closeModal('add-item-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
-            </div>
+            <label>Item Name</label><input type="text" id="new-item-name" class="modal-input" placeholder="stone">
+            <label>Soll-Bestand</label><input type="number" id="new-item-soll" class="modal-input" value="0">
+            <div class="modal-buttons"><button class="btn-success" onclick="actionAddItem()">Hinzufügen</button><button onclick="closeModal('add-item-modal')" style="background: var(--border);">Abbrechen</button></div>
         </div>
     </div>
 
-    <!-- ============ MODAL: Lieferando Details ============ -->
+    <!-- MODAL: LIEFERANDO DETAILS -->
     <div id="lf-detail-modal" class="modal-overlay" onclick="closeModal('lf-detail-modal')">
         <div class="modal" onclick="event.stopPropagation()" style="max-width: 750px;">
             <h2 id="lf-detail-title">🛒 Bestellung</h2>
@@ -612,18 +699,51 @@
         </div>
     </div>
 
-    <!-- ============ MODAL: Lieferando annehmen ============ -->
+    <!-- MODAL: LIEFERANDO ANNEHMEN -->
     <div id="lf-accept-modal" class="modal-overlay" onclick="closeModal('lf-accept-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2>✅ Bestellung annehmen</h2>
             <p style="color: var(--text-muted); margin-bottom: 20px;">Bestellung <b id="lf-accept-order-id"></b></p>
-            <label>Deadline (Datum/Uhrzeit)</label>
-            <input type="text" id="lf-accept-deadline" class="modal-input" placeholder="z.B. 20.04.2025 18:00 Uhr">
-            <label>Lieferort</label>
-            <input type="text" id="lf-accept-lieferort" class="modal-input" placeholder="z.B. Hauptbahnhof, /warp markt">
+            <label>Deadline (Datum/Uhrzeit)</label><input type="text" id="lf-accept-deadline" class="modal-input" placeholder="z.B. 20.04.2025 18:00 Uhr">
+            <label>Lieferort</label><input type="text" id="lf-accept-lieferort" class="modal-input" placeholder="z.B. Hauptbahnhof, /warp markt">
+            <div class="modal-buttons" style="margin-top: 20px;"><button class="btn-success" onclick="actionAcceptLieferando()">✅ Annehmen</button><button onclick="closeModal('lf-accept-modal')" style="background: var(--border);">Abbrechen</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: NEUE AUFGABE -->
+    <div id="todo-modal" class="modal-overlay" onclick="closeModal('todo-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>➕ Neue Aufgabe erstellen</h2>
+            <label>Titel</label><input type="text" id="todo-title" class="modal-input" placeholder="Kurzer, prägnanter Name">
+            <label>Kurzbeschreibung</label><input type="text" id="todo-desc" class="modal-input" placeholder="Worum geht es?">
+            <label>Priorität</label>
+            <select id="todo-priority" class="modal-input">
+                <option value="Niedrig">🟢 Niedrig</option>
+                <option value="Mittel">🟡 Mittel</option>
+                <option value="Hoch">🔴 Hoch</option>
+            </select>
             <div class="modal-buttons" style="margin-top: 20px;">
-                <button class="btn-success" onclick="actionAcceptLieferando()">✅ Annehmen</button>
-                <button onclick="closeModal('lf-accept-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
+                <button class="btn-success" onclick="actionCreateTodo()">Aufgabe erstellen</button>
+                <button onclick="closeModal('todo-modal')" style="background: var(--border);">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: NEUES BESPRECHUNGS-LOG -->
+    <div id="meeting-modal" class="modal-overlay" onclick="closeModal('meeting-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>📝 Neues Besprechungs-Log</h2>
+            <label>Titel</label><input type="text" id="meeting-title" class="modal-input" placeholder="z.B. Wöchentliches Team-Meeting">
+            <label>Datum</label><input type="date" id="meeting-date" class="modal-input">
+            
+            <label style="margin-top: 15px;">Aufgaben auswählen (Offene)</label>
+            <div id="meeting-todo-selection" style="max-height: 150px; overflow-y: auto; background: var(--bg); padding: 10px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 15px;">
+                <!-- Wird per JS befüllt -->
+            </div>
+            
+            <div class="modal-buttons" style="margin-top: 20px;">
+                <button class="btn-success" onclick="actionCreateMeeting()">Log erstellen</button>
+                <button onclick="closeModal('meeting-modal')" style="background: var(--border);">Abbrechen</button>
             </div>
         </div>
     </div>
@@ -639,10 +759,14 @@
         let currentLagerData = {};
         let currentRabattData = {};
         let currentLieferandoOrders = [];
+        let currentTodos = {};
+        let currentMeetings = {};
+        
         let activeItem = { lager: null, item: null };
         let activeAddItemLager = null;
         let editingRabattCode = null;
         let activeLieferandoOrder = null;
+        
         let financeChartInstance = null;
         let statusChartInstance = null;
 
@@ -699,14 +823,25 @@
             return '🌙 Gute Nacht, Chef!';
         }
 
+        function formatCoins(n) {
+            return new Intl.NumberFormat('de-DE').format(Math.round(n || 0));
+        }
+
+        function formatDateTime(ts) {
+            if (!ts) return '—';
+            const d = new Date(ts * 1000);
+            return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+
         window.switchView = function(viewName, el) {
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.getElementById('view-' + viewName).classList.add('active');
             el.classList.add('active');
+            
             if (viewName === 'home') updateOverview();
-            // WICHTIG: Chart.js muss neu gezeichnet werden, wenn der Reiter sichtbar wird!
             if (viewName === 'lieferando') renderLieferando(); 
+            if (viewName === 'todos') { renderTodos(); renderMeetings(); }
         }
 
         window.closeModal = function(modalId) {
@@ -717,6 +852,7 @@
             syncLager();
             syncRabatte();
             syncLieferando();
+            syncTodos();
         }
 
         // ==========================================
@@ -762,12 +898,18 @@
             if (currentLieferandoOrders && currentLieferandoOrders.length) {
                 lfOpen = currentLieferandoOrders.filter(o => o.status === 'wartet' || o.status === 'angenommen').length;
             }
+            
+            let openTodos = 0;
+            if (currentTodos) {
+                openTodos = Object.values(currentTodos).filter(t => t.status === 'open').length;
+            }
 
             document.getElementById('ov-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItems);
             document.getElementById('ov-critical').textContent = new Intl.NumberFormat('de-DE').format(criticalCount);
             document.getElementById('ov-lagers').textContent = lagerCount;
             document.getElementById('ov-rabatte').textContent = activeRabatte;
             document.getElementById('ov-lieferando').textContent = lfOpen;
+            document.getElementById('ov-todos').textContent = openTodos;
 
             const list = document.getElementById('critical-items-list');
             if (criticalItems.length === 0) {
@@ -818,9 +960,7 @@
                     document.getElementById('app').classList.remove('hidden');
                     window.history.replaceState({}, document.title, "/dashboard.html");
                     
-                    syncLager();
-                    syncRabatte();
-                    syncLieferando();
+                    syncAll();
                 } else {
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('error-screen').classList.remove('hidden');
@@ -956,12 +1096,14 @@
             document.getElementById('new-lager-name').value = '';
             document.getElementById('create-lager-modal').style.display = 'flex';
         }
+
         window.actionCreateLager = function() {
             const name = document.getElementById('new-lager-name').value.trim();
             if (!name) return alert("Bitte einen Namen eingeben.");
             push(ref(db, 'dashboard_commands'), { action: "lager_create", name: name });
             closeModal('create-lager-modal');
         }
+
         window.actionDeleteLager = function(lagerName) {
             if(confirm(`⚠️ Bist du sicher, dass du das Lager "${lagerName}" löschen willst?\nDer Discord-Thread und alle Daten werden gelöscht!`)) {
                 push(ref(db, 'dashboard_commands'), { action: "lager_delete", lager: lagerName });
@@ -975,6 +1117,7 @@
             document.getElementById('new-item-soll').value = 0;
             document.getElementById('add-item-modal').style.display = 'flex';
         }
+
         window.actionAddItem = function() {
             const item = document.getElementById('new-item-name').value.trim();
             const soll = parseInt(document.getElementById('new-item-soll').value) || 0;
@@ -1173,16 +1316,6 @@
         // ==========================================
         // LIEFERANDO LOGIK
         // ==========================================
-        function formatCoins(n) {
-            return new Intl.NumberFormat('de-DE').format(Math.round(n || 0));
-        }
-
-        function formatDateTime(ts) {
-            if (!ts) return '—';
-            const d = new Date(ts * 1000);
-            return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
-        }
-
         function lfStatusBadge(status) {
             const map = {
                 'wartet':       ['badge-warning',  '⏳ Wartet'],
@@ -1256,7 +1389,6 @@
             const filter = document.getElementById('lf-status-filter')?.value || 'all';
             const search = (document.getElementById('lf-search')?.value || '').toLowerCase().trim();
 
-            // --- STATISTIKEN BERECHNEN ---
             let lfOpen = 0;
             let totTheoRev = 0, totTheoExp = 0;
             let totActRev = 0, totActExp = 0;
@@ -1267,11 +1399,9 @@
                     const rev = o.endpreis || 0;
                     const exp = o.ausgaben || 0;
                     
-                    // Theoretisch (Alles was nicht abgelehnt ist)
                     totTheoRev += rev;
                     totTheoExp += exp;
 
-                    // Reell (Nur bezahlt oder abgeschlossen)
                     if (o.bezahlt || o.status === 'abgeschlossen') {
                         totActRev += rev;
                         totActExp += exp;
@@ -1282,7 +1412,6 @@
             const totTheoProfit = totTheoRev - totTheoExp;
             const totActProfit = totActRev - totActExp;
 
-            // KPIs im Header updaten
             document.getElementById('lf-kpi-total').textContent = currentLieferandoOrders.length;
             document.getElementById('lf-kpi-waiting').textContent = currentLieferandoOrders.filter(o => o.status === 'wartet').length;
             document.getElementById('lf-kpi-active').textContent = currentLieferandoOrders.filter(o => o.status === 'angenommen').length;
@@ -1290,10 +1419,8 @@
             document.getElementById('lf-kpi-revenue').textContent = formatCoins(totActRev);
             document.getElementById('lf-kpi-profit').textContent = formatCoins(totActProfit);
 
-            // Charts updaten
             updateCharts(totTheoRev, totTheoExp, totTheoProfit, totActRev, totActExp, totActProfit);
 
-            // --- TABELLE FILTERN ---
             let filtered = currentLieferandoOrders;
             if (filter !== 'all') filtered = filtered.filter(o => o.status === filter);
             if (search) {
@@ -1348,7 +1475,6 @@
 
         // --- CHART LOGIK ---
         function updateCharts(theoRev, theoExp, theoProfit, actRev, actExp, actProfit) {
-            // Finanz Chart (Bar)
             const ctxFin = document.getElementById('financeChart').getContext('2d');
             if (financeChartInstance) {
                 financeChartInstance.data.datasets[0].data = [theoRev, theoExp, theoProfit];
@@ -1387,7 +1513,6 @@
                 });
             }
 
-            // Status Chart (Doughnut)
             const statuses = ['wartet', 'angenommen', 'abgeschlossen', 'abgelehnt'];
             const statusCounts = statuses.map(s => currentLieferandoOrders.filter(o => o.status === s).length);
             const ctxStat = document.getElementById('statusChart').getContext('2d');
@@ -1551,6 +1676,178 @@
         window.actionDeleteLieferando = function(orderId) {
             if (!confirm(`Bestellung #${orderId} wirklich KOMPLETT löschen?\n\nDies entfernt die Bestellung aus allen Datenbanken und Statistiken!`)) return;
             push(ref(db, 'dashboard_commands'), { action: "lieferando_delete", order_id: orderId });
+        }
+
+        // ==========================================
+        // TODOS & MEETINGS LOGIK
+        // ==========================================
+        window.syncTodos = function() {
+            document.getElementById('todo-container').innerHTML = '<p class="empty-state">Lade Aufgaben...</p>';
+            document.getElementById('meeting-container').innerHTML = '<p class="empty-state">Lade Logs...</p>';
+            push(ref(db, 'dashboard_commands'), { action: "sync_todos" });
+        }
+
+        onValue(ref(db, 'dashboard_data/todos'), (snapshot) => {
+            currentTodos = snapshot.val() || {};
+            renderTodos();
+            updateOverview();
+        });
+
+        onValue(ref(db, 'dashboard_data/meetings'), (snapshot) => {
+            currentMeetings = snapshot.val() || {};
+            renderMeetings();
+        });
+
+        function renderTodos() {
+            const container = document.getElementById('todo-container');
+            if (!currentTodos || Object.keys(currentTodos).length === 0) {
+                container.innerHTML = '<p class="empty-state">Keine Aufgaben vorhanden. Erstelle eine neue!</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            const sortedIds = Object.keys(currentTodos).sort((a, b) => {
+                const tA = currentTodos[a], tB = currentTodos[b];
+                if (tA.status !== tB.status) return tA.status === 'open' ? -1 : 1;
+                const pMap = { 'Hoch': 3, 'Mittel': 2, 'Niedrig': 1 };
+                if (pMap[tA.priority] !== pMap[tB.priority]) return pMap[tB.priority] - pMap[tA.priority];
+                return (tB.created_at || 0) - (tA.created_at || 0);
+            });
+
+            sortedIds.forEach(id => {
+                const t = currentTodos[id];
+                const isDone = t.status === 'done';
+                const pClass = t.priority === 'Hoch' ? 'prio-hoch' : t.priority === 'Mittel' ? 'prio-mittel' : 'prio-niedrig';
+                
+                const div = document.createElement('div');
+                div.className = `todo-item ${isDone ? 'done' : ''}`;
+                div.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox" ${isDone ? 'checked' : ''} onchange="actionToggleTodo('${id}')">
+                    <div class="todo-content">
+                        <div class="todo-title">${t.title}</div>
+                        <div class="todo-desc">${t.description || 'Keine Beschreibung'}</div>
+                        <div class="todo-meta">
+                            <span class="todo-priority ${pClass}">${t.priority}</span>
+                        </div>
+                    </div>
+                    <button class="btn-icon btn-danger" style="padding: 2px 6px; font-size: 0.8em;" onclick="actionDeleteTodo('${id}')">🗑️</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderMeetings() {
+            const container = document.getElementById('meeting-container');
+            if (!currentMeetings || Object.keys(currentMeetings).length === 0) {
+                container.innerHTML = '<p class="empty-state">Keine Besprechungs-Logs vorhanden.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            const sortedIds = Object.keys(currentMeetings).sort((a, b) => (currentMeetings[b].created_at || 0) - (currentMeetings[a].created_at || 0));
+
+            sortedIds.forEach(id => {
+                const m = currentMeetings[id];
+                let todosHtml = '<li style="color: var(--text-muted); font-style: italic;">Keine Aufgaben verknüpft</li>';
+                
+                if (m.todos && m.todos.length > 0) {
+                    todosHtml = m.todos.map(tId => {
+                        const todo = currentTodos[tId];
+                        if (!todo) return `<li>Unbekannte Aufgabe</li>`;
+                        const check = todo.status === 'done' ? '✅' : '⏳';
+                        return `<li>${check} ${todo.title}</li>`;
+                    }).join('');
+                }
+
+                const div = document.createElement('div');
+                div.className = 'meeting-card';
+                div.innerHTML = `
+                    <div class="meeting-header">
+                        <div class="meeting-title">${m.title}</div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <div class="meeting-date">${m.date || 'Kein Datum'}</div>
+                            <button class="btn-icon btn-danger" style="padding: 2px 6px; font-size: 0.8em;" onclick="actionDeleteMeeting('${id}')">🗑️</button>
+                        </div>
+                    </div>
+                    <ul class="meeting-todos">
+                        ${todosHtml}
+                    </ul>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.openTodoModal = function() {
+            document.getElementById('todo-title').value = '';
+            document.getElementById('todo-desc').value = '';
+            document.getElementById('todo-priority').value = 'Niedrig';
+            document.getElementById('todo-modal').style.display = 'flex';
+        }
+
+        window.actionCreateTodo = function() {
+            const title = document.getElementById('todo-title').value.trim();
+            const desc = document.getElementById('todo-desc').value.trim();
+            const prio = document.getElementById('todo-priority').value;
+            if (!title) return alert("Bitte einen Titel eingeben.");
+            
+            push(ref(db, 'dashboard_commands'), { action: "todo_create", title: title, description: desc, priority: prio });
+            closeModal('todo-modal');
+        }
+
+        window.actionToggleTodo = function(id) {
+            push(ref(db, 'dashboard_commands'), { action: "todo_toggle", todo_id: id });
+        }
+
+        window.actionDeleteTodo = function(id) {
+            if (!confirm("Diese Aufgabe wirklich löschen?")) return;
+            push(ref(db, 'dashboard_commands'), { action: "todo_delete", todo_id: id });
+        }
+
+        window.openMeetingModal = function() {
+            document.getElementById('meeting-title').value = '';
+            document.getElementById('meeting-date').value = new Date().toISOString().split('T')[0];
+            
+            const container = document.getElementById('meeting-todo-selection');
+            container.innerHTML = '';
+            
+            const openTodos = Object.entries(currentTodos).filter(([id, t]) => t.status === 'open');
+            
+            if (openTodos.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-muted); font-size: 0.9em; text-align: center;">Keine offenen Aufgaben vorhanden.</div>';
+            } else {
+                openTodos.forEach(([id, t]) => {
+                    const label = document.createElement('label');
+                    label.style.display = 'flex';
+                    label.style.alignItems = 'center';
+                    label.style.gap = '8px';
+                    label.style.marginBottom = '5px';
+                    label.innerHTML = `<input type="checkbox" value="${id}" class="meeting-todo-cb"> ${t.title} (${t.priority})`;
+                    container.appendChild(label);
+                });
+            }
+            
+            document.getElementById('meeting-modal').style.display = 'flex';
+        }
+
+        window.actionCreateMeeting = function() {
+            const title = document.getElementById('meeting-title').value.trim();
+            const date = document.getElementById('meeting-date').value;
+            if (!title) return alert("Bitte einen Titel eingeben.");
+            
+            const selectedTodos = Array.from(document.querySelectorAll('.meeting-todo-cb:checked')).map(cb => cb.value);
+            
+            push(ref(db, 'dashboard_commands'), { 
+                action: "meeting_create", 
+                title: title, 
+                date: date, 
+                todos: selectedTodos 
+            });
+            closeModal('meeting-modal');
+        }
+
+        window.actionDeleteMeeting = function(id) {
+            if (!confirm("Dieses Besprechungs-Log wirklich löschen?")) return;
+            push(ref(db, 'dashboard_commands'), { action: "meeting_delete", meeting_id: id });
         }
     </script>
 </body>
