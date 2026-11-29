@@ -1338,6 +1338,7 @@
                             ${o.status === 'wartet' ? `<button class="btn-icon btn-success" title="Annehmen" onclick="openAcceptLieferando('${o.id}')">✅</button>` : ''}
                             ${o.status === 'angenommen' ? `<button class="btn-icon btn-success" title="Abschließen" onclick="actionCloseLieferando('${o.id}')">🏁</button>` : ''}
                             ${(o.status === 'wartet' || o.status === 'angenommen') ? `<button class="btn-icon btn-danger" title="Ablehnen" onclick="actionRejectLieferando('${o.id}')">❌</button>` : ''}
+                            <button class="btn-icon btn-danger" title="Komplett löschen" onclick="actionDeleteLieferando('${o.id}')">🗑️</button>
                         </div>
                     </td>
                 `;
@@ -1498,6 +1499,7 @@
             } else if (o.status === 'angenommen') {
                 actions.push(`<button class="btn-success" onclick="closeModal('lf-detail-modal'); actionCloseLieferando('${o.id}')">🏁 Abschließen</button>`);
             }
+            actions.push(`<button class="btn-danger" onclick="closeModal('lf-detail-modal'); actionDeleteLieferando('${o.id}')">🗑️ Bestellung löschen</button>`);
             actions.push(`<button onclick="closeModal('lf-detail-modal')" style="background: var(--border); color: var(--text);">Schließen</button>`);
             document.getElementById('lf-detail-actions').innerHTML = actions.join('');
 
@@ -1544,6 +1546,11 @@
         window.actionMarkPaid = function(orderId) {
             if (!confirm(`Bestellung #${orderId} wirklich als bezahlt markieren?`)) return;
             push(ref(db, 'dashboard_commands'), { action: "lieferando_mark_paid", order_id: orderId });
+        }
+
+        window.actionDeleteLieferando = function(orderId) {
+            if (!confirm(`Bestellung #${orderId} wirklich KOMPLETT löschen?\n\nDies entfernt die Bestellung aus allen Datenbanken und Statistiken!`)) return;
+            push(ref(db, 'dashboard_commands'), { action: "lieferando_delete", order_id: orderId });
         }
     </script>
 </body>
