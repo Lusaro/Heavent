@@ -566,25 +566,6 @@
                     <div><label>Aufschlag Additiv (%)</label><input type="number" id="new-rabatt-aufschlag-additiv" class="modal-input" value="0"></div>
                     <div><label>Priorität</label><input type="number" id="new-rabatt-prioritaet" class="modal-input" value="0"></div>
                 </div>
-                <div class="form-row">
-                    <div><label>Min. Bestellwert</label><input type="number" id="new-rabatt-min-bw" class="modal-input" placeholder="0"></div>
-                    <div><label>Max. Bestellwert</label><input type="number" id="new-rabatt-max-bw" class="modal-input" placeholder="leer = ∞"></div>
-                </div>
-                <div class="form-row">
-                    <div><label>Min. Bestellungen</label><input type="number" id="new-rabatt-min-bestellungen" class="modal-input" placeholder="0"></div>
-                    <div><label>&nbsp;</label><label style="display: flex; align-items: center; gap: 8px; padding: 10px 0;"><input type="checkbox" id="new-rabatt-neukunden"> Nur Neukunden</label></div>
-                </div>
-                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;"><input type="checkbox" id="new-rabatt-stackable"> Stackable</label>
-                <label style="margin-bottom: 6px;">Optionen:</label>
-                <div class="checkbox-row"><label><input type="checkbox" id="new-rabatt-option-abholung" checked> Abholung</label><label><input type="checkbox" id="new-rabatt-option-lieferung" checked> Lieferung</label></div>
-            </div></details>
-            <details><summary>🔢 Limits & Berechtigungen</summary><div class="details-content">
-                <div class="form-row">
-                    <div><label>Max. Verwendungen</label><input type="number" id="new-rabatt-max-verw" class="modal-input" placeholder="leer = unbegrenzt"></div>
-                    <div><label>Max. pro User</label><input type="number" id="new-rabatt-max-user" class="modal-input" placeholder="leer = unbegrenzt"></div>
-                </div>
-                <label>Berechtigte User-IDs</label><input type="text" id="new-rabatt-berechtigte-user" class="modal-input" placeholder="123456789">
-                <label>Berechtigte Rollen-IDs</label><input type="text" id="new-rabatt-berechtigte-rollen" class="modal-input" placeholder="123456789">
             </div></details>
             <div class="modal-buttons" style="margin-top: 20px;">
                 <button id="rabatt-submit-btn" class="btn-success" onclick="actionSaveRabatt()">Erstellen</button>
@@ -1130,7 +1111,6 @@
             document.getElementById('new-rabatt-name').value = cName;
             document.getElementById('new-rabatt-name').readOnly = true;
             document.getElementById('new-rabatt-reduktion').value = d.reduktion ?? 0;
-            // (Weitere Felder können hier nach Bedarf befüllt werden, für Kürze weggelassen)
             document.getElementById('create-rabatt-modal').style.display = 'flex';
         }
 
@@ -1141,7 +1121,6 @@
                 action: editingRabattCode ? "rabatt_edit" : "rabatt_create",
                 name: name, 
                 reduktion: parseInt(document.getElementById('new-rabatt-reduktion').value) || 0,
-                // (Weitere Felder für Kürze weggelassen)
             };
             push(ref(db, 'dashboard_commands'), payload);
             closeModal('create-rabatt-modal');
@@ -1161,6 +1140,112 @@
             renderLieferando(); updateOverview();
         });
 
+        function updateCharts(theoRev, theoExp, actRev, actExp) {
+            const theoProfit = theoRev - theoExp;
+            const actProfit = actRev - actExp;
+            
+            const financeCanvas = document.getElementById('financeChart');
+            if (!financeCanvas) return;
+            
+            const ctx = financeCanvas.getContext('2d');
+            
+            if (financeChartInstance) {
+                financeChartInstance.data.datasets[0].data = [theoRev, theoExp, theoProfit];
+                financeChartInstance.data.datasets[1].data = [actRev, actExp, actProfit];
+                financeChartInstance.update();
+            } else {
+                financeChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Umsatz', 'Ausgaben', 'Gewinn'],
+                        datasets: [
+                            {
+                                label: 'Theoretisch (Alle)',
+                                data: [theoRev, theoExp, theoProfit],
+                                backgroundColor: 'rgba(137, 180, 250, 0.5)',
+                                borderColor: '#89b4fa',
+                                borderWidth: 2
+                            },
+                            {
+                                label: 'Reell (Bezahlt)',
+                                data: [actRev, actExp, actProfit],
+                                backgroundColor: 'rgba(166, 227, 161, 0.5)',
+                                borderColor: '#a6e3a1',
+                                borderWidth: 2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#cdd6f4' } },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => `${ctx.dataset.label}: ${formatCoins(ctx.parsed.y)} Coins`
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { 
+                                    color: '#a6adc8',
+                                    callback: (v) => new Intl.NumberFormat('de-DE').format(v)
+                                },
+                                grid: { color: '#313244' }
+                            },
+                            x: {
+                                ticks: { color: '#a6adc8' },
+                                grid: { color: '#313244' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateStatusChart(waiting, active, done, rejected) {
+            const canvas = document.getElementById('statusChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const data = [waiting, active, done, rejected];
+            
+            if (statusChartInstance) {
+                statusChartInstance.data.datasets[0].data = data;
+                statusChartInstance.update();
+            } else {
+                statusChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['⏳ Wartet', '🔄 In Bearbeitung', '✅ Abgeschlossen', '❌ Abgelehnt'],
+                        datasets: [{
+                            data: data,
+                            backgroundColor: [
+                                'rgba(249, 226, 175, 0.7)',
+                                'rgba(137, 180, 250, 0.7)',
+                                'rgba(166, 227, 161, 0.7)',
+                                'rgba(243, 139, 168, 0.7)'
+                            ],
+                            borderColor: ['#f9e2af', '#89b4fa', '#a6e3a1', '#f38ba8'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { 
+                                position: 'bottom',
+                                labels: { color: '#cdd6f4', padding: 12, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
         function renderLieferando() {
             let w=0, a=0, d=0, r=0, tRev=0, tExp=0, aRev=0, aExp=0;
             currentLieferandoOrders.forEach(o => {
@@ -1178,6 +1263,10 @@
             document.getElementById('lf-kpi-done').textContent = d;
             document.getElementById('lf-kpi-revenue').textContent = formatCoins(aRev);
             document.getElementById('lf-kpi-profit').textContent = formatCoins(aRev - aExp);
+
+            // HIER WERDEN DIE CHARTS WIEDER AUFGERUFEN
+            updateCharts(tRev, tExp, aRev, aExp);
+            updateStatusChart(w, a, d, r);
 
             const tbody = document.getElementById('lf-tbody');
             if (!currentLieferandoOrders.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Keine Bestellungen vorhanden.</td></tr>'; return; }
@@ -1200,10 +1289,12 @@
                 if (!isPaid && o.status !== 'abgelehnt') act += `<button class="btn-primary btn-icon" onclick="actionMarkPaidLieferando('${o.id}')">💶</button>`;
                 act += `<button class="btn-icon" onclick="openLieferandoDetail('${o.id}')" style="background: var(--border);">👁️</button><button class="btn-danger btn-icon" onclick="actionDeleteLieferando('${o.id}')">🗑️</button>`;
 
+                const payBadge = isPaid ? '<span class="badge badge-success">💰 Bezahlt</span>' : '<span class="badge badge-danger">⏳ Offen</span>';
+
                 const tr = document.createElement('tr');
                 tr.setAttribute('data-status', o.status);
                 tr.setAttribute('data-search', `${o.id} ${o.user_name} ${o.ingame} ${o.rabatt_code||''}`.toLowerCase());
-                tr.innerHTML = `<td style="font-family: monospace;">${o.id}</td><td><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;">${(o.items_text||'').substring(0,30)}...</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td>${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${isPaid?'✅':'⏳'}</td><td><div class="row-actions">${act}</div></td>`;
+                tr.innerHTML = `<td style="font-family: monospace;">${o.id}</td><td><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;">${(o.items_text||'').substring(0,30)}...</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td>${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${payBadge}</td><td><div class="row-actions">${act}</div></td>`;
                 tbody.appendChild(tr);
             });
             filterLieferando();
@@ -1229,7 +1320,7 @@
         window.actionDeleteLieferando = function(id) { if(!confirm('Löschen?')) return; push(ref(db, 'dashboard_commands'), { action: "lieferando_delete", order_id: id }); }
 
         // ==========================================
-        // CREATORS (NEU)
+        // CREATORS
         // ==========================================
         window.syncCreators = function() {
             document.getElementById('cr-tbody').innerHTML = '<tr><td colspan="7" style="text-align: center;">Lade Daten...</td></tr>';
