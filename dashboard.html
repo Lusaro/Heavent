@@ -65,7 +65,7 @@
         
         .main-content { 
             flex: 1; 
-            min-width: 0; /* Verhindert horizontales Überlaufen */
+            min-width: 0; 
             padding: 30px; 
             overflow-y: auto; 
             overflow-x: hidden; 
@@ -220,8 +220,9 @@
         .badge-primary { background: rgba(137, 180, 250, 0.2); color: var(--primary); }
         .badge-info { background: rgba(137, 180, 250, 0.15); color: var(--primary); }
 
-        .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-        .row-actions button { padding: 5px 10px; font-size: 0.85em; }
+        /* FIX: Buttons horizontal halten */
+        .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+        .row-actions button { padding: 5px 10px; font-size: 0.85em; flex-shrink: 0; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 1000; overflow-y: auto; padding: 20px; }
         .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 600px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin: auto; }
@@ -1137,7 +1138,72 @@
             document.getElementById('lf-kpi-revenue').textContent = formatCoins(aRev);
             document.getElementById('lf-kpi-profit').textContent = formatCoins(aRev - aExp);
 
-            // Charts hier (Code aus vorheriger Version)
+            // --- CHARTS RENDERING ---
+            if (financeChartInstance) financeChartInstance.destroy();
+            if (statusChartInstance) statusChartInstance.destroy();
+
+            const ctxFinance = document.getElementById('financeChart').getContext('2d');
+            financeChartInstance = new Chart(ctxFinance, {
+                type: 'bar',
+                data: {
+                    labels: ['Umsatz', 'Ausgaben', 'Gewinn'],
+                    datasets: [
+                        {
+                            label: 'Theoretisch (Alle)',
+                            data: [tRev, tExp, tRev - tExp],
+                            backgroundColor: 'rgba(137, 180, 250, 0.5)',
+                            borderColor: 'rgba(137, 180, 250, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Reell (Bezahlt)',
+                            data: [aRev, aExp, aRev - aExp],
+                            backgroundColor: 'rgba(166, 227, 161, 0.5)',
+                            borderColor: 'rgba(166, 227, 161, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: '#cdd6f4' }, grid: { color: '#313244' } },
+                        x: { ticks: { color: '#cdd6f4' }, grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#cdd6f4' } }
+                    }
+                }
+            });
+
+            const ctxStatus = document.getElementById('statusChart').getContext('2d');
+            statusChartInstance = new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Wartet', 'In Bearbeitung', 'Abgeschlossen', 'Abgelehnt'],
+                    datasets: [{
+                        data: [w, a, d, r],
+                        backgroundColor: [
+                            'rgba(249, 226, 175, 0.8)',
+                            'rgba(137, 180, 250, 0.8)',
+                            'rgba(166, 227, 161, 0.8)',
+                            'rgba(243, 139, 168, 0.8)'
+                        ],
+                        borderColor: '#1e1e2e',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#cdd6f4' } }
+                    }
+                }
+            });
+            // --- END CHARTS ---
+
             const tbody = document.getElementById('lf-tbody');
             if (!currentLieferandoOrders.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Keine Bestellungen vorhanden.</td></tr>'; return; }
             tbody.innerHTML = '';
@@ -1162,7 +1228,8 @@
                 const tr = document.createElement('tr');
                 tr.setAttribute('data-status', o.status);
                 tr.setAttribute('data-search', `${o.id} ${o.user_name} ${o.ingame} ${o.rabatt_code||''}`.toLowerCase());
-                tr.innerHTML = `<td style="font-family: monospace;">${o.id}</td><td><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;">${(o.items_text||'').substring(0,30)}...</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td>${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${isPaid?'✅':'⏳'}</td><td><div class="row-actions">${act}</div></td>`;
+                // ID hier wieder blau und fett gemacht:
+                tr.innerHTML = `<td style="font-family: monospace; color: var(--primary); font-weight: bold;">${o.id}</td><td><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;">${(o.items_text||'').substring(0,30)}...</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td>${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${isPaid?'✅':'⏳'}</td><td><div class="row-actions">${act}</div></td>`;
                 tbody.appendChild(tr);
             });
             filterLieferando();
