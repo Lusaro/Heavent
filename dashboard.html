@@ -48,7 +48,7 @@
         @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
 
         .overview-grid {
-            display: grid; grid-template-columns: repeat(4, 1fr);
+            display: grid; grid-template-columns: repeat(5, 1fr);
             gap: 15px; margin-bottom: 25px;
         }
         .overview-card {
@@ -95,7 +95,7 @@
         .critical-item-values { font-family: monospace; color: var(--danger); font-weight: bold; font-size: 0.9em; }
         .empty-state { color: var(--text-muted); text-align: center; padding: 20px 0; }
 
-        /* KPIs (Lager) */
+        /* KPIs */
         .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
         .kpi-card { background: var(--panel); padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
         .kpi-title { color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px; }
@@ -132,14 +132,16 @@
         .p-green { background: var(--success); }
 
         .data-table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
-        .data-table th { background: rgba(0,0,0,0.2); color: var(--primary); font-weight: bold; }
+        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border); }
+        .data-table th { background: rgba(0,0,0,0.2); color: var(--primary); font-weight: bold; font-size: 0.9em; }
         .data-table tr:last-child td { border-bottom: none; }
         .data-table tr:hover { background: rgba(255,255,255,0.02); }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; display: inline-block; }
         .badge-success { background: rgba(166, 227, 161, 0.2); color: var(--success); }
         .badge-danger { background: rgba(243, 139, 168, 0.2); color: var(--danger); }
         .badge-warning { background: rgba(249, 226, 175, 0.2); color: var(--warning); }
+        .badge-primary { background: rgba(137, 180, 250, 0.2); color: var(--primary); }
+        .badge-info { background: rgba(137, 180, 250, 0.15); color: var(--primary); }
 
         .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
         .row-actions button { padding: 5px 10px; font-size: 0.85em; }
@@ -167,9 +169,14 @@
         .hidden { display: none !important; }
         .error { color: var(--danger); }
 
+        @media (max-width: 1400px) {
+            .overview-grid { grid-template-columns: repeat(3, 1fr); }
+        }
         @media (max-width: 1200px) {
-            .overview-grid { grid-template-columns: repeat(2, 1fr); }
             .overview-two-col { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 700px) {
             .overview-grid { grid-template-columns: 1fr; }
@@ -188,13 +195,16 @@
     </div>
 
     <div id="app" class="hidden" style="display: flex; width: 100%; height: 100%;">
+        <!-- Sidebar -->
         <div class="sidebar">
             <h2>🖥️ Zentrale</h2>
             <div class="nav-item active" onclick="switchView('home', this)">🏠 Übersicht</div>
             <div class="nav-item" onclick="switchView('lager', this)">📦 Lager</div>
             <div class="nav-item" onclick="switchView('rabatte', this)">🎟️ Rabattcodes</div>
+            <div class="nav-item" onclick="switchView('lieferando', this)">🛒 Lieferando</div>
         </div>
 
+        <!-- Main Content -->
         <div class="main-content">
             
             <!-- ============ VIEW: HOME ============ -->
@@ -234,6 +244,13 @@
                             <div class="overview-label">Aktive Rabattcodes</div>
                         </div>
                     </div>
+                    <div class="overview-card danger">
+                        <div class="overview-icon">🛒</div>
+                        <div class="overview-info">
+                            <div class="overview-value" id="ov-lieferando" style="color: var(--warning);">-</div>
+                            <div class="overview-label">Offene Lieferando</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="overview-two-col">
@@ -248,13 +265,15 @@
                         <div class="quick-actions">
                             <button onclick="document.querySelectorAll('.nav-item')[1].click()">📦 Lager öffnen</button>
                             <button onclick="document.querySelectorAll('.nav-item')[2].click()">🎟️ Rabatte öffnen</button>
-                            <button class="btn-success" onclick="openCreateLagerModal()">➕ Neues Lager</button>
+                            <button onclick="document.querySelectorAll('.nav-item')[3].click()">🛒 Lieferando öffnen</button>
                             <button class="btn-success" onclick="openCreateRabattModal()">➕ Neuer Rabatt</button>
                         </div>
                         <h3 style="margin-top: 25px;">🔄 Refresh</h3>
                         <div class="quick-actions">
                             <button onclick="syncLager()">🔄 Lager sync</button>
                             <button onclick="syncRabatte()">🔄 Rabatte sync</button>
+                            <button onclick="syncLieferando()">🔄 Lieferando sync</button>
+                            <button onclick="syncAll()">🔁 Alles sync</button>
                         </div>
                     </div>
                 </div>
@@ -307,6 +326,70 @@
                     </thead>
                     <tbody id="rabatt-tbody">
                         <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============ VIEW: LIEFERANDO ============ -->
+            <div id="view-lieferando" class="view">
+                <div class="header-bar">
+                    <h1>🛒 Lieferando Bestellungen</h1>
+                    <div class="header-actions">
+                        <button onclick="syncLieferando()">🔄 Aktualisieren</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" style="grid-template-columns: repeat(5, 1fr);">
+                    <div class="kpi-card">
+                        <div class="kpi-title">Gesamt</div>
+                        <div class="kpi-value" id="lf-kpi-total">-</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">⏳ Wartet</div>
+                        <div class="kpi-value" id="lf-kpi-waiting" style="color: var(--warning);">-</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">🔄 In Bearbeitung</div>
+                        <div class="kpi-value" id="lf-kpi-active" style="color: var(--primary);">-</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">✅ Abgeschlossen</div>
+                        <div class="kpi-value" id="lf-kpi-done" style="color: var(--success);">-</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">💰 Umsatz (abgeschl.)</div>
+                        <div class="kpi-value" id="lf-kpi-revenue" style="font-size: 1.4em;">-</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="lf-search" class="search-bar" placeholder="🔍 Suche nach ID, Kunde, Ingame, Rabattcode..." style="flex: 1; margin-bottom: 0;" oninput="filterLieferando()">
+                    <select id="lf-status-filter" class="search-bar" style="width: 200px; margin-bottom: 0; cursor: pointer;" onchange="filterLieferando()">
+                        <option value="all">Alle Status</option>
+                        <option value="wartet">⏳ Wartet</option>
+                        <option value="angenommen">🔄 In Bearbeitung</option>
+                        <option value="abgeschlossen">✅ Abgeschlossen</option>
+                        <option value="abgelehnt">❌ Abgelehnt</option>
+                    </select>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Kunde</th>
+                            <th>Items</th>
+                            <th>Option</th>
+                            <th>Preis</th>
+                            <th>Rabatt</th>
+                            <th>Deadline</th>
+                            <th>Status</th>
+                            <th>Bezahlung</th>
+                            <th style="text-align: right;">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lf-tbody">
+                        <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -443,7 +526,7 @@
         </div>
     </div>
 
-    <!-- MODAL: Item Verwaltung -->
+    <!-- ============ MODAL: Item Verwaltung ============ -->
     <div id="item-modal" class="modal-overlay" onclick="closeModal('item-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2 id="modal-title"><img id="modal-icon" class="item-icon"> Item Name</h2>
@@ -471,7 +554,7 @@
         </div>
     </div>
 
-    <!-- MODAL: Neues Lager -->
+    <!-- ============ MODAL: Neues Lager ============ -->
     <div id="create-lager-modal" class="modal-overlay" onclick="closeModal('create-lager-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2>➕ Neues Lager erstellen</h2>
@@ -484,7 +567,7 @@
         </div>
     </div>
 
-    <!-- MODAL: Neues Item -->
+    <!-- ============ MODAL: Neues Item ============ -->
     <div id="add-item-modal" class="modal-overlay" onclick="closeModal('add-item-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2>➕ Neues Item hinzufügen</h2>
@@ -500,6 +583,31 @@
         </div>
     </div>
 
+    <!-- ============ MODAL: Lieferando Details ============ -->
+    <div id="lf-detail-modal" class="modal-overlay" onclick="closeModal('lf-detail-modal')">
+        <div class="modal" onclick="event.stopPropagation()" style="max-width: 750px;">
+            <h2 id="lf-detail-title">🛒 Bestellung</h2>
+            <div id="lf-detail-body"></div>
+            <div id="lf-detail-actions" class="modal-buttons" style="margin-top: 20px; grid-template-columns: 1fr;"></div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL: Lieferando annehmen ============ -->
+    <div id="lf-accept-modal" class="modal-overlay" onclick="closeModal('lf-accept-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>✅ Bestellung annehmen</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Bestellung <b id="lf-accept-order-id"></b></p>
+            <label>Deadline (Datum/Uhrzeit)</label>
+            <input type="text" id="lf-accept-deadline" class="modal-input" placeholder="z.B. 20.04.2025 18:00 Uhr">
+            <label>Lieferort</label>
+            <input type="text" id="lf-accept-lieferort" class="modal-input" placeholder="z.B. Hauptbahnhof, /warp markt">
+            <div class="modal-buttons" style="margin-top: 20px;">
+                <button class="btn-success" onclick="actionAcceptLieferando()">✅ Annehmen</button>
+                <button onclick="closeModal('lf-accept-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -510,9 +618,11 @@
 
         let currentLagerData = {};
         let currentRabattData = {};
+        let currentLieferandoOrders = [];
         let activeItem = { lager: null, item: null };
         let activeAddItemLager = null;
-        let editingRabattCode = null; // null = Create-Mode
+        let editingRabattCode = null;
+        let activeLieferandoOrder = null;
 
         const itemTranslations = {
             "stein": "stone", "bruchstein": "cobblestone", "erde": "dirt", "kies": "gravel",
@@ -579,6 +689,12 @@
             document.getElementById(modalId).style.display = 'none';
         }
 
+        window.syncAll = function() {
+            syncLager();
+            syncRabatte();
+            syncLieferando();
+        }
+
         // ==========================================
         // OVERVIEW UPDATE
         // ==========================================
@@ -618,10 +734,17 @@
                 }
             }
 
+            // Lieferando-Stats
+            let lfOpen = 0;
+            if (currentLieferandoOrders && currentLieferandoOrders.length) {
+                lfOpen = currentLieferandoOrders.filter(o => o.status === 'wartet' || o.status === 'angenommen').length;
+            }
+
             document.getElementById('ov-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItems);
             document.getElementById('ov-critical').textContent = new Intl.NumberFormat('de-DE').format(criticalCount);
             document.getElementById('ov-lagers').textContent = lagerCount;
             document.getElementById('ov-rabatte').textContent = activeRabatte;
+            document.getElementById('ov-lieferando').textContent = lfOpen;
 
             // Kritische Items Liste
             const list = document.getElementById('critical-items-list');
@@ -675,6 +798,7 @@
                     
                     syncLager();
                     syncRabatte();
+                    syncLieferando();
                 } else {
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('error-screen').classList.remove('hidden');
@@ -978,7 +1102,6 @@
             const name = document.getElementById('new-rabatt-name').value.trim().toUpperCase();
             if (!name) return alert("Bitte einen Code-Namen eingeben.");
             
-            // Optionen sammeln
             const optionen = [];
             if (document.getElementById('new-rabatt-option-abholung').checked) optionen.push('Abholung');
             if (document.getElementById('new-rabatt-option-lieferung').checked) optionen.push('Lieferung');
@@ -1023,6 +1146,275 @@
             if(confirm(`Möchtest du den Rabattcode "${name}" wirklich löschen?`)) {
                 push(ref(db, 'dashboard_commands'), { action: "rabatt_delete", name: name });
             }
+        }
+
+        // ==========================================
+        // LIEFERANDO LOGIK
+        // ==========================================
+        function formatCoins(n) {
+            return new Intl.NumberFormat('de-DE').format(Math.round(n || 0));
+        }
+
+        function formatDateTime(ts) {
+            if (!ts) return '—';
+            const d = new Date(ts * 1000);
+            return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function lfStatusBadge(status) {
+            const map = {
+                'wartet':       ['badge-warning',  '⏳ Wartet'],
+                'angenommen':   ['badge-primary',  '🔄 In Bearbeitung'],
+                'abgeschlossen':['badge-success',  '✅ Abgeschlossen'],
+                'abgelehnt':    ['badge-danger',   '❌ Abgelehnt'],
+            };
+            const [cls, txt] = map[status] || ['badge', status || '—'];
+            return `<span class="badge ${cls}">${txt}</span>`;
+        }
+
+        function lfPaymentBadge(o) {
+            if (o.status === 'abgeschlossen') return '<span class="badge badge-success">✅ Bezahlt</span>';
+            if (o.status === 'abgelehnt') return '<span class="badge badge-danger">— Storniert</span>';
+            return '<span class="badge badge-warning">⏳ Ausstehend</span>';
+        }
+
+        function lfOptionBadge(o) {
+            const opt = o.lieferung_oder_abholung || '—';
+            if (opt.includes('Same-Day')) return `<span class="badge badge-info">⚡ ${opt}</span>`;
+            if (opt.includes('Abholung')) return `<span class="badge badge-info">🚶 ${opt}</span>`;
+            if (opt.includes('Lieferung')) return `<span class="badge badge-info">🚚 ${opt}</span>`;
+            return opt;
+        }
+
+        function lfItemsPreview(itemsParsed) {
+            if (!itemsParsed || itemsParsed.length === 0) return '<span style="color: var(--text-muted);">—</span>';
+            const shown = itemsParsed.slice(0, 2).map(i => `${i.name} <span style="color: var(--text-muted);">×${i.menge}</span>`).join(', ');
+            const extra = itemsParsed.length > 2 ? ` <span style="color: var(--text-muted);">+${itemsParsed.length - 2}</span>` : '';
+            return shown + extra;
+        }
+
+        function lfPriceDisplay(o) {
+            const basis = o.basispreis || 0;
+            const end = o.endpreis || 0;
+            if (Math.abs(basis - end) > 0.01 && basis > 0) {
+                return `<span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.8em;">${formatCoins(basis)}</span><br><span style="color: var(--success); font-weight: bold;">${formatCoins(end)}</span>`;
+            }
+            return `<span style="font-weight: bold;">${formatCoins(end)}</span>`;
+        }
+
+        function lfRabattBadge(o) {
+            if (!o.rabatt_code) return '<span style="color: var(--text-muted);">—</span>';
+            const code = o.rabatt_code;
+            let extra = '';
+            if (o.rabatt_typ === 'creator') extra = ' <span style="color: var(--warning);" title="Creator-Code">🎨</span>';
+            if (o.guthaben_abzug > 0) extra += ` <span style="color: var(--success);" title="Guthaben-Abzug">💳</span>`;
+            return `<code style="background: rgba(137,180,250,0.1); padding: 3px 7px; border-radius: 4px; color: var(--primary); font-size: 0.9em;">${code}</code>${extra}`;
+        }
+
+        window.syncLieferando = function() {
+            document.getElementById('lf-tbody').innerHTML = '<tr><td colspan="10" style="text-align: center;">Lade Daten...</td></tr>';
+            push(ref(db, 'dashboard_commands'), { action: "sync_lieferando", timestamp: Date.now() });
+        }
+
+        onValue(ref(db, 'dashboard_data/lieferando'), (snapshot) => {
+            const raw = snapshot.val();
+            if (!raw) {
+                currentLieferandoOrders = [];
+            } else if (Array.isArray(raw)) {
+                currentLieferandoOrders = raw.filter(Boolean);
+            } else {
+                currentLieferandoOrders = Object.values(raw).filter(Boolean);
+            }
+            renderLieferando();
+            updateOverview();
+        });
+
+        function renderLieferando() {
+            const tbody = document.getElementById('lf-tbody');
+            const filter = document.getElementById('lf-status-filter')?.value || 'all';
+            const search = (document.getElementById('lf-search')?.value || '').toLowerCase().trim();
+
+            const total = currentLieferandoOrders.length;
+            const waiting = currentLieferandoOrders.filter(o => o.status === 'wartet').length;
+            const active = currentLieferandoOrders.filter(o => o.status === 'angenommen').length;
+            const done = currentLieferandoOrders.filter(o => o.status === 'abgeschlossen').length;
+            const revenue = currentLieferandoOrders
+                .filter(o => o.status === 'abgeschlossen')
+                .reduce((s, o) => s + (o.endpreis || 0), 0);
+
+            document.getElementById('lf-kpi-total').textContent = total;
+            document.getElementById('lf-kpi-waiting').textContent = waiting;
+            document.getElementById('lf-kpi-active').textContent = active;
+            document.getElementById('lf-kpi-done').textContent = done;
+            document.getElementById('lf-kpi-revenue').textContent = formatCoins(revenue);
+
+            let filtered = currentLieferandoOrders;
+            if (filter !== 'all') filtered = filtered.filter(o => o.status === filter);
+            if (search) {
+                filtered = filtered.filter(o =>
+                    String(o.id).toLowerCase().includes(search) ||
+                    (o.user_name || '').toLowerCase().includes(search) ||
+                    (o.ingame || '').toLowerCase().includes(search) ||
+                    (o.rabatt_code || '').toLowerCase().includes(search)
+                );
+            }
+            filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Keine Bestellungen gefunden.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filtered.forEach(o => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family: monospace; font-size: 0.9em;">
+                        <span style="cursor: pointer; color: var(--primary);" onclick="openLieferandoDetail('${o.id}')">${o.id}</span>
+                        ${o.typ === 'smd' ? ' <span title="Same-Day Order">⚡</span>' : ''}
+                        ${o.typ === 'lieferando_app' ? ' <span title="App-Bestellung">📱</span>' : ''}
+                    </td>
+                    <td>
+                        <div style="font-weight: bold; font-size: 0.9em;">${o.user_name || '—'}</div>
+                        <div style="font-size: 0.75em; color: var(--text-muted);">${o.ingame || ''}</div>
+                    </td>
+                    <td style="font-size: 0.85em;">${lfItemsPreview(o.items_parsed)}</td>
+                    <td>${lfOptionBadge(o)}</td>
+                    <td style="font-family: monospace;">${lfPriceDisplay(o)}</td>
+                    <td>${lfRabattBadge(o)}</td>
+                    <td style="font-size: 0.8em; color: var(--text-muted);">${o.deadline || '—'}</td>
+                    <td>${lfStatusBadge(o.status)}</td>
+                    <td>${lfPaymentBadge(o)}</td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="btn-icon" style="background: var(--primary);" title="Details" onclick="openLieferandoDetail('${o.id}')">📋</button>
+                            ${o.status === 'wartet' ? `<button class="btn-icon btn-success" title="Annehmen" onclick="openAcceptLieferando('${o.id}')">✅</button>` : ''}
+                            ${o.status === 'angenommen' ? `<button class="btn-icon btn-success" title="Abschließen" onclick="actionCloseLieferando('${o.id}')">🏁</button>` : ''}
+                            ${(o.status === 'wartet' || o.status === 'angenommen') ? `<button class="btn-icon btn-danger" title="Ablehnen" onclick="actionRejectLieferando('${o.id}')">❌</button>` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.filterLieferando = function() { renderLieferando(); }
+
+        window.openLieferandoDetail = function(orderId) {
+            const o = currentLieferandoOrders.find(x => String(x.id) === String(orderId));
+            if (!o) return alert("Bestellung nicht gefunden.");
+
+            activeLieferandoOrder = o;
+            document.getElementById('lf-detail-title').textContent = `🛒 Bestellung #${o.id}`;
+
+            let itemsHtml = '<div style="color: var(--text-muted);">Keine Items</div>';
+            if (o.items_parsed && o.items_parsed.length > 0) {
+                itemsHtml = '<table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">';
+                itemsHtml += '<tr style="border-bottom: 1px solid var(--border);"><th style="text-align: left; padding: 6px 0; color: var(--text-muted); font-weight: normal;">Item</th><th style="text-align: right; color: var(--text-muted); font-weight: normal;">Menge</th><th style="text-align: right; color: var(--text-muted); font-weight: normal;">Einzel</th><th style="text-align: right; color: var(--text-muted); font-weight: normal;">Gesamt</th></tr>';
+                o.items_parsed.forEach(i => {
+                    itemsHtml += `<tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 6px 0;">${i.name}</td>
+                        <td style="text-align: right; font-family: monospace;">${i.menge}</td>
+                        <td style="text-align: right; font-family: monospace;">${i.preis_pro_stueck != null ? formatCoins(i.preis_pro_stueck) : '—'}</td>
+                        <td style="text-align: right; font-family: monospace; font-weight: bold;">${i.gesamt != null ? formatCoins(i.gesamt) : '—'}</td>
+                    </tr>`;
+                });
+                itemsHtml += '</table>';
+            }
+
+            let rabattHtml = '<span style="color: var(--text-muted);">Kein Rabattcode</span>';
+            if (o.rabatt_code) {
+                const parts = [`<code style="background: rgba(137,180,250,0.15); padding: 3px 8px; border-radius: 4px; color: var(--primary);">${o.rabatt_code}</code>`];
+                if (o.rabatt_typ === 'creator') parts.push('<span class="badge badge-warning" style="margin-left: 6px;">🎨 Creator</span>');
+                if (o.rabatt_typ === 'creator_guthaben') parts.push('<span class="badge badge-success" style="margin-left: 6px;">🎨 Creator-Guthaben</span>');
+                if (o.rabatt_info) parts.push(`<div style="color: var(--text-muted); font-size: 0.85em; margin-top: 5px;">${o.rabatt_info}</div>`);
+                if (o.guthaben_abzug > 0) parts.push(`<div style="color: var(--success); font-size: 0.85em; margin-top: 5px;">💳 Guthaben-Abzug: -${formatCoins(o.guthaben_abzug)} Coins</div>`);
+                if (o.creator_rabatt_betrag > 0) parts.push(`<div style="color: var(--warning); font-size: 0.85em; margin-top: 3px;">🎨 Creator-Rabatt: -${formatCoins(o.creator_rabatt_betrag)} Coins</div>`);
+                rabattHtml = parts.join('');
+            }
+
+            const basis = o.basispreis || 0;
+            const end = o.endpreis || 0;
+            let priceHtml = `<div><span style="color: var(--text-muted);">Basis:</span> <b>${formatCoins(basis)}</b></div>`;
+            if (o.same_day_charge > 0) priceHtml += `<div style="color: var(--warning);"><span>Same-Day Zuschlag:</span> <b>+${formatCoins(o.same_day_charge)}</b></div>`;
+            if (o.guthaben_abzug > 0) priceHtml += `<div style="color: var(--success);"><span>Guthaben:</span> <b>-${formatCoins(o.guthaben_abzug)}</b></div>`;
+            priceHtml += `<div style="margin-top: 6px; font-size: 1.3em;"><span style="color: var(--text-muted);">Endpreis:</span> <b style="color: var(--success);">${formatCoins(end)} Coins</b></div>`;
+
+            const team = o.team_angenommen_von ? `<@${o.team_angenommen_von}>` : '<span style="color: var(--text-muted);">—</span>';
+
+            document.getElementById('lf-detail-body').innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; font-size: 0.9em;">
+                    <div><span style="color: var(--text-muted);">Kunde:</span> <b>${o.user_name || '—'}</b></div>
+                    <div><span style="color: var(--text-muted);">Ingame:</span> <b>${o.ingame || '—'}</b></div>
+                    <div><span style="color: var(--text-muted);">Option:</span> ${lfOptionBadge(o)}</div>
+                    <div><span style="color: var(--text-muted);">Status:</span> ${lfStatusBadge(o.status)} ${lfPaymentBadge(o)}</div>
+                    <div><span style="color: var(--text-muted);">Bestellt:</span> ${formatDateTime(o.timestamp)}</div>
+                    <div><span style="color: var(--text-muted);">Deadline:</span> <b>${o.deadline || '—'}</b></div>
+                    <div><span style="color: var(--text-muted);">Lieferort:</span> <b>${o.lieferort || '—'}</b></div>
+                    <div><span style="color: var(--text-muted);">Team:</span> ${team}</div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 10px; font-size: 1em;">📦 Items</h3>
+                    ${itemsHtml}
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 10px; font-size: 1em;">🎟️ Rabatt</h3>
+                    ${rabattHtml}
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 10px; font-size: 1em;">💰 Preis</h3>
+                    ${priceHtml}
+                </div>
+            `;
+
+            const actions = [];
+            if (o.status === 'wartet') {
+                actions.push(`<button class="btn-success" onclick="closeModal('lf-detail-modal'); openAcceptLieferando('${o.id}')">✅ Annehmen</button>`);
+                actions.push(`<button class="btn-danger" onclick="closeModal('lf-detail-modal'); actionRejectLieferando('${o.id}')">❌ Ablehnen</button>`);
+            } else if (o.status === 'angenommen') {
+                actions.push(`<button class="btn-success" onclick="closeModal('lf-detail-modal'); actionCloseLieferando('${o.id}')">🏁 Abschließen</button>`);
+            }
+            actions.push(`<button onclick="closeModal('lf-detail-modal')" style="background: var(--border); color: var(--text);">Schließen</button>`);
+            document.getElementById('lf-detail-actions').innerHTML = actions.join('');
+
+            document.getElementById('lf-detail-modal').style.display = 'flex';
+        }
+
+        window.openAcceptLieferando = function(orderId) {
+            const o = currentLieferandoOrders.find(x => String(x.id) === String(orderId));
+            if (!o) return;
+            activeLieferandoOrder = o;
+            document.getElementById('lf-accept-order-id').textContent = `#${o.id}`;
+            document.getElementById('lf-accept-deadline').value = o.deadline || '';
+            document.getElementById('lf-accept-lieferort').value = o.lieferort || '';
+            document.getElementById('lf-accept-modal').style.display = 'flex';
+        }
+
+        window.actionAcceptLieferando = function() {
+            if (!activeLieferandoOrder) return;
+            const deadline = document.getElementById('lf-accept-deadline').value.trim();
+            const lieferort = document.getElementById('lf-accept-lieferort').value.trim();
+            if (!deadline && !lieferort) {
+                if (!confirm("Ohne Deadline & Lieferort fortfahren?")) return;
+            }
+            push(ref(db, 'dashboard_commands'), {
+                action: "lieferando_accept",
+                order_id: activeLieferandoOrder.id,
+                deadline: deadline,
+                lieferort: lieferort,
+            });
+            closeModal('lf-accept-modal');
+            activeLieferandoOrder = null;
+        }
+
+        window.actionCloseLieferando = function(orderId) {
+            if (!confirm(`Bestellung #${orderId} abschließen?\n\nDies aktualisiert den Status, schreibt das Abschlussdatum ins Sheet und schreibt Creator-Guthaben gut (falls vorhanden).`)) return;
+            push(ref(db, 'dashboard_commands'), { action: "lieferando_close", order_id: orderId });
+        }
+
+        window.actionRejectLieferando = function(orderId) {
+            if (!confirm(`Bestellung #${orderId} wirklich ablehnen?`)) return;
+            push(ref(db, 'dashboard_commands'), { action: "lieferando_reject", order_id: orderId });
         }
     </script>
 </body>
