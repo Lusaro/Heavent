@@ -80,14 +80,21 @@
         .badge-danger { background: rgba(243, 139, 168, 0.2); color: var(--danger); }
 
         /* Modals (Popups) */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 1000; }
-        .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: 400px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 1000; overflow-y: auto; padding: 20px; }
+        .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 600px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin: auto; }
         .modal h2 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 10px; }
         .modal label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.9em; }
         .modal-input { width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px; box-sizing: border-box; font-size: 1em; }
         .modal-input:focus { outline: none; border-color: var(--primary); }
         .modal-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
         .modal-buttons button { padding: 12px; font-size: 1em; }
+        
+        /* Akkordeon Styles */
+        details { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; }
+        summary { padding: 12px 15px; cursor: pointer; font-weight: bold; color: var(--text); outline: none; user-select: none; }
+        summary:hover { color: var(--primary); }
+        .details-content { padding: 15px; border-top: 1px solid var(--border); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         
         /* Utility */
         .center-box { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg); z-index: 9999; flex-direction: column; }
@@ -162,6 +169,7 @@
                         <tr>
                             <th>Code</th>
                             <th>Rabatt</th>
+                            <th>Optionen</th>
                             <th>Gültig bis</th>
                             <th>Nutzungen</th>
                             <th>Status</th>
@@ -169,7 +177,7 @@
                         </tr>
                     </thead>
                     <tbody id="rabatt-tbody">
-                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
+                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -177,21 +185,104 @@
         </div>
     </div>
 
-    <!-- MODAL: Rabatt erstellen -->
+    <!-- MODAL: Rabatt erstellen (Volle Power) -->
     <div id="create-rabatt-modal" class="modal-overlay" onclick="closeModal('create-rabatt-modal')">
         <div class="modal" onclick="event.stopPropagation()">
             <h2>➕ Neuen Rabattcode erstellen</h2>
             
-            <label>Code (z.B. SOMMER2026)</label>
-            <input type="text" id="new-rabatt-name" class="modal-input" placeholder="SOMMER2026" style="text-transform: uppercase;">
-            
-            <label>Reduktion auf den Aufschlag (%)</label>
-            <input type="number" id="new-rabatt-reduktion" class="modal-input" placeholder="z.B. 10" value="10">
-            
-            <label>Gültig bis (leer = unbegrenzt)</label>
-            <input type="datetime-local" id="new-rabatt-gueltig" class="modal-input">
-            
-            <div class="modal-buttons">
+            <!-- BASIS BEREICH -->
+            <div class="form-row">
+                <div>
+                    <label>Code (z.B. SOMMER2026)</label>
+                    <input type="text" id="new-rabatt-name" class="modal-input" placeholder="SOMMER2026" style="text-transform: uppercase;">
+                </div>
+                <div>
+                    <label>Reduktion auf Aufschlag (%)</label>
+                    <input type="number" id="new-rabatt-reduktion" class="modal-input" placeholder="z.B. 10" value="10">
+                </div>
+            </div>
+
+            <!-- ERWEITERTE EINSTELLUNGEN (Akkordeons) -->
+            <details>
+                <summary>📅 Zeitraum & Uhrzeit</summary>
+                <div class="details-content">
+                    <div class="form-row">
+                        <div>
+                            <label>Gültig von (leer = sofort)</label>
+                            <input type="datetime-local" id="new-rabatt-von" class="modal-input">
+                        </div>
+                        <div>
+                            <label>Gültig bis (leer = unbegrenzt)</label>
+                            <input type="datetime-local" id="new-rabatt-bis" class="modal-input">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div>
+                            <label>Wochentage (z.B. 0,1,2 für Mo,Mi,Fr)</label>
+                            <input type="text" id="new-rabatt-tage" class="modal-input" placeholder="0=Mo, 6=So. Leer = alle">
+                        </div>
+                        <div>
+                            <label>Uhrzeit von - bis (z.B. 17:00 - 22:00)</label>
+                            <div style="display: flex; gap: 5px;">
+                                <input type="text" id="new-rabatt-zeit-von" class="modal-input" placeholder="17:00" style="margin-bottom:0;">
+                                <input type="text" id="new-rabatt-zeit-bis" class="modal-input" placeholder="22:00" style="margin-bottom:0;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details>
+                <summary>⚙️ Preis-Regeln & Bedingungen</summary>
+                <div class="details-content">
+                    <div class="form-row">
+                        <div>
+                            <label>Aufschlag-Faktor (1.0 = neutral)</label>
+                            <input type="number" step="0.01" id="new-rabatt-aufschlag-faktor" class="modal-input" value="1.0">
+                        </div>
+                        <div>
+                            <label>Bestellwert-Faktor (1.0 = neutral)</label>
+                            <input type="number" step="0.01" id="new-rabatt-bw-faktor" class="modal-input" value="1.0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div>
+                            <label>Min. Bestellwert (leer = 0)</label>
+                            <input type="number" id="new-rabatt-min-bw" class="modal-input" placeholder="50000">
+                        </div>
+                        <div>
+                            <label>Max. Bestellwert (leer = ∞)</label>
+                            <input type="number" id="new-rabatt-max-bw" class="modal-input" placeholder="500000">
+                        </div>
+                    </div>
+                    <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <input type="checkbox" id="new-rabatt-neukunden"> Nur für Neukunden
+                    </label>
+                </div>
+            </details>
+
+            <details>
+                <summary>🔢 Limits & Berechtigungen</summary>
+                <div class="details-content">
+                    <div class="form-row">
+                        <div>
+                            <label>Max. Verwendungen gesamt</label>
+                            <input type="number" id="new-rabatt-max-verw" class="modal-input" placeholder="leer = unbegrenzt">
+                        </div>
+                        <div>
+                            <label>Max. Verwendungen pro User</label>
+                            <input type="number" id="new-rabatt-max-user" class="modal-input" placeholder="leer = unbegrenzt">
+                        </div>
+                    </div>
+                    <label>Berechtigte User-IDs (Komma getrennt, leer = alle)</label>
+                    <input type="text" id="new-rabatt-berechtigte-user" class="modal-input" placeholder="123456789, 987654321">
+                    
+                    <label>Berechtigte Rollen-IDs (Komma getrennt, leer = alle)</label>
+                    <input type="text" id="new-rabatt-berechtigte-rollen" class="modal-input" placeholder="123456789, 987654321">
+                </div>
+            </details>
+
+            <div class="modal-buttons" style="margin-top: 20px;">
                 <button class="btn-success" onclick="actionCreateRabatt()">Erstellen</button>
                 <button onclick="closeModal('create-rabatt-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
             </div>
@@ -330,7 +421,6 @@
                     document.getElementById('app').classList.remove('hidden');
                     window.history.replaceState({}, document.title, "/dashboard.html");
                     
-                    // Initial laden
                     syncLager();
                     syncRabatte();
                 } else {
@@ -492,10 +582,10 @@
         }
 
         // ==========================================
-        // RABATT LOGIK
+        // RABATT LOGIK (Volle Power)
         // ==========================================
         window.syncRabatte = function() {
-            document.getElementById('rabatt-tbody').innerHTML = '<tr><td colspan="6" style="text-align: center;">Lade Daten...</td></tr>';
+            document.getElementById('rabatt-tbody').innerHTML = '<tr><td colspan="7" style="text-align: center;">Lade Daten...</td></tr>';
             push(ref(db, 'dashboard_commands'), { action: "sync_rabatte", timestamp: Date.now() });
         }
 
@@ -504,13 +594,11 @@
             const tbody = document.getElementById('rabatt-tbody');
             
             if (!data || Object.keys(data).length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Keine Rabattcodes vorhanden.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Keine Rabattcodes vorhanden.</td></tr>';
                 return;
             }
 
             tbody.innerHTML = '';
-            
-            // Sortiere alphabetisch
             const sortedKeys = Object.keys(data).sort();
 
             sortedKeys.forEach(codeName => {
@@ -518,13 +606,14 @@
                 const reduktion = d.reduktion || 0;
                 const verwendungen = d.verwendungen || 0;
                 const maxVerwendungen = d.max_verwendungen || "∞";
+                const optionen = (d.optionen || []).join(", ");
                 
                 let statusBadge = '<span class="badge badge-success">Aktiv</span>';
                 let gueltigBisStr = "Unbegrenzt";
                 
                 if (d.gueltig_bis) {
                     const date = new Date(d.gueltig_bis * 1000);
-                    gueltigBisStr = date.toLocaleDateString('de-DE') + " " + date.toLocaleTimeString('de-DE', {hour: '2-digit', minute:'2-digit'});
+                    gueltigBisStr = date.toLocaleDateString('de-DE');
                     if (date.getTime() < Date.now()) {
                         statusBadge = '<span class="badge badge-danger">Abgelaufen</span>';
                     }
@@ -534,6 +623,7 @@
                 tr.innerHTML = `
                     <td style="font-weight: bold; font-family: monospace; font-size: 1.1em;">${codeName}</td>
                     <td style="color: var(--success); font-weight: bold;">-${reduktion}%</td>
+                    <td style="font-size: 0.85em; color: var(--text-muted);">${optionen}</td>
                     <td>${gueltigBisStr}</td>
                     <td>${verwendungen} / ${maxVerwendungen}</td>
                     <td>${statusBadge}</td>
@@ -548,29 +638,58 @@
         window.openCreateRabattModal = function() {
             document.getElementById('new-rabatt-name').value = '';
             document.getElementById('new-rabatt-reduktion').value = '10';
-            document.getElementById('new-rabatt-gueltig').value = '';
+            document.getElementById('new-rabatt-von').value = '';
+            document.getElementById('new-rabatt-bis').value = '';
+            document.getElementById('new-rabatt-tage').value = '';
+            document.getElementById('new-rabatt-zeit-von').value = '';
+            document.getElementById('new-rabatt-zeit-bis').value = '';
+            document.getElementById('new-rabatt-aufschlag-faktor').value = '1.0';
+            document.getElementById('new-rabatt-bw-faktor').value = '1.0';
+            document.getElementById('new-rabatt-min-bw').value = '';
+            document.getElementById('new-rabatt-max-bw').value = '';
+            document.getElementById('new-rabatt-neukunden').checked = false;
+            document.getElementById('new-rabatt-max-verw').value = '';
+            document.getElementById('new-rabatt-max-user').value = '';
+            document.getElementById('new-rabatt-berechtigte-user').value = '';
+            document.getElementById('new-rabatt-berechtigte-rollen').value = '';
             document.getElementById('create-rabatt-modal').style.display = 'flex';
         }
 
         window.actionCreateRabatt = function() {
             const name = document.getElementById('new-rabatt-name').value.trim().toUpperCase();
-            const reduktion = parseInt(document.getElementById('new-rabatt-reduktion').value) || 0;
-            const gueltigInput = document.getElementById('new-rabatt-gueltig').value;
-            
             if (!name) return alert("Bitte einen Code-Namen eingeben.");
             
-            let gueltigBis = null;
-            if (gueltigInput) {
-                // datetime-local gibt lokale Zeit zurück, wir brauchen Unix Timestamp (Sekunden)
-                gueltigBis = Math.floor(new Date(gueltigInput).getTime() / 1000);
-            }
+            const reduktion = parseInt(document.getElementById('new-rabatt-reduktion').value) || 0;
+            
+            // Timestamps berechnen
+            const vonInput = document.getElementById('new-rabatt-von').value;
+            const bisInput = document.getElementById('new-rabatt-bis').value;
+            const gueltigVon = vonInput ? Math.floor(new Date(vonInput).getTime() / 1000) : null;
+            const gueltigBis = bisInput ? Math.floor(new Date(bisInput).getTime() / 1000) : null;
 
-            push(ref(db, 'dashboard_commands'), { 
+            // Alles zusammenbauen
+            const payload = { 
                 action: "rabatt_create", 
                 name: name, 
                 reduktion: reduktion, 
-                gueltig_bis: gueltigBis 
-            });
+                gueltig_von: gueltigVon,
+                gueltig_bis: gueltigBis,
+                wochentage: document.getElementById('new-rabatt-tage').value.trim(),
+                uhrzeit_von: document.getElementById('new-rabatt-zeit-von').value.trim(),
+                uhrzeit_bis: document.getElementById('new-rabatt-zeit-bis').value.trim(),
+                aufschlag_faktor: parseFloat(document.getElementById('new-rabatt-aufschlag-faktor').value) || 1.0,
+                bestellwert_faktor: parseFloat(document.getElementById('new-rabatt-bw-faktor').value) || 1.0,
+                min_bestellwert: parseInt(document.getElementById('new-rabatt-min-bw').value) || 0,
+                max_bestellwert: parseInt(document.getElementById('new-rabatt-max-bw').value) || null,
+                neukunden_only: document.getElementById('new-rabatt-neukunden').checked,
+                max_verwendungen: parseInt(document.getElementById('new-rabatt-max-verw').value) || null,
+                max_pro_user: parseInt(document.getElementById('new-rabatt-max-user').value) || null,
+                berechtigte_user: document.getElementById('new-rabatt-berechtigte-user').value.trim(),
+                berechtigte_rollen: document.getElementById('new-rabatt-berechtigte-rollen').value.trim(),
+                optionen: ["Abholung", "Lieferung"] // Kann später erweitert werden
+            };
+
+            push(ref(db, 'dashboard_commands'), payload);
             closeModal('create-rabatt-modal');
         }
 
