@@ -12,14 +12,12 @@
         }
         body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
         
-        /* Sidebar */
         .sidebar { width: 250px; background: var(--panel); border-right: 1px solid var(--border); padding: 20px 0; display: flex; flex-direction: column; }
         .sidebar h2 { text-align: center; color: var(--primary); margin-top: 0; }
         .nav-item { padding: 12px 20px; cursor: pointer; border-left: 3px solid transparent; transition: 0.2s; color: var(--text-muted); }
         .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
         .nav-item.active { border-left-color: var(--primary); background: rgba(137, 180, 250, 0.1); color: var(--primary); font-weight: bold; }
         
-        /* Main Content */
         .main-content { flex: 1; padding: 30px; overflow-y: auto; position: relative; }
         .view { display: none; }
         .view.active { display: block; animation: fadeIn 0.3s ease; }
@@ -29,31 +27,96 @@
         .header-actions { display: flex; gap: 10px; }
         h1 { margin: 0; }
         
-        /* KPIs */
+        /* === ÜBERSICHT === */
+        .welcome-section { margin-bottom: 25px; }
+        .welcome-section h1 {
+            font-size: 2.2em; margin: 0 0 8px 0;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .welcome-subtitle { color: var(--text-muted); margin: 0; }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold;
+            background: rgba(166, 227, 161, 0.15); color: var(--success);
+            margin-top: 10px;
+        }
+        .status-pill::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--success); animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+        .overview-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 15px; margin-bottom: 25px;
+        }
+        .overview-card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px;
+            display: flex; align-items: center; gap: 15px;
+            transition: 0.25s; position: relative; overflow: hidden;
+        }
+        .overview-card::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 4px; height: 100%; background: var(--primary);
+        }
+        .overview-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+        .overview-card.danger::before { background: var(--danger); }
+        .overview-card.success::before { background: var(--success); }
+        .overview-card.warning::before { background: var(--warning); }
+        .overview-icon { font-size: 2.2em; opacity: 0.9; }
+        .overview-info { flex: 1; min-width: 0; }
+        .overview-value { font-size: 2em; font-weight: bold; line-height: 1; margin-bottom: 6px; }
+        .overview-label { color: var(--text-muted); font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.6px; }
+
+        .overview-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .overview-panel {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px;
+        }
+        .overview-panel h3 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .quick-actions button {
+            padding: 12px 15px; font-size: 0.92em; text-align: left;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .critical-item-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 12px; border-radius: 8px;
+            background: rgba(243, 139, 168, 0.08);
+            border-left: 3px solid var(--danger);
+            margin-bottom: 8px; cursor: pointer; transition: 0.2s;
+        }
+        .critical-item-row:hover { background: rgba(243, 139, 168, 0.18); transform: translateX(3px); }
+        .critical-item-row .info { display: flex; flex-direction: column; gap: 2px; }
+        .critical-item-name { font-weight: bold; font-size: 0.95em; }
+        .critical-item-lager { font-size: 0.75em; color: var(--text-muted); }
+        .critical-item-values { font-family: monospace; color: var(--danger); font-weight: bold; font-size: 0.9em; }
+        .empty-state { color: var(--text-muted); text-align: center; padding: 20px 0; }
+
+        /* KPIs (Lager) */
         .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
         .kpi-card { background: var(--panel); padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
         .kpi-title { color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px; }
         .kpi-value { font-size: 1.8em; font-weight: bold; color: var(--primary); }
 
-        /* Search */
         .search-bar { width: 100%; padding: 12px; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; margin-bottom: 20px; box-sizing: border-box; font-size: 1em; }
         .search-bar:focus { outline: none; border-color: var(--primary); }
 
-        /* Buttons */
         button { background: var(--primary); color: var(--bg); border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 0.95em;}
         button:hover { opacity: 0.8; }
         button.btn-danger { background: var(--danger); }
         button.btn-success { background: var(--success); }
+        button.btn-warning { background: var(--warning); color: var(--bg); }
         button.btn-icon { padding: 5px 10px; font-size: 1.1em; }
         
-        /* Lager Grid */
         .lager-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
         .lager-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; flex-direction: column;}
         .lager-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
         .lager-card-header h3 { margin: 0; color: var(--primary); }
         .lager-card-actions { display: flex; gap: 5px; }
         
-        /* Items */
         .item-row { display: flex; align-items: center; margin-bottom: 10px; padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
         .item-row:hover { background: rgba(255,255,255,0.05); border-color: var(--border); }
         .item-icon { width: 32px; height: 32px; image-rendering: pixelated; margin-right: 12px; background: rgba(0,0,0,0.2); border-radius: 4px; }
@@ -64,12 +127,10 @@
         .progress-bg { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
         .progress-fill { height: 100%; transition: width 0.5s ease, background-color 0.5s ease; }
         
-        /* Colors for Progress */
         .p-red { background: var(--danger); }
         .p-yellow { background: var(--warning); }
         .p-green { background: var(--success); }
 
-        /* Tabellen-Design für Rabatte */
         .data-table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
         .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
         .data-table th { background: rgba(0,0,0,0.2); color: var(--primary); font-weight: bold; }
@@ -78,28 +139,41 @@
         .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; }
         .badge-success { background: rgba(166, 227, 161, 0.2); color: var(--success); }
         .badge-danger { background: rgba(243, 139, 168, 0.2); color: var(--danger); }
+        .badge-warning { background: rgba(249, 226, 175, 0.2); color: var(--warning); }
 
-        /* Modals (Popups) */
+        .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+        .row-actions button { padding: 5px 10px; font-size: 0.85em; }
+
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 1000; overflow-y: auto; padding: 20px; }
         .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 600px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin: auto; }
         .modal h2 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 10px; }
         .modal label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.9em; }
         .modal-input { width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px; box-sizing: border-box; font-size: 1em; }
         .modal-input:focus { outline: none; border-color: var(--primary); }
+        .modal-input[readonly] { opacity: 0.6; cursor: not-allowed; }
         .modal-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
         .modal-buttons button { padding: 12px; font-size: 1em; }
         
-        /* Akkordeon Styles */
         details { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; }
         summary { padding: 12px 15px; cursor: pointer; font-weight: bold; color: var(--text); outline: none; user-select: none; }
         summary:hover { color: var(--primary); }
         .details-content { padding: 15px; border-top: 1px solid var(--border); }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        
-        /* Utility */
+
+        .checkbox-row { display: flex; gap: 20px; margin-bottom: 15px; flex-wrap: wrap; }
+        .checkbox-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; color: var(--text); }
+
         .center-box { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg); z-index: 9999; flex-direction: column; }
         .hidden { display: none !important; }
         .error { color: var(--danger); }
+
+        @media (max-width: 1200px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-two-col { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 700px) {
+            .overview-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -114,7 +188,6 @@
     </div>
 
     <div id="app" class="hidden" style="display: flex; width: 100%; height: 100%;">
-        <!-- Sidebar -->
         <div class="sidebar">
             <h2>🖥️ Zentrale</h2>
             <div class="nav-item active" onclick="switchView('home', this)">🏠 Übersicht</div>
@@ -122,16 +195,72 @@
             <div class="nav-item" onclick="switchView('rabatte', this)">🎟️ Rabattcodes</div>
         </div>
 
-        <!-- Main Content -->
         <div class="main-content">
             
-            <!-- View: Home -->
+            <!-- ============ VIEW: HOME ============ -->
             <div id="view-home" class="view active">
-                <h1>Willkommen zurück</h1>
-                <p>Wähle links eine Kategorie aus.</p>
+                <div class="welcome-section">
+                    <h1 id="greeting">👋 Willkommen zurück, Chef!</h1>
+                    <p class="welcome-subtitle">Hier ist deine Kommandozentrale auf einen Blick.</p>
+                    <div class="status-pill" id="status-pill">Verbunden · Letzte Aktualisierung: –</div>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <div class="overview-icon">📦</div>
+                        <div class="overview-info">
+                            <div class="overview-value" id="ov-total-items">-</div>
+                            <div class="overview-label">Items im Lager</div>
+                        </div>
+                    </div>
+                    <div class="overview-card danger">
+                        <div class="overview-icon">⚠️</div>
+                        <div class="overview-info">
+                            <div class="overview-value" id="ov-critical" style="color: var(--danger);">-</div>
+                            <div class="overview-label">Kritische Items</div>
+                        </div>
+                    </div>
+                    <div class="overview-card warning">
+                        <div class="overview-icon">🏭</div>
+                        <div class="overview-info">
+                            <div class="overview-value" id="ov-lagers">-</div>
+                            <div class="overview-label">Lagerstätten</div>
+                        </div>
+                    </div>
+                    <div class="overview-card success">
+                        <div class="overview-icon">🎟️</div>
+                        <div class="overview-info">
+                            <div class="overview-value" id="ov-rabatte" style="color: var(--success);">-</div>
+                            <div class="overview-label">Aktive Rabattcodes</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overview-two-col">
+                    <div class="overview-panel">
+                        <h3>🚨 Kritische Items</h3>
+                        <div id="critical-items-list">
+                            <p class="empty-state">Lade Daten...</p>
+                        </div>
+                    </div>
+                    <div class="overview-panel">
+                        <h3>⚡ Quick Actions</h3>
+                        <div class="quick-actions">
+                            <button onclick="document.querySelectorAll('.nav-item')[1].click()">📦 Lager öffnen</button>
+                            <button onclick="document.querySelectorAll('.nav-item')[2].click()">🎟️ Rabatte öffnen</button>
+                            <button class="btn-success" onclick="openCreateLagerModal()">➕ Neues Lager</button>
+                            <button class="btn-success" onclick="openCreateRabattModal()">➕ Neuer Rabatt</button>
+                        </div>
+                        <h3 style="margin-top: 25px;">🔄 Refresh</h3>
+                        <div class="quick-actions">
+                            <button onclick="syncLager()">🔄 Lager sync</button>
+                            <button onclick="syncRabatte()">🔄 Rabatte sync</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- View: Lager -->
+            <!-- ============ VIEW: LAGER ============ -->
             <div id="view-lager" class="view">
                 <div class="header-bar">
                     <h1>📦 Lager-Übersicht</h1>
@@ -143,18 +272,18 @@
 
                 <div class="kpi-grid">
                     <div class="kpi-card"><div class="kpi-title">Items im Lager</div><div class="kpi-value" id="kpi-total-items">-</div></div>
-                    <div class="kpi-card"><div class="kpi-title">Kritische Items (unter Soll)</div><div class="kpi-value" id="kpi-missing-items" style="color: var(--danger)">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Kritische Items</div><div class="kpi-value" id="kpi-missing-items" style="color: var(--danger)">-</div></div>
                     <div class="kpi-card"><div class="kpi-title">Lagerstätten</div><div class="kpi-value" id="kpi-lagers">-</div></div>
                 </div>
 
-                <input type="text" id="search-bar" class="search-bar" placeholder="🔍 Suche nach Items (z.B. Stein, Holz...)" oninput="filterItems()">
+                <input type="text" id="search-bar" class="search-bar" placeholder="🔍 Suche nach Items..." oninput="filterItems()">
 
                 <div id="lager-container" class="lager-grid">
                     <p style="color: var(--text-muted);">Lade Daten...</p>
                 </div>
             </div>
 
-            <!-- View: Rabattcodes -->
+            <!-- ============ VIEW: RABATTE ============ -->
             <div id="view-rabatte" class="view">
                 <div class="header-bar">
                     <h1>🎟️ Rabattcodes</h1>
@@ -185,12 +314,11 @@
         </div>
     </div>
 
-    <!-- MODAL: Rabatt erstellen (Volle Power) -->
+    <!-- ============ MODAL: RABATT (Create + Edit) ============ -->
     <div id="create-rabatt-modal" class="modal-overlay" onclick="closeModal('create-rabatt-modal')">
         <div class="modal" onclick="event.stopPropagation()">
-            <h2>➕ Neuen Rabattcode erstellen</h2>
+            <h2 id="rabatt-modal-title">➕ Neuen Rabattcode erstellen</h2>
             
-            <!-- BASIS BEREICH -->
             <div class="form-row">
                 <div>
                     <label>Code (z.B. SOMMER2026)</label>
@@ -202,7 +330,6 @@
                 </div>
             </div>
 
-            <!-- ERWEITERTE EINSTELLUNGEN (Akkordeons) -->
             <details>
                 <summary>📅 Zeitraum & Uhrzeit</summary>
                 <div class="details-content">
@@ -218,11 +345,11 @@
                     </div>
                     <div class="form-row">
                         <div>
-                            <label>Wochentage (z.B. 0,1,2 für Mo,Mi,Fr)</label>
-                            <input type="text" id="new-rabatt-tage" class="modal-input" placeholder="0=Mo, 6=So. Leer = alle">
+                            <label>Wochentage (0=Mo ... 6=So)</label>
+                            <input type="text" id="new-rabatt-tage" class="modal-input" placeholder="z.B. 0,2,4 | leer = alle">
                         </div>
                         <div>
-                            <label>Uhrzeit von - bis (z.B. 17:00 - 22:00)</label>
+                            <label>Uhrzeit von - bis</label>
                             <div style="display: flex; gap: 5px;">
                                 <input type="text" id="new-rabatt-zeit-von" class="modal-input" placeholder="17:00" style="margin-bottom:0;">
                                 <input type="text" id="new-rabatt-zeit-bis" class="modal-input" placeholder="22:00" style="margin-bottom:0;">
@@ -247,17 +374,44 @@
                     </div>
                     <div class="form-row">
                         <div>
-                            <label>Min. Bestellwert (leer = 0)</label>
-                            <input type="number" id="new-rabatt-min-bw" class="modal-input" placeholder="50000">
+                            <label>Aufschlag Additiv (%)</label>
+                            <input type="number" id="new-rabatt-aufschlag-additiv" class="modal-input" value="0" placeholder="0">
                         </div>
                         <div>
-                            <label>Max. Bestellwert (leer = ∞)</label>
-                            <input type="number" id="new-rabatt-max-bw" class="modal-input" placeholder="500000">
+                            <label>Priorität (höher = zuerst)</label>
+                            <input type="number" id="new-rabatt-prioritaet" class="modal-input" value="0" placeholder="0">
                         </div>
                     </div>
-                    <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                        <input type="checkbox" id="new-rabatt-neukunden"> Nur für Neukunden
+                    <div class="form-row">
+                        <div>
+                            <label>Min. Bestellwert</label>
+                            <input type="number" id="new-rabatt-min-bw" class="modal-input" placeholder="0">
+                        </div>
+                        <div>
+                            <label>Max. Bestellwert</label>
+                            <input type="number" id="new-rabatt-max-bw" class="modal-input" placeholder="leer = ∞">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div>
+                            <label>Min. Bestellungen</label>
+                            <input type="number" id="new-rabatt-min-bestellungen" class="modal-input" placeholder="0">
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <label style="display: flex; align-items: center; gap: 8px; padding: 10px 0;">
+                                <input type="checkbox" id="new-rabatt-neukunden"> Nur für Neukunden
+                            </label>
+                        </div>
+                    </div>
+                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <input type="checkbox" id="new-rabatt-stackable"> Stackable (kombinierbar mit anderen Codes)
                     </label>
+                    <label style="margin-bottom: 6px;">Gültig für Optionen:</label>
+                    <div class="checkbox-row">
+                        <label><input type="checkbox" id="new-rabatt-option-abholung" checked> Abholung</label>
+                        <label><input type="checkbox" id="new-rabatt-option-lieferung" checked> Lieferung</label>
+                    </div>
                 </div>
             </details>
 
@@ -274,16 +428,16 @@
                             <input type="number" id="new-rabatt-max-user" class="modal-input" placeholder="leer = unbegrenzt">
                         </div>
                     </div>
-                    <label>Berechtigte User-IDs (Komma getrennt, leer = alle)</label>
+                    <label>Berechtigte User-IDs (Komma getrennt)</label>
                     <input type="text" id="new-rabatt-berechtigte-user" class="modal-input" placeholder="123456789, 987654321">
                     
-                    <label>Berechtigte Rollen-IDs (Komma getrennt, leer = alle)</label>
+                    <label>Berechtigte Rollen-IDs (Komma getrennt)</label>
                     <input type="text" id="new-rabatt-berechtigte-rollen" class="modal-input" placeholder="123456789, 987654321">
                 </div>
             </details>
 
             <div class="modal-buttons" style="margin-top: 20px;">
-                <button class="btn-success" onclick="actionCreateRabatt()">Erstellen</button>
+                <button id="rabatt-submit-btn" class="btn-success" onclick="actionSaveRabatt()">Erstellen</button>
                 <button onclick="closeModal('create-rabatt-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
             </div>
         </div>
@@ -355,8 +509,10 @@
         const db = getDatabase(app);
 
         let currentLagerData = {};
+        let currentRabattData = {};
         let activeItem = { lager: null, item: null };
         let activeAddItemLager = null;
+        let editingRabattCode = null; // null = Create-Mode
 
         const itemTranslations = {
             "stein": "stone", "bruchstein": "cobblestone", "erde": "dirt", "kies": "gravel",
@@ -395,17 +551,113 @@
             };
         }
 
+        function tsToDatetimeLocal(ts) {
+            if (!ts) return '';
+            const d = new Date(ts * 1000);
+            const tzOffset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - tzOffset).toISOString().slice(0, 16);
+        }
+
+        function getGreeting() {
+            const h = new Date().getHours();
+            if (h < 5) return '🌙 Gute Nacht, Chef!';
+            if (h < 11) return '☀️ Guten Morgen, Chef!';
+            if (h < 17) return '☀️ Guten Tag, Chef!';
+            if (h < 22) return '🌆 Guten Abend, Chef!';
+            return '🌙 Gute Nacht, Chef!';
+        }
+
         window.switchView = function(viewName, el) {
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.getElementById('view-' + viewName).classList.add('active');
             el.classList.add('active');
+            if (viewName === 'home') updateOverview();
         }
 
         window.closeModal = function(modalId) {
             document.getElementById(modalId).style.display = 'none';
         }
 
+        // ==========================================
+        // OVERVIEW UPDATE
+        // ==========================================
+        function updateOverview() {
+            document.getElementById('greeting').textContent = getGreeting();
+            document.getElementById('status-pill').textContent = 
+                'Verbunden · Letzte Aktualisierung: ' + new Date().toLocaleTimeString('de-DE');
+
+            let totalItems = 0, criticalCount = 0, lagerCount = 0;
+            const criticalItems = [];
+
+            if (currentLagerData) {
+                for (const [lagerName, items] of Object.entries(currentLagerData)) {
+                    lagerCount++;
+                    for (const [itemName, val] of Object.entries(items)) {
+                        totalItems++;
+                        const ist = val.ist || 0;
+                        const soll = val.soll || 0;
+                        if (soll > 0) {
+                            const percent = (ist / soll) * 100;
+                            if (percent < 75) {
+                                criticalCount++;
+                                criticalItems.push({ lager: lagerName, item: itemName, ist, soll, percent });
+                            }
+                        }
+                    }
+                }
+            }
+
+            let activeRabatte = 0;
+            if (currentRabattData) {
+                for (const code of Object.values(currentRabattData)) {
+                    if ((!code.gueltig_bis || code.gueltig_bis * 1000 > Date.now()) &&
+                        (!code.max_verwendungen || (code.verwendungen || 0) < code.max_verwendungen)) {
+                        activeRabatte++;
+                    }
+                }
+            }
+
+            document.getElementById('ov-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItems);
+            document.getElementById('ov-critical').textContent = new Intl.NumberFormat('de-DE').format(criticalCount);
+            document.getElementById('ov-lagers').textContent = lagerCount;
+            document.getElementById('ov-rabatte').textContent = activeRabatte;
+
+            // Kritische Items Liste
+            const list = document.getElementById('critical-items-list');
+            if (criticalItems.length === 0) {
+                list.innerHTML = '<p class="empty-state">✅ Keine kritischen Items. Alles im grünen Bereich!</p>';
+            } else {
+                criticalItems.sort((a, b) => a.percent - b.percent);
+                list.innerHTML = '';
+                criticalItems.slice(0, 10).forEach(ci => {
+                    const row = document.createElement('div');
+                    row.className = 'critical-item-row';
+                    row.onclick = () => {
+                        const urls = getIconUrl(ci.item);
+                        openModal(ci.lager, ci.item, ci.ist, ci.soll, urls);
+                    };
+                    row.innerHTML = `
+                        <div class="info">
+                            <span class="critical-item-name">${ci.item}</span>
+                            <span class="critical-item-lager">📦 ${ci.lager}</span>
+                        </div>
+                        <span class="critical-item-values">${ci.ist} / ${ci.soll} (${Math.round(ci.percent)}%)</span>
+                    `;
+                    list.appendChild(row);
+                });
+                if (criticalItems.length > 10) {
+                    const more = document.createElement('p');
+                    more.className = 'empty-state';
+                    more.textContent = `... und ${criticalItems.length - 10} weitere`;
+                    list.appendChild(more);
+                }
+            }
+        }
+
+        // ==========================================
+        // AUTH
+        // ==========================================
         const urlParams = new URLSearchParams(window.location.search);
         const token = urlParams.get('token');
 
@@ -445,6 +697,7 @@
             
             if (!currentLagerData) {
                 container.innerHTML = '<p style="color: var(--text-muted);">Keine Lagerdaten gefunden. Klicke auf Aktualisieren.</p>';
+                updateOverview();
                 return;
             }
 
@@ -518,6 +771,7 @@
             document.getElementById('kpi-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItemsCount);
             document.getElementById('kpi-missing-items').textContent = new Intl.NumberFormat('de-DE').format(missingItemsCount);
             document.getElementById('kpi-lagers').textContent = lagerCount;
+            updateOverview();
         });
 
         window.filterItems = function() {
@@ -535,6 +789,8 @@
             document.getElementById('modal-input').value = 64;
             document.getElementById('item-modal').style.display = 'flex';
         }
+
+        window.setModalInput = function(val) { document.getElementById('modal-input').value = val; }
 
         window.actionAddStock = function(multiplier) {
             const amount = parseInt(document.getElementById('modal-input').value) * multiplier;
@@ -582,7 +838,7 @@
         }
 
         // ==========================================
-        // RABATT LOGIK (Volle Power)
+        // RABATT LOGIK
         // ==========================================
         window.syncRabatte = function() {
             document.getElementById('rabatt-tbody').innerHTML = '<tr><td colspan="7" style="text-align: center;">Lade Daten...</td></tr>';
@@ -590,19 +846,20 @@
         }
 
         onValue(ref(db, 'dashboard_data/rabatte'), (snapshot) => {
-            const data = snapshot.val();
+            currentRabattData = snapshot.val() || {};
             const tbody = document.getElementById('rabatt-tbody');
             
-            if (!data || Object.keys(data).length === 0) {
+            if (!currentRabattData || Object.keys(currentRabattData).length === 0) {
                 tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Keine Rabattcodes vorhanden.</td></tr>';
+                updateOverview();
                 return;
             }
 
             tbody.innerHTML = '';
-            const sortedKeys = Object.keys(data).sort();
+            const sortedKeys = Object.keys(currentRabattData).sort();
 
             sortedKeys.forEach(codeName => {
-                const d = data[codeName];
+                const d = currentRabattData[codeName];
                 const reduktion = d.reduktion || 0;
                 const verwendungen = d.verwendungen || 0;
                 const maxVerwendungen = d.max_verwendungen || "∞";
@@ -618,6 +875,12 @@
                         statusBadge = '<span class="badge badge-danger">Abgelaufen</span>';
                     }
                 }
+                if (d.gueltig_von && d.gueltig_von * 1000 > Date.now()) {
+                    statusBadge = '<span class="badge badge-warning">Geplant</span>';
+                }
+                if (d.max_verwendungen && verwendungen >= d.max_verwendungen) {
+                    statusBadge = '<span class="badge badge-danger">Aufgebraucht</span>';
+                }
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -627,16 +890,21 @@
                     <td>${gueltigBisStr}</td>
                     <td>${verwendungen} / ${maxVerwendungen}</td>
                     <td>${statusBadge}</td>
-                    <td style="text-align: right;">
-                        <button class="btn-danger" style="padding: 5px 10px; font-size: 0.9em;" onclick="actionDeleteRabatt('${codeName}')">🗑️ Löschen</button>
+                    <td>
+                        <div class="row-actions">
+                            <button class="btn-warning" onclick="openEditRabattModal('${codeName}')">✏️ Bearbeiten</button>
+                            <button class="btn-danger" onclick="actionDeleteRabatt('${codeName}')">🗑️</button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
+            updateOverview();
         });
 
-        window.openCreateRabattModal = function() {
+        function resetRabattModal() {
             document.getElementById('new-rabatt-name').value = '';
+            document.getElementById('new-rabatt-name').readOnly = false;
             document.getElementById('new-rabatt-reduktion').value = '10';
             document.getElementById('new-rabatt-von').value = '';
             document.getElementById('new-rabatt-bis').value = '';
@@ -645,33 +913,86 @@
             document.getElementById('new-rabatt-zeit-bis').value = '';
             document.getElementById('new-rabatt-aufschlag-faktor').value = '1.0';
             document.getElementById('new-rabatt-bw-faktor').value = '1.0';
+            document.getElementById('new-rabatt-aufschlag-additiv').value = '0';
+            document.getElementById('new-rabatt-prioritaet').value = '0';
+            document.getElementById('new-rabatt-stackable').checked = false;
             document.getElementById('new-rabatt-min-bw').value = '';
             document.getElementById('new-rabatt-max-bw').value = '';
+            document.getElementById('new-rabatt-min-bestellungen').value = '';
             document.getElementById('new-rabatt-neukunden').checked = false;
             document.getElementById('new-rabatt-max-verw').value = '';
             document.getElementById('new-rabatt-max-user').value = '';
             document.getElementById('new-rabatt-berechtigte-user').value = '';
             document.getElementById('new-rabatt-berechtigte-rollen').value = '';
+            document.getElementById('new-rabatt-option-abholung').checked = true;
+            document.getElementById('new-rabatt-option-lieferung').checked = true;
+        }
+
+        window.openCreateRabattModal = function() {
+            editingRabattCode = null;
+            resetRabattModal();
+            document.getElementById('rabatt-modal-title').textContent = '➕ Neuen Rabattcode erstellen';
+            document.getElementById('rabatt-submit-btn').textContent = 'Erstellen';
             document.getElementById('create-rabatt-modal').style.display = 'flex';
         }
 
-        window.actionCreateRabatt = function() {
+        window.openEditRabattModal = function(codeName) {
+            const d = currentRabattData[codeName];
+            if (!d) return alert("Code nicht gefunden.");
+            editingRabattCode = codeName;
+            resetRabattModal();
+
+            document.getElementById('rabatt-modal-title').textContent = `✏️ Rabattcode bearbeiten: ${codeName}`;
+            document.getElementById('rabatt-submit-btn').textContent = '💾 Speichern';
+            document.getElementById('new-rabatt-name').value = codeName;
+            document.getElementById('new-rabatt-name').readOnly = true;
+
+            document.getElementById('new-rabatt-reduktion').value = d.reduktion ?? 0;
+            document.getElementById('new-rabatt-von').value = tsToDatetimeLocal(d.gueltig_von);
+            document.getElementById('new-rabatt-bis').value = tsToDatetimeLocal(d.gueltig_bis);
+            document.getElementById('new-rabatt-tage').value = (d.wochentage || []).join(',');
+            document.getElementById('new-rabatt-zeit-von').value = d.uhrzeit_von || '';
+            document.getElementById('new-rabatt-zeit-bis').value = d.uhrzeit_bis || '';
+            document.getElementById('new-rabatt-aufschlag-faktor').value = d.aufschlag_faktor ?? 1.0;
+            document.getElementById('new-rabatt-bw-faktor').value = d.bestellwert_faktor ?? 1.0;
+            document.getElementById('new-rabatt-aufschlag-additiv').value = d.aufschlag_additiv ?? 0;
+            document.getElementById('new-rabatt-prioritaet').value = d.priorität ?? 0;
+            document.getElementById('new-rabatt-stackable').checked = !!d.stackable;
+            document.getElementById('new-rabatt-min-bw').value = d.min_bestellwert || '';
+            document.getElementById('new-rabatt-max-bw').value = d.max_bestellwert || '';
+            document.getElementById('new-rabatt-min-bestellungen').value = d.min_bestellungen || '';
+            document.getElementById('new-rabatt-neukunden').checked = !!d.neukunden_only;
+            document.getElementById('new-rabatt-max-verw').value = d.max_verwendungen || '';
+            document.getElementById('new-rabatt-max-user').value = d.max_pro_user || '';
+            document.getElementById('new-rabatt-berechtigte-user').value = (d.berechtigte_user || []).join(', ');
+            document.getElementById('new-rabatt-berechtigte-rollen').value = (d.berechtigte_rollen || []).join(', ');
+
+            const opt = d.optionen || ['Abholung', 'Lieferung'];
+            document.getElementById('new-rabatt-option-abholung').checked = opt.includes('Abholung');
+            document.getElementById('new-rabatt-option-lieferung').checked = opt.includes('Lieferung');
+
+            document.getElementById('create-rabatt-modal').style.display = 'flex';
+        }
+
+        window.actionSaveRabatt = function() {
             const name = document.getElementById('new-rabatt-name').value.trim().toUpperCase();
             if (!name) return alert("Bitte einen Code-Namen eingeben.");
             
-            const reduktion = parseInt(document.getElementById('new-rabatt-reduktion').value) || 0;
-            
-            // Timestamps berechnen
+            // Optionen sammeln
+            const optionen = [];
+            if (document.getElementById('new-rabatt-option-abholung').checked) optionen.push('Abholung');
+            if (document.getElementById('new-rabatt-option-lieferung').checked) optionen.push('Lieferung');
+            if (optionen.length === 0) optionen.push('Abholung', 'Lieferung');
+
             const vonInput = document.getElementById('new-rabatt-von').value;
             const bisInput = document.getElementById('new-rabatt-bis').value;
             const gueltigVon = vonInput ? Math.floor(new Date(vonInput).getTime() / 1000) : null;
             const gueltigBis = bisInput ? Math.floor(new Date(bisInput).getTime() / 1000) : null;
 
-            // Alles zusammenbauen
             const payload = { 
-                action: "rabatt_create", 
+                action: editingRabattCode ? "rabatt_edit" : "rabatt_create",
                 name: name, 
-                reduktion: reduktion, 
+                reduktion: parseInt(document.getElementById('new-rabatt-reduktion').value) || 0,
                 gueltig_von: gueltigVon,
                 gueltig_bis: gueltigBis,
                 wochentage: document.getElementById('new-rabatt-tage').value.trim(),
@@ -679,18 +1000,23 @@
                 uhrzeit_bis: document.getElementById('new-rabatt-zeit-bis').value.trim(),
                 aufschlag_faktor: parseFloat(document.getElementById('new-rabatt-aufschlag-faktor').value) || 1.0,
                 bestellwert_faktor: parseFloat(document.getElementById('new-rabatt-bw-faktor').value) || 1.0,
+                aufschlag_additiv: parseInt(document.getElementById('new-rabatt-aufschlag-additiv').value) || 0,
+                priorität: parseInt(document.getElementById('new-rabatt-prioritaet').value) || 0,
+                stackable: document.getElementById('new-rabatt-stackable').checked,
                 min_bestellwert: parseInt(document.getElementById('new-rabatt-min-bw').value) || 0,
                 max_bestellwert: parseInt(document.getElementById('new-rabatt-max-bw').value) || null,
                 neukunden_only: document.getElementById('new-rabatt-neukunden').checked,
+                min_bestellungen: parseInt(document.getElementById('new-rabatt-min-bestellungen').value) || 0,
                 max_verwendungen: parseInt(document.getElementById('new-rabatt-max-verw').value) || null,
                 max_pro_user: parseInt(document.getElementById('new-rabatt-max-user').value) || null,
                 berechtigte_user: document.getElementById('new-rabatt-berechtigte-user').value.trim(),
                 berechtigte_rollen: document.getElementById('new-rabatt-berechtigte-rollen').value.trim(),
-                optionen: ["Abholung", "Lieferung"] // Kann später erweitert werden
+                optionen: optionen
             };
 
             push(ref(db, 'dashboard_commands'), payload);
             closeModal('create-rabatt-modal');
+            editingRabattCode = null;
         }
 
         window.actionDeleteRabatt = function(name) {
