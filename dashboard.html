@@ -6,14 +6,9 @@
     <title>Kommandozentrale</title>
     <style>
         :root {
-            --bg: #11111b;
-            --panel: #1e1e2e;
-            --border: #313244;
-            --text: #cdd6f4;
-            --text-muted: #a6adc8;
-            --primary: #89b4fa;
-            --success: #a6e3a1;
-            --danger: #f38ba8;
+            --bg: #11111b; --panel: #1e1e2e; --border: #313244;
+            --text: #cdd6f4; --text-muted: #a6adc8;
+            --primary: #89b4fa; --success: #a6e3a1; --warning: #f9e2af; --danger: #f38ba8;
         }
         body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
         
@@ -25,52 +20,82 @@
         .nav-item.active { border-left-color: var(--primary); background: rgba(137, 180, 250, 0.1); color: var(--primary); font-weight: bold; }
         
         /* Main Content */
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; position: relative; }
         .view { display: none; }
         .view.active { display: block; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
         
-        h1 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
+        .header-actions { display: flex; gap: 10px; }
+        h1 { margin: 0; }
         
+        /* KPIs */
+        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        .kpi-card { background: var(--panel); padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
+        .kpi-title { color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px; }
+        .kpi-value { font-size: 1.8em; font-weight: bold; color: var(--primary); }
+
+        /* Search */
+        .search-bar { width: 100%; padding: 12px; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; margin-bottom: 20px; box-sizing: border-box; font-size: 1em; }
+        .search-bar:focus { outline: none; border-color: var(--primary); }
+
         /* Buttons */
-        button { background: var(--primary); color: var(--bg); border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button { background: var(--primary); color: var(--bg); border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 0.95em;}
         button:hover { opacity: 0.8; }
+        button.btn-danger { background: var(--danger); }
+        button.btn-success { background: var(--success); }
+        button.btn-icon { padding: 5px 10px; font-size: 1.1em; }
         
         /* Lager Grid */
-        .lager-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
-        .lager-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
-        .lager-card h3 { margin-top: 0; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .lager-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .lager-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; flex-direction: column;}
+        .lager-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
+        .lager-card-header h3 { margin: 0; color: var(--primary); }
+        .lager-card-actions { display: flex; gap: 5px; }
         
-        /* Items & Progress */
-        .item-row { margin-bottom: 15px; }
+        /* Items */
+        .item-row { display: flex; align-items: center; margin-bottom: 10px; padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+        .item-row:hover { background: rgba(255,255,255,0.05); border-color: var(--border); }
+        .item-icon { width: 32px; height: 32px; image-rendering: pixelated; margin-right: 12px; background: rgba(0,0,0,0.2); border-radius: 4px; }
+        .item-info { flex: 1; }
         .item-header { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 5px; }
         .item-name { font-weight: bold; }
-        .item-values { color: var(--text-muted); }
-        .progress-bg { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
-        .progress-fill { height: 100%; transition: width 0.5s ease; }
-        .progress-red { background: var(--danger); }
-        .progress-green { background: var(--success); }
+        .item-values { color: var(--text-muted); font-family: monospace; }
+        .progress-bg { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+        .progress-fill { height: 100%; transition: width 0.5s ease, background-color 0.5s ease; }
+        
+        /* Colors for Progress */
+        .p-red { background: var(--danger); }
+        .p-yellow { background: var(--warning); }
+        .p-green { background: var(--success); }
 
-        /* Loading/Error */
-        .center-box { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg); z-index: 100; flex-direction: column; }
+        /* Modals (Popups) */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: 400px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .modal h2 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .modal label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.9em; }
+        .modal-input { width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px; box-sizing: border-box; font-size: 1em; }
+        .modal-input:focus { outline: none; border-color: var(--primary); }
+        .modal-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .modal-buttons button { padding: 12px; font-size: 1em; }
+        
+        /* Utility */
+        .center-box { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg); z-index: 9999; flex-direction: column; }
         .hidden { display: none !important; }
         .error { color: var(--danger); }
     </style>
 </head>
 <body>
 
-    <!-- Lade-Bildschirm -->
     <div id="loading" class="center-box">
         <h1>🔄 Verbinde mit Firebase...</h1>
     </div>
 
-    <!-- Fehler-Bildschirm -->
     <div id="error-screen" class="center-box hidden">
         <h1 class="error">⛔ Zugriff verweigert</h1>
         <p id="error-msg">Du kannst dieses Dashboard nicht direkt aufrufen.</p>
     </div>
 
-    <!-- Haupt-Dashboard (versteckt bis Login erfolgreich) -->
     <div id="app" class="hidden" style="display: flex; width: 100%; height: 100%;">
         <!-- Sidebar -->
         <div class="sidebar">
@@ -79,36 +104,131 @@
             <div class="nav-item" onclick="switchView('lager', this)">📦 Lager</div>
         </div>
 
-        <!-- Content Area -->
+        <!-- Main Content -->
         <div class="main-content">
             
             <!-- View: Home -->
             <div id="view-home" class="view active">
                 <h1>Willkommen zurück</h1>
-                <p>Wähle links eine Kategorie aus, um sie zu verwalten.</p>
+                <p>Wähle links eine Kategorie aus.</p>
             </div>
 
             <!-- View: Lager -->
             <div id="view-lager" class="view">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="header-bar">
                     <h1>📦 Lager-Übersicht</h1>
-                    <button onclick="syncLager()">🔄 Daten aktualisieren</button>
+                    <div class="header-actions">
+                        <button class="btn-success" onclick="openCreateLagerModal()">➕ Neues Lager</button>
+                        <button onclick="syncLager()">🔄 Aktualisieren</button>
+                    </div>
                 </div>
+
+                <!-- KPIs -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-title">Items im Lager</div>
+                        <div class="kpi-value" id="kpi-total-items">-</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Kritische Items (unter Soll)</div>
+                        <div class="kpi-value" id="kpi-missing-items" style="color: var(--danger)">-</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Lagerstätten</div>
+                        <div class="kpi-value" id="kpi-lagers">-</div>
+                    </div>
+                </div>
+
+                <!-- Suche -->
+                <input type="text" id="search-bar" class="search-bar" placeholder="🔍 Suche nach Items (z.B. Stein, Holz...)" oninput="filterItems()">
+
                 <div id="lager-container" class="lager-grid">
-                    <p style="color: var(--text-muted);">Klicke auf "Daten aktualisieren", um die Lager zu laden.</p>
+                    <p style="color: var(--text-muted);">Lade Daten...</p>
                 </div>
             </div>
 
         </div>
     </div>
 
+    <!-- MODAL: Item Verwaltung -->
+    <div id="item-modal" class="modal-overlay" onclick="closeModal('item-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2 id="modal-title"><img id="modal-icon" class="item-icon"> Item Name</h2>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--text-muted);">
+                <span id="modal-lager">Lager</span>
+                <span id="modal-values">0 / 0</span>
+            </div>
+            
+            <input type="number" id="modal-input" class="modal-input" value="64">
+            
+            <div class="modal-buttons">
+                <button class="btn-success" onclick="actionAddStock(1)">+ Hinzufügen</button>
+                <button class="btn-danger" onclick="actionAddStock(-1)">- Entnehmen</button>
+            </div>
+            
+            <div class="modal-buttons" style="grid-template-columns: 1fr 1fr 1fr;">
+                <button onclick="setModalInput(64)" style="background: var(--border); color: var(--text);">64</button>
+                <button onclick="setModalInput(576)" style="background: var(--border); color: var(--text);">576</button>
+                <button onclick="setModalInput(1728)" style="background: var(--border); color: var(--text);">1728</button>
+            </div>
+            
+            <hr style="border-color: var(--border); margin: 20px 0;">
+            
+            <div class="modal-buttons" style="grid-template-columns: 1fr;">
+                <button class="btn-danger" onclick="actionRemoveItem()">🗑️ Item komplett löschen</button>
+            </div>
+            <div class="modal-buttons" style="grid-template-columns: 1fr; margin-top: 5px;">
+                <button onclick="closeModal('item-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Neues Lager -->
+    <div id="create-lager-modal" class="modal-overlay" onclick="closeModal('create-lager-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>➕ Neues Lager erstellen</h2>
+            <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Erstellt einen neuen Discord-Thread und einen Eintrag im Dashboard.</p>
+            
+            <label>Name des Lagers</label>
+            <input type="text" id="new-lager-name" class="modal-input" placeholder="z.B. SMD, Clanplotv2">
+            
+            <div class="modal-buttons">
+                <button class="btn-success" onclick="actionCreateLager()">Erstellen</button>
+                <button onclick="closeModal('create-lager-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Neues Item -->
+    <div id="add-item-modal" class="modal-overlay" onclick="closeModal('add-item-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>➕ Neues Item hinzufügen</h2>
+            <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Fügt ein Item zu <b id="add-item-lager-name"></b> hinzu.</p>
+            
+            <label>Item Name (Englisch, z.B. stone, oak_log)</label>
+            <input type="text" id="new-item-name" class="modal-input" placeholder="stone">
+            
+            <label>Soll-Bestand (0 = kein Ziel)</label>
+            <input type="number" id="new-item-soll" class="modal-input" value="0">
+            
+            <div class="modal-buttons">
+                <button class="btn-success" onclick="actionAddItem()">Hinzufügen</button>
+                <button onclick="closeModal('add-item-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
         const firebaseConfig = { databaseURL: "https://hvnt-npc-default-rtdb.europe-west1.firebasedatabase.app" };
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
+
+        let currentLagerData = {};
+        let activeItem = { lager: null, item: null };
+        let activeAddItemLager = null;
 
         // UI Logik
         window.switchView = function(viewName, el) {
@@ -116,6 +236,10 @@
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.getElementById('view-' + viewName).classList.add('active');
             el.classList.add('active');
+        }
+
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).style.display = 'none';
         }
 
         // Login Check
@@ -133,83 +257,173 @@
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('app').classList.remove('hidden');
                     window.history.replaceState({}, document.title, "/dashboard.html");
-                    
-                    // Beim Login direkt die Lagerdaten laden
-                    syncLager();
                 } else {
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('error-screen').classList.remove('hidden');
-                    document.getElementById('error-msg').textContent = "Token abgelaufen oder ungültig. Bitte neu holen.";
+                    document.getElementById('error-msg').textContent = "Token abgelaufen. Bitte neu holen.";
                 }
             }, { onlyOnce: true });
         }
 
-        // --- LAGER FUNKTIONEN ---
+        // --- LAGER SYNC ---
         window.syncLager = function() {
             document.getElementById('lager-container').innerHTML = '<p>Lade Daten vom Bot...</p>';
             push(ref(db, 'dashboard_commands'), { action: "sync_lager", timestamp: Date.now() });
         }
 
-        // Auf Änderungen in den Lagerdaten hören
-        const lagerRef = ref(db, 'dashboard_data/lager');
-        onValue(lagerRef, (snapshot) => {
-            const data = snapshot.val();
+        // Auf Änderungen hören
+        onValue(ref(db, 'dashboard_data/lager'), (snapshot) => {
+            currentLagerData = snapshot.val();
             const container = document.getElementById('lager-container');
             
-            if (!data) {
+            if (!currentLagerData) {
                 container.innerHTML = '<p style="color: var(--text-muted);">Keine Lagerdaten gefunden. Klicke auf Aktualisieren.</p>';
                 return;
             }
 
             container.innerHTML = '';
             
-            // Jedes Lager durchgehen
-            for (const [lagerName, items] of Object.entries(data)) {
+            let totalItemsCount = 0;
+            let missingItemsCount = 0;
+            let lagerCount = 0;
+
+            for (const [lagerName, items] of Object.entries(currentLagerData)) {
+                lagerCount++;
                 const card = document.createElement('div');
                 card.className = 'lager-card';
-                card.innerHTML = `<h3>📦 ${lagerName}</h3>`;
                 
-                const itemKeys = Object.keys(items);
+                // Header mit Delete & Add Item Buttons
+                card.innerHTML = `
+                    <div class="lager-card-header">
+                        <h3>📦 ${lagerName}</h3>
+                        <div class="lager-card-actions">
+                            <button class="btn-icon btn-success" title="Item hinzufügen" onclick="openAddItemModal('${lagerName}')">➕</button>
+                            <button class="btn-icon btn-danger" title="Lager löschen" onclick="actionDeleteLager('${lagerName}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+                
+                const itemKeys = Object.keys(items).sort();
                 if (itemKeys.length === 0) {
                     card.innerHTML += '<p style="color: var(--text-muted);">Leer</p>';
                 } else {
-                    // Items sortieren
-                    itemKeys.sort().forEach(itemName => {
+                    itemKeys.forEach(itemName => {
                         const val = items[itemName];
                         const ist = val.ist || 0;
                         const soll = val.soll || 0;
+                        totalItemsCount++;
                         
                         let percent = 0;
-                        let barClass = "progress-green";
+                        let pClass = "p-green";
                         
                         if (soll > 0) {
                             percent = Math.min(100, Math.round((ist / soll) * 100));
-                            if (percent < 50) barClass = "progress-red";
+                            if (percent < 25) { pClass = "p-red"; missingItemsCount++; }
+                            else if (percent < 75) { pClass = "p-yellow"; missingItemsCount++; }
                         } else {
-                            // Wenn kein Soll existiert, zeigen wir einen vollen Balken bei > 0
                             percent = ist > 0 ? 100 : 0;
                         }
 
-                        // Zahl formatting (1000 -> 1.000)
                         const format = (n) => new Intl.NumberFormat('de-DE').format(n);
                         const valueText = soll > 0 ? `${format(ist)} / ${format(soll)}` : `${format(ist)}`;
+                        
+                        const iconUrl = `https://mc-heads.net/item/${itemName.replace(/ /g, "_")}`;
 
-                        card.innerHTML += `
-                            <div class="item-row">
+                        const row = document.createElement('div');
+                        row.className = 'item-row';
+                        row.setAttribute('data-item-name', itemName.toLowerCase());
+                        row.onclick = () => openModal(lagerName, itemName, ist, soll, iconUrl);
+                        
+                        row.innerHTML = `
+                            <img src="${iconUrl}" class="item-icon" onerror="this.src='https://mc-heads.net/item/chest'">
+                            <div class="item-info">
                                 <div class="item-header">
                                     <span class="item-name">${itemName}</span>
                                     <span class="item-values">${valueText}</span>
                                 </div>
                                 <div class="progress-bg">
-                                    <div class="progress-fill ${barClass}" style="width: ${percent}%"></div>
+                                    <div class="progress-fill ${pClass}" style="width: ${percent}%"></div>
                                 </div>
                             </div>
                         `;
+                        card.appendChild(row);
                     });
                 }
                 container.appendChild(card);
             }
+
+            // KPIs updaten
+            document.getElementById('kpi-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItemsCount);
+            document.getElementById('kpi-missing-items').textContent = new Intl.NumberFormat('de-DE').format(missingItemsCount);
+            document.getElementById('kpi-lagers').textContent = lagerCount;
+
         });
+
+        // --- SUCHE ---
+        window.filterItems = function() {
+            const query = document.getElementById('search-bar').value.toLowerCase();
+            document.querySelectorAll('.item-row').forEach(row => {
+                const itemName = row.getAttribute('data-item-name');
+                row.style.display = itemName.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        // --- MODAL LOGIK: Item verwalten ---
+        window.openModal = function(lager, item, ist, soll, iconUrl) {
+            activeItem = { lager, item };
+            document.getElementById('modal-title').innerHTML = `<img src="${iconUrl}" class="item-icon" onerror="this.style.display='none'"> ${item}`;
+            document.getElementById('modal-lager').textContent = `Lager: ${lager}`;
+            document.getElementById('modal-values').textContent = `Bestand: ${ist} ${soll > 0 ? '/ Soll: ' + soll : ''}`;
+            document.getElementById('modal-input').value = 64;
+            document.getElementById('item-modal').style.display = 'flex';
+        }
+
+        window.actionAddStock = function(multiplier) {
+            const amount = parseInt(document.getElementById('modal-input').value) * multiplier;
+            if (!amount || amount === 0) return;
+            push(ref(db, 'dashboard_commands'), { action: "lager_addstock", lager: activeItem.lager, item: activeItem.item, menge: amount });
+            closeModal('item-modal');
+        }
+
+        window.actionRemoveItem = function() {
+            if(confirm(`Möchtest du ${activeItem.item} wirklich komplett aus ${activeItem.lager} löschen?`)) {
+                push(ref(db, 'dashboard_commands'), { action: "lager_removeitem", lager: activeItem.lager, item: activeItem.item });
+                closeModal('item-modal');
+            }
+        }
+
+        // --- MODAL LOGIK: Neues Lager ---
+        window.openCreateLagerModal = function() {
+            document.getElementById('new-lager-name').value = '';
+            document.getElementById('create-lager-modal').style.display = 'flex';
+        }
+        window.actionCreateLager = function() {
+            const name = document.getElementById('new-lager-name').value.trim();
+            if (!name) return alert("Bitte einen Namen eingeben.");
+            push(ref(db, 'dashboard_commands'), { action: "lager_create", name: name });
+            closeModal('create-lager-modal');
+        }
+        window.actionDeleteLager = function(lagerName) {
+            if(confirm(`⚠️ Bist du sicher, dass du das Lager "${lagerName}" löschen willst?\nDer Discord-Thread und alle Daten werden gelöscht!`)) {
+                push(ref(db, 'dashboard_commands'), { action: "lager_delete", lager: lagerName });
+            }
+        }
+
+        // --- MODAL LOGIK: Neues Item ---
+        window.openAddItemModal = function(lagerName) {
+            activeAddItemLager = lagerName;
+            document.getElementById('add-item-lager-name').textContent = lagerName;
+            document.getElementById('new-item-name').value = '';
+            document.getElementById('new-item-soll').value = 0;
+            document.getElementById('add-item-modal').style.display = 'flex';
+        }
+        window.actionAddItem = function() {
+            const item = document.getElementById('new-item-name').value.trim();
+            const soll = parseInt(document.getElementById('new-item-soll').value) || 0;
+            if (!item) return alert("Bitte einen Item-Namen eingeben.");
+            push(ref(db, 'dashboard_commands'), { action: "lager_additem", lager: activeAddItemLager, item: item, soll: soll });
+            closeModal('add-item-modal');
+        }
     </script>
 </body>
 </html>
