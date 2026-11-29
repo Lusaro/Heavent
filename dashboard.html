@@ -96,6 +96,17 @@
             white-space: nowrap; /* Verhindert Zeilenumbrüche in Zellen */
         }
 
+        /* Spezifische Anpassung nur für die Bestellungen-Tabelle */
+        #lf-table th, #lf-table td {
+            padding: 10px 8px;
+            font-size: 0.9em;
+        }
+        #lf-table th:nth-child(6), #lf-table td:nth-child(6) { /* Rabatt-Spalte */
+            max-width: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .view { 
             display: none; 
         }
