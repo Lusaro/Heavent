@@ -102,6 +102,7 @@
             <h2>🖥️ Zentrale</h2>
             <div class="nav-item active" onclick="switchView('home', this)">🏠 Übersicht</div>
             <div class="nav-item" onclick="switchView('lager', this)">📦 Lager</div>
+            <div class="nav-item" onclick="switchView('rabatte', this)">🎟️ Rabattcodes</div>
         </div>
 
         <!-- Main Content -->
@@ -145,6 +146,14 @@
                 <div id="lager-container" class="lager-grid">
                     <p style="color: var(--text-muted);">Lade Daten...</p>
                 </div>
+            </div>
+
+            <!-- View: Rabattcodes (Platzhalter für später) -->
+            <div id="view-rabatte" class="view">
+                <div class="header-bar">
+                    <h1>🎟️ Rabattcodes</h1>
+                </div>
+                <p>Hier entsteht die Rabattcode-Verwaltung.</p>
             </div>
 
         </div>
@@ -205,7 +214,7 @@
             <h2>➕ Neues Item hinzufügen</h2>
             <p style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">Fügt ein Item zu <b id="add-item-lager-name"></b> hinzu.</p>
             
-            <label>Item Name (Englisch, z.B. stone, oak_log)</label>
+            <label>Item Name (z.B. stone, oak_log)</label>
             <input type="text" id="new-item-name" class="modal-input" placeholder="stone">
             
             <label>Soll-Bestand (0 = kein Ziel)</label>
@@ -229,6 +238,40 @@
         let currentLagerData = {};
         let activeItem = { lager: null, item: null };
         let activeAddItemLager = null;
+
+        // Übersetzungs-Tabelle für Minecraft Icons (Deutsch -> Englisch)
+        const itemTranslations = {
+            "stein": "stone", "bruchstein": "cobblestone", "erde": "dirt", "kies": "gravel",
+            "sand": "sand", "glas": "glass", "eichenstamm": "oak_log", "eichenholz": "oak_log",
+            "birkenstamm": "birch_log", "fichtenstamm": "spruce_log", "akazienstamm": "acacia_log",
+            "dunkeles eichenholz": "dark_oak_log", "mangrovenstamm": "mangrove_log",
+            "kirschstamm": "cherry_log", "bambus": "bamboo", "bambusblock": "bamboo_block",
+            "kohle": "coal", "eisenbarren": "iron_ingot", "goldbarren": "gold_ingot",
+            "diamant": "diamond", "smaragd": "emerald", "redstone": "redstone",
+            "lapislazuli": "lapis_lazuli", "quarz": "quartz", "netherrack": "netherrack",
+            "seelensand": "soul_sand", "endstein": "end_stone", "obsidian": "obsidian",
+            "bücherregal": "bookshelf", "truhe": "chest", "ofen": "furnace", "amboss": "anvil",
+            "karmesinstiel": "crimson_stem", "wirrstiel": "warped_stem", "basalt": "basalt",
+            "schwarzer stein": "blackstone", "tuff": "tuff", "ton": "clay", "ziegel": "bricks",
+            "gemeißelter polierter schwarzstein": "chiseled_polished_blackstone",
+            "karmesintreppe": "crimson_stairs", "karmesinzaun": "crimson_fence",
+            "magmablock": "magma_block", "netherwarzenblock": "nether_wart_block",
+            "netherziegel": "nether_bricks", "netherziegelstufe": "nether_brick_stairs",
+            "netherziegelzaun": "nether_brick_fence", "pilzlicht": "shroomlight",
+            "polierte schwarzsteinziegel": "polished_blackstone_bricks",
+            "blaseneichenstamm": "bubble_column", "schwarzeichenstamm": "dark_oak_log", 
+            "tropenbaumstamm": "jungle_log", "andesit": "andesite", "bruchtiefenschiefer": "cobbled_deepslate",
+            "blauer trockenbeton": "blue_concrete", "brauner trockenbeton": "brown_concrete",
+            "gelber trockenbeton": "yellow_concrete", "polierter andesit": "polished_andesite",
+            "polierter diorit": "polished_diorite", "polierter granit": "polished_granite",
+            "diorit": "diorite", "granit": "granite"
+        };
+
+        function getItemIcon(itemName) {
+            let cleanName = itemName.toLowerCase().trim();
+            let engName = itemTranslations[cleanName] || cleanName.replace(/ /g, "_");
+            return `https://mc-heads.net/item/${engName}`;
+        }
 
         // UI Logik
         window.switchView = function(viewName, el) {
@@ -292,7 +335,6 @@
                 const card = document.createElement('div');
                 card.className = 'lager-card';
                 
-                // Header mit Delete & Add Item Buttons
                 card.innerHTML = `
                     <div class="lager-card-header">
                         <h3>📦 ${lagerName}</h3>
@@ -326,8 +368,7 @@
 
                         const format = (n) => new Intl.NumberFormat('de-DE').format(n);
                         const valueText = soll > 0 ? `${format(ist)} / ${format(soll)}` : `${format(ist)}`;
-                        
-                        const iconUrl = `https://mc-heads.net/item/${itemName.replace(/ /g, "_")}`;
+                        const iconUrl = getItemIcon(itemName);
 
                         const row = document.createElement('div');
                         row.className = 'item-row';
@@ -352,7 +393,6 @@
                 container.appendChild(card);
             }
 
-            // KPIs updaten
             document.getElementById('kpi-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItemsCount);
             document.getElementById('kpi-missing-items').textContent = new Intl.NumberFormat('de-DE').format(missingItemsCount);
             document.getElementById('kpi-lagers').textContent = lagerCount;
