@@ -80,9 +80,21 @@
             margin-bottom: 20px;
         }
         
-        .table-responsive .data-table {
-            border: none; 
-            margin-bottom: 0;
+        /* FIX: Tabelle breiter machen und Zeilenumbrüche verhindern */
+        .data-table { 
+            width: 100%; 
+            min-width: 1200px; /* Verhindert das Zusammendrücken */
+            border-collapse: collapse; 
+            background: var(--panel); 
+            border-radius: 8px; 
+            overflow: hidden; 
+            border: 1px solid var(--border); 
+        }
+        .data-table th, .data-table td { 
+            padding: 12px 15px; 
+            text-align: left; 
+            border-bottom: 1px solid var(--border); 
+            white-space: nowrap; /* Verhindert Zeilenumbrüche in Zellen */
         }
 
         .view { 
@@ -208,8 +220,6 @@
         .p-yellow { background: var(--warning); }
         .p-green { background: var(--success); }
 
-        .data-table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border); }
         .data-table th { background: rgba(0,0,0,0.2); color: var(--primary); font-weight: bold; font-size: 0.9em; }
         .data-table tr:last-child td { border-bottom: none; }
         .data-table tr:hover { background: rgba(255,255,255,0.02); }
@@ -220,7 +230,7 @@
         .badge-primary { background: rgba(137, 180, 250, 0.2); color: var(--primary); }
         .badge-info { background: rgba(137, 180, 250, 0.15); color: var(--primary); }
 
-        /* FIX: Buttons horizontal halten */
+        /* FIX: Buttons horizontal halten und nicht schrumpfen lassen */
         .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
         .row-actions button { padding: 5px 10px; font-size: 0.85em; flex-shrink: 0; }
 
@@ -1225,11 +1235,15 @@
                 if (!isPaid && o.status !== 'abgelehnt') act += `<button class="btn-primary btn-icon" onclick="actionMarkPaidLieferando('${o.id}')">💶</button>`;
                 act += `<button class="btn-icon" onclick="openLieferandoDetail('${o.id}')" style="background: var(--border);">👁️</button><button class="btn-danger btn-icon" onclick="actionDeleteLieferando('${o.id}')">🗑️</button>`;
 
+                // FIX: Bezahlungs-Badge wiederhergestellt
+                let payBadge = isPaid 
+                    ? '<span class="badge badge-success">✅ Bezahlt</span>' 
+                    : '<span class="badge badge-warning">⏳ Ausstehend</span>';
+
                 const tr = document.createElement('tr');
                 tr.setAttribute('data-status', o.status);
                 tr.setAttribute('data-search', `${o.id} ${o.user_name} ${o.ingame} ${o.rabatt_code||''}`.toLowerCase());
-                // ID hier wieder blau und fett gemacht:
-                tr.innerHTML = `<td style="font-family: monospace; color: var(--primary); font-weight: bold;">${o.id}</td><td><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;">${(o.items_text||'').substring(0,30)}...</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td>${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${isPaid?'✅':'⏳'}</td><td><div class="row-actions">${act}</div></td>`;
+                tr.innerHTML = `<td style="font-family: monospace; color: var(--primary); font-weight: bold;">${o.id}</td><td><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;">${(o.items_text||'').substring(0,30)}...</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td>${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${payBadge}</td><td><div class="row-actions">${act}</div></td>`;
                 tbody.appendChild(tr);
             });
             filterLieferando();
