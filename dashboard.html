@@ -18,172 +18,50 @@
             --danger: #f38ba8;
         }
 
-        body { 
-            background: var(--bg); 
-            color: var(--text); 
-            font-family: system-ui, sans-serif; 
-            margin: 0; 
-            display: flex; 
-            height: 100vh; 
-            overflow: hidden; 
-        }
-        
-        .sidebar { 
-            width: 250px; 
-            background: var(--panel); 
-            border-right: 1px solid var(--border); 
-            padding: 20px 0; 
-            display: flex; 
-            flex-direction: column; 
-        }
+        body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 250px; background: var(--panel); border-right: 1px solid var(--border); padding: 20px 0; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        .nav-item { padding: 12px 20px; cursor: pointer; border-left: 3px solid transparent; transition: 0.2s; color: var(--text-muted); }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+        .nav-item.active { border-left-color: var(--primary); background: rgba(137, 180, 250, 0.1); color: var(--primary); font-weight: bold; }
+        .main-content { flex: 1; min-width: 0; padding: 30px; overflow-y: auto; overflow-x: hidden; position: relative; }
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .data-table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
 
-        .sidebar h2 { 
-            text-align: center; 
-            color: var(--primary); 
-            margin-top: 0; 
-        }
+        #lf-table { table-layout: fixed; }
+        #lf-table th, #lf-table td { padding: 8px 6px; font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; }
+        #lf-table th:nth-child(1), #lf-table td:nth-child(1) { width: 85px; }
+        #lf-table th:nth-child(2), #lf-table td:nth-child(2) { width: 110px; }
+        #lf-table th:nth-child(3), #lf-table td:nth-child(3) { width: auto; }
+        #lf-table th:nth-child(4), #lf-table td:nth-child(4) { width: 75px; }
+        #lf-table th:nth-child(5), #lf-table td:nth-child(5) { width: 85px; }
+        #lf-table th:nth-child(6), #lf-table td:nth-child(6) { width: 80px; }
+        #lf-table th:nth-child(7), #lf-table td:nth-child(7) { width: 120px; }
+        #lf-table th:nth-child(8), #lf-table td:nth-child(8) { width: 125px; }
+        #lf-table th:nth-child(9), #lf-table td:nth-child(9) { width: 105px; }
+        #lf-table th:nth-child(10), #lf-table td:nth-child(10) { width: 165px; overflow: visible; }
+        #lf-table .row-actions { gap: 4px; }
+        #lf-table .row-actions button { padding: 4px 6px; font-size: 0.9em; }
 
-        .nav-item { 
-            padding: 12px 20px; 
-            cursor: pointer; 
-            border-left: 3px solid transparent; 
-            transition: 0.2s; 
-            color: var(--text-muted); 
-        }
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        .nav-item:hover { 
-            background: rgba(255,255,255,0.05); 
-            color: var(--text); 
-        }
-
-        .nav-item.active { 
-            border-left-color: var(--primary); 
-            background: rgba(137, 180, 250, 0.1); 
-            color: var(--primary); 
-            font-weight: bold; 
-        }
-        
-        .main-content { 
-            flex: 1; 
-            min-width: 0; 
-            padding: 30px; 
-            overflow-y: auto; 
-            overflow-x: hidden; 
-            position: relative; 
-        }
-
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-        
-        .data-table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            background: var(--panel); 
-            border-radius: 8px; 
-            overflow: hidden; 
-            border: 1px solid var(--border); 
-        }
-        .data-table th, .data-table td { 
-            padding: 12px 15px; 
-            text-align: left; 
-            border-bottom: 1px solid var(--border); 
-            white-space: nowrap;
-        }
-
-        /* Spezifische Anpassung nur für die Bestellungen-Tabelle */
-        #lf-table {
-            table-layout: fixed;
-        }
-        #lf-table th, #lf-table td {
-            padding: 8px 6px;
-            font-size: 0.85em;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        #lf-table th:nth-child(1), #lf-table td:nth-child(1) { width: 85px; }  /* ID */
-        #lf-table th:nth-child(2), #lf-table td:nth-child(2) { width: 110px; } /* Kunde */
-        #lf-table th:nth-child(3), #lf-table td:nth-child(3) { width: auto; }  /* Items */
-        #lf-table th:nth-child(4), #lf-table td:nth-child(4) { width: 75px; }  /* Option */
-        #lf-table th:nth-child(5), #lf-table td:nth-child(5) { width: 85px; }  /* Preis */
-        #lf-table th:nth-child(6), #lf-table td:nth-child(6) { width: 80px; }  /* Rabatt */
-        #lf-table th:nth-child(7), #lf-table td:nth-child(7) { width: 120px; } /* Deadline */
-        #lf-table th:nth-child(8), #lf-table td:nth-child(8) { width: 125px; } /* Status */
-        #lf-table th:nth-child(9), #lf-table td:nth-child(9) { width: 105px; } /* Bezahlung */
-        #lf-table th:nth-child(10), #lf-table td:nth-child(10) { width: 165px; overflow: visible; } /* Aktionen */
-
-        #lf-table .row-actions {
-            gap: 4px;
-        }
-        #lf-table .row-actions button {
-            padding: 4px 6px;
-            font-size: 0.9em;
-        }
-
-        .view { 
-            display: none; 
-        }
-
-        .view.active { 
-            display: block; 
-            animation: fadeIn 0.3s ease; 
-        }
-
-        @keyframes fadeIn { 
-            from { opacity: 0; transform: translateY(5px); } 
-            to { opacity: 1; transform: translateY(0); } 
-        }
-        
-        .header-bar { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            border-bottom: 1px solid var(--border); 
-            padding-bottom: 15px; 
-            margin-bottom: 20px; 
-        }
-
-        .header-actions { 
-            display: flex; 
-            gap: 10px; 
-        }
-
+        .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
+        .header-actions { display: flex; gap: 10px; }
         h1 { margin: 0; }
-        
-        /* === ÜBERSICHT === */
+
         .welcome-section { margin-bottom: 25px; }
-        .welcome-section h1 {
-            font-size: 2.2em; margin: 0 0 8px 0;
-            background: linear-gradient(90deg, var(--primary), var(--success));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-        }
+        .welcome-section h1 { font-size: 2.2em; margin: 0 0 8px 0; background: linear-gradient(90deg, var(--primary), var(--success)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         .welcome-subtitle { color: var(--text-muted); margin: 0; }
-        .status-pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 5px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold;
-            background: rgba(166, 227, 161, 0.15); color: var(--success); margin-top: 10px;
-        }
-        .status-pill::before {
-            content: ''; width: 8px; height: 8px; border-radius: 50%;
-            background: var(--success); animation: pulse 1.5s infinite;
-        }
+        .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold; background: rgba(166, 227, 161, 0.15); color: var(--success); margin-top: 10px; }
+        .status-pill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 1.5s infinite; }
         @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
 
-        .overview-grid {
-            display: grid; grid-template-columns: repeat(6, 1fr);
-            gap: 15px; margin-bottom: 25px;
-        }
-        .overview-card {
-            background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
-            display: flex; align-items: center; gap: 15px; transition: 0.25s; position: relative; overflow: hidden;
-        }
-        .overview-card::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--primary);
-        }
+        .overview-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 15px; margin-bottom: 25px; }
+        .overview-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 15px; transition: 0.25s; position: relative; overflow: hidden; }
+        .overview-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--primary); }
         .overview-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
         .overview-card.danger::before { background: var(--danger); }
         .overview-card.success::before { background: var(--success); }
@@ -196,15 +74,10 @@
         .overview-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .overview-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
         .overview-panel h3 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 8px; }
-        
         .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .quick-actions button { padding: 12px 15px; font-size: 0.92em; text-align: left; display: flex; align-items: center; gap: 8px; }
 
-        .critical-item-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 12px; border-radius: 8px; background: rgba(243, 139, 168, 0.08);
-            border-left: 3px solid var(--danger); margin-bottom: 8px; cursor: pointer; transition: 0.2s;
-        }
+        .critical-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: rgba(243, 139, 168, 0.08); border-left: 3px solid var(--danger); margin-bottom: 8px; cursor: pointer; transition: 0.2s; }
         .critical-item-row:hover { background: rgba(243, 139, 168, 0.18); transform: translateX(3px); }
         .critical-item-row .info { display: flex; flex-direction: column; gap: 2px; }
         .critical-item-name { font-weight: bold; font-size: 0.95em; }
@@ -212,7 +85,6 @@
         .critical-item-values { font-family: monospace; color: var(--danger); font-weight: bold; font-size: 0.9em; }
         .empty-state { color: var(--text-muted); text-align: center; padding: 20px 0; }
 
-        /* KPIs */
         .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
         .kpi-card { background: var(--panel); padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
         .kpi-title { color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px; }
@@ -233,7 +105,6 @@
         .lager-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
         .lager-card-header h3 { margin: 0; color: var(--primary); }
         .lager-card-actions { display: flex; gap: 5px; }
-        
         .item-row { display: flex; align-items: center; margin-bottom: 10px; padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
         .item-row:hover { background: rgba(255,255,255,0.05); border-color: var(--border); }
         .item-icon { width: 32px; height: 32px; image-rendering: pixelated; margin-right: 12px; background: rgba(0,0,0,0.2); border-radius: 4px; }
@@ -257,7 +128,6 @@
         .badge-primary { background: rgba(137, 180, 250, 0.2); color: var(--primary); }
         .badge-info { background: rgba(137, 180, 250, 0.15); color: var(--primary); }
 
-        /* FIX: Buttons horizontal halten und nicht schrumpfen lassen */
         .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
         .row-actions button { padding: 5px 10px; font-size: 0.85em; flex-shrink: 0; }
 
@@ -284,7 +154,6 @@
         .hidden { display: none !important; }
         .error { color: var(--danger); }
 
-        /* === TODO & MEETINGS === */
         .todo-list { display: flex; flex-direction: column; gap: 10px; }
         .todo-item { display: flex; align-items: flex-start; gap: 15px; background: var(--bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border); transition: 0.2s; cursor: pointer; }
         .todo-item:hover { border-color: var(--primary); background: rgba(137, 180, 250, 0.05); }
@@ -335,6 +204,7 @@
             <div class="nav-item" onclick="switchView('lieferando', this)">🛒 Bestellungen</div>
             <div class="nav-item" onclick="switchView('creators', this)">🎨 Creators</div>
             <div class="nav-item" onclick="switchView('todos', this)">📋 Aufgaben & Logs</div>
+            <div class="nav-item" onclick="switchView('bewerbungen', this)">📝 Bewerbungen</div>
         </div>
 
         <!-- Main Content -->
@@ -391,6 +261,13 @@
                             <div class="overview-label">Aktive Creators</div>
                         </div>
                     </div>
+                    <div class="overview-card warning">
+                        <div class="overview-icon">📝</div>
+                        <div class="overview-info">
+                            <div class="overview-value" id="ov-bewerbungen" style="color: var(--warning);">-</div>
+                            <div class="overview-label">Offene Bewerbungen</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="overview-two-col">
@@ -407,6 +284,7 @@
                             <button onclick="document.querySelectorAll('.nav-item')[2].click()">🎟️ Rabatte öffnen</button>
                             <button onclick="document.querySelectorAll('.nav-item')[3].click()">🛒 Bestellungen öffnen</button>
                             <button onclick="document.querySelectorAll('.nav-item')[4].click()">🎨 Creators öffnen</button>
+                            <button onclick="document.querySelectorAll('.nav-item')[6].click()">📝 Bewerbungen öffnen</button>
                         </div>
                         <h3 style="margin-top: 25px;">🔄 Refresh</h3>
                         <div class="quick-actions">
@@ -445,7 +323,6 @@
                         <button onclick="syncRabatte()">🔄 Aktualisieren</button>
                     </div>
                 </div>
-                
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -591,6 +468,62 @@
                             <p class="empty-state">Lade Logs...</p>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- ============ VIEW: BEWERBUNGEN ============ -->
+            <div id="view-bewerbungen" class="view">
+                <div class="header-bar">
+                    <h1>📝 Bewerbungen</h1>
+                    <div class="header-actions">
+                        <button onclick="syncBewerbungen()">🔄 Aktualisieren</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" style="grid-template-columns: repeat(6, 1fr);">
+                    <div class="kpi-card"><div class="kpi-title">Gesamt</div><div class="kpi-value" id="bw-kpi-total">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">🟠 Offen</div><div class="kpi-value" id="bw-kpi-offen" style="color: var(--warning);">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">✅ Angenommen</div><div class="kpi-value" id="bw-kpi-angenommen" style="color: var(--success);">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">❌ Abgelehnt</div><div class="kpi-value" id="bw-kpi-abgelehnt" style="color: var(--danger);">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">🌾 Farmer</div><div class="kpi-value" id="bw-kpi-farmer">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">🏗️ Builder</div><div class="kpi-value" id="bw-kpi-builder">-</div></div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                    <input type="text" id="bw-search" class="search-bar" placeholder="🔍 Suche nach Discord, Ingame oder User..." style="flex: 1; min-width: 250px; margin-bottom: 0;" oninput="filterBewerbungen()">
+                    <select id="bw-status-filter" class="search-bar" style="width: 200px; margin-bottom: 0; cursor: pointer;" onchange="filterBewerbungen()">
+                        <option value="all">Alle Status</option>
+                        <option value="Offen">🟠 Offen</option>
+                        <option value="Angenommen">✅ Angenommen</option>
+                        <option value="Abgelehnt">❌ Abgelehnt</option>
+                    </select>
+                    <select id="bw-typ-filter" class="search-bar" style="width: 200px; margin-bottom: 0; cursor: pointer;" onchange="filterBewerbungen()">
+                        <option value="all">Alle Typen</option>
+                        <option value="Farmer">🌾 Farmer</option>
+                        <option value="Builder">🏗️ Builder</option>
+                        <option value="Lieferando-Farmer">🚚 Lieferando-Farmer</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table" id="bw-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Typ</th>
+                                <th>Bewerber</th>
+                                <th>Ingame</th>
+                                <th>Alter</th>
+                                <th>Onlinezeiten</th>
+                                <th>Datum</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bw-tbody">
+                            <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -789,9 +722,7 @@
     <div id="creator-ledger-modal" class="modal-overlay" onclick="closeModal('creator-ledger-modal')">
         <div class="modal" onclick="event.stopPropagation()" style="max-width: 800px;">
             <h2>📒 Ledger: <span id="ledger-cr-name"></span></h2>
-            <div id="ledger-content" style="max-height: 400px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px;">
-                <!-- JS befüllt -->
-            </div>
+            <div id="ledger-content" style="max-height: 400px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px;"></div>
             <div class="modal-buttons" style="grid-template-columns: 1fr; margin-top: 20px;">
                 <button onclick="closeModal('creator-ledger-modal')" style="background: var(--border);">Schließen</button>
             </div>
@@ -857,6 +788,15 @@
         </div>
     </div>
 
+    <!-- MODAL: BEWERBUNG DETAILS -->
+    <div id="bw-detail-modal" class="modal-overlay" onclick="closeModal('bw-detail-modal')">
+        <div class="modal" onclick="event.stopPropagation()" style="max-width: 750px;">
+            <h2 id="bw-detail-title">📝 Bewerbung</h2>
+            <div id="bw-detail-body"></div>
+            <div id="bw-detail-actions" class="modal-buttons" style="margin-top: 20px; grid-template-columns: 1fr;"></div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -872,14 +812,16 @@
         let currentMeetings = {};
         let currentCreatorProfiles = {};
         let currentCreatorLedger = {};
-        
+        let currentBewerbungen = [];
+
         let activeItem = { lager: null, item: null };
         let activeAddItemLager = null;
         let editingRabattCode = null;
         let activeLieferandoOrder = null;
         let activeTodoId = null;
         let activeCreatorId = null;
-        
+        let activeBewerbungId = null;
+
         let financeChartInstance = null;
         let statusChartInstance = null;
 
@@ -950,6 +892,7 @@
             if (viewName === 'lieferando') renderLieferando(); 
             if (viewName === 'creators') renderCreators();
             if (viewName === 'todos') { renderTodos(); renderMeetings(); }
+            if (viewName === 'bewerbungen') renderBewerbungen();
         }
 
         window.closeModal = function(modalId) {
@@ -957,7 +900,7 @@
         }
 
         window.syncAll = function() {
-            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos();
+            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen();
         }
 
         function updateOverview() {
@@ -992,6 +935,7 @@
             let lfOpen = currentLieferandoOrders.filter(o => o.status === 'wartet' || o.status === 'angenommen').length;
             let openTodos = Object.values(currentTodos).filter(t => t.status === 'open').length;
             let activeCreators = Object.values(currentCreatorProfiles).filter(p => p.status === 'aktiv').length;
+            let openBewerbungen = currentBewerbungen.filter(b => b.status === 'Offen').length;
 
             document.getElementById('ov-total-items').textContent = new Intl.NumberFormat('de-DE').format(totalItems);
             document.getElementById('ov-critical').textContent = new Intl.NumberFormat('de-DE').format(criticalCount);
@@ -999,6 +943,8 @@
             document.getElementById('ov-rabatte').textContent = activeRabatte;
             document.getElementById('ov-lieferando').textContent = lfOpen;
             document.getElementById('ov-creators').textContent = activeCreators;
+            const ovBw = document.getElementById('ov-bewerbungen');
+            if (ovBw) ovBw.textContent = openBewerbungen;
 
             const list = document.getElementById('critical-items-list');
             if (criticalItems.length === 0) {
@@ -1237,7 +1183,6 @@
             document.getElementById('lf-kpi-revenue').textContent = formatCoins(aRev);
             document.getElementById('lf-kpi-profit').textContent = formatCoins(aRev - aExp);
 
-            // --- CHARTS RENDERING ---
             if (financeChartInstance) financeChartInstance.destroy();
             if (statusChartInstance) statusChartInstance.destroy();
 
@@ -1301,7 +1246,6 @@
                     }
                 }
             });
-            // --- END CHARTS ---
 
             const tbody = document.getElementById('lf-tbody');
             if (!currentLieferandoOrders.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Keine Bestellungen vorhanden.</td></tr>'; return; }
@@ -1376,87 +1320,71 @@
         // CREATORS
         // ==========================================
         window.syncCreators = function() {
-            document.getElementById('cr-tbody').innerHTML = '<tr><td colspan="7" style="text-align: center;">Lade Daten...</td></tr>';
             push(ref(db, 'dashboard_commands'), { action: "sync_creator", timestamp: Date.now() });
         }
 
-        onValue(ref(db, 'dashboard_data/creator_profiles'), (snapshot) => {
-            currentCreatorProfiles = snapshot.val() || {};
-            renderCreators();
-            updateOverview();
+        onValue(ref(db, 'dashboard_data/creator_profiles'), (snap) => {
+            currentCreatorProfiles = snap.val() || {};
+            renderCreators(); updateOverview();
         });
-
-        onValue(ref(db, 'dashboard_data/creator_ledger'), (snapshot) => {
-            currentCreatorLedger = snapshot.val() || {};
+        onValue(ref(db, 'dashboard_data/creator_ledger'), (snap) => {
+            currentCreatorLedger = snap.val() || {};
         });
 
         function renderCreators() {
             const tbody = document.getElementById('cr-tbody');
+            if (!tbody) return;
             const keys = Object.keys(currentCreatorProfiles);
-            
-            if (!keys.length) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Keine Creators vorhanden.</td></tr>';
-                document.getElementById('cr-kpi-total').textContent = '0';
-                document.getElementById('cr-kpi-active').textContent = '0';
-                document.getElementById('cr-kpi-guthaben').textContent = '0';
-                document.getElementById('cr-kpi-verdient').textContent = '0';
-                return;
-            }
 
-            let total = keys.length;
-            let active = 0;
-            let guthaben = 0;
-            let verdient = 0;
-
-            tbody.innerHTML = '';
-            const sorted = keys.sort((a, b) => currentCreatorProfiles[a].name.localeCompare(currentCreatorProfiles[b].name));
-
-            sorted.forEach(id => {
-                const p = currentCreatorProfiles[id];
+            let total = keys.length, active = 0, guthaben = 0, verdient = 0;
+            keys.forEach(k => {
+                const p = currentCreatorProfiles[k];
                 if (p.status === 'aktiv') active++;
                 guthaben += Number(p.guthaben) || 0;
                 verdient += Number(p.gesamt_verdient) || 0;
-
-                let sBadge = p.status === 'aktiv' ? '<span class="badge badge-success">Aktiv</span>' : '<span class="badge badge-danger">Gesperrt</span>';
-                let tierBadge = p.tier === 'creator_plus' ? '<span class="badge badge-warning">Creator+</span>' : '<span class="badge badge-primary">Creator</span>';
-
-                const tr = document.createElement('tr');
-                tr.setAttribute('data-search', `${p.name} ${id} ${p.code}`.toLowerCase());
-                tr.innerHTML = `
-                    <td><b>${p.name}</b><br><span style="font-size: 0.75em; color: var(--text-muted);">${id}</span></td>
-                    <td style="font-family: monospace; font-weight: bold; color: var(--primary);">${p.code}</td>
-                    <td>${tierBadge}</td>
-                    <td>${sBadge}</td>
-                    <td style="font-family: monospace; font-weight: bold; color: var(--success);">${formatCoins(p.guthaben)}</td>
-                    <td style="font-family: monospace; font-size: 0.85em;">
-                        <span style="color: var(--success);">+${formatCoins(p.gesamt_verdient)}</span><br>
-                        <span style="color: var(--danger);">-${formatCoins(p.gesamt_eingelöst)}</span>
-                    </td>
-                    <td>
-                        <div class="row-actions">
-                            <button class="btn-warning btn-icon" title="Bearbeiten" onclick="openCreatorEditModal('${id}')">✏️</button>
-                            <button class="btn-success btn-icon" title="Geld Buchen" onclick="openCreatorCreditModal('${id}')">💰</button>
-                            <button class="btn-primary btn-icon" title="Code ändern" onclick="openCreatorCodeModal('${id}')">🎫</button>
-                            <button class="btn-icon" title="Ledger" onclick="openCreatorLedgerModal('${id}')" style="background: var(--border);">📒</button>
-                            <button class="btn-icon" title="Channel Fix" onclick="actionCreatorRepairChannel('${id}')" style="background: var(--border);">🔐</button>
-                            <button class="${p.status === 'aktiv' ? 'btn-danger' : 'btn-success'} btn-icon" title="Sperren/Entsperren" onclick="actionToggleCreatorLock('${id}')">${p.status === 'aktiv' ? '🔒' : '🔓'}</button>
-                            <button class="btn-danger btn-icon" title="Löschen" onclick="actionDeleteCreator('${id}')">🗑️</button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
             });
-
             document.getElementById('cr-kpi-total').textContent = total;
             document.getElementById('cr-kpi-active').textContent = active;
             document.getElementById('cr-kpi-guthaben').textContent = formatCoins(guthaben);
             document.getElementById('cr-kpi-verdient').textContent = formatCoins(verdient);
+
+            if (!keys.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Keine Creator vorhanden.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            keys.sort().forEach(uid => {
+                const p = currentCreatorProfiles[uid];
+                const statusBadge = p.status === 'aktiv'
+                    ? '<span class="badge badge-success">Aktiv</span>'
+                    : '<span class="badge badge-danger">Gesperrt</span>';
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-search', `${uid} ${p.name || ''} ${p.code || ''}`.toLowerCase());
+                tr.innerHTML = `
+                    <td><b>${p.name || 'Creator_' + uid}</b><br><span style="font-size: 0.8em; color: var(--text-muted);">${uid}</span></td>
+                    <td style="font-family: monospace; color: var(--primary); font-weight: bold;">${p.code || '-'}</td>
+                    <td>${p.tier || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td style="font-family: monospace; color: var(--warning); font-weight: bold;">${formatCoins(p.guthaben || 0)}</td>
+                    <td style="font-family: monospace; font-size: 0.85em;">${formatCoins(p.gesamt_verdient || 0)} / ${formatCoins(p.gesamt_eingelöst || 0)}</td>
+                    <td><div class="row-actions">
+                        <button class="btn-warning btn-icon" onclick="openCreatorEditModal('${uid}')">✏️</button>
+                        <button class="btn-success btn-icon" onclick="openCreditModal('${uid}')">💰</button>
+                        <button class="btn-icon" onclick="openLedgerModal('${uid}')" style="background: var(--border);">📒</button>
+                        <button class="btn-icon" onclick="openCreatorCodeModal('${uid}')" style="background: var(--border);">🎫</button>
+                        <button class="btn-warning btn-icon" onclick="actionToggleLock('${uid}')">${p.status === 'aktiv' ? '🔒' : '🔓'}</button>
+                        <button class="btn-danger btn-icon" onclick="actionDeleteCreator('${uid}')">🗑️</button>
+                    </div></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            filterCreators();
         }
 
         window.filterCreators = function() {
-            const q = document.getElementById('cr-search').value.toLowerCase();
+            const q = (document.getElementById('cr-search').value || '').toLowerCase();
             document.querySelectorAll('#cr-tbody tr').forEach(r => {
-                r.style.display = (r.getAttribute('data-search')||'').includes(q) ? '' : 'none';
+                r.style.display = (r.getAttribute('data-search') || '').includes(q) ? '' : 'none';
             });
         }
 
@@ -1464,42 +1392,40 @@
             document.getElementById('cr-user-id').value = '';
             document.getElementById('cr-code').value = '';
             document.getElementById('cr-tier').value = 'creator';
-            document.getElementById('cr-abholung').value = '20';
-            document.getElementById('cr-lieferung').value = '20';
-            document.getElementById('cr-max-kunde').value = '100000';
-            document.getElementById('cr-max-creator').value = '100000';
+            document.getElementById('cr-abholung').value = 20;
+            document.getElementById('cr-lieferung').value = 20;
+            document.getElementById('cr-max-kunde').value = 100000;
+            document.getElementById('cr-max-creator').value = 100000;
             document.getElementById('creator-modal').style.display = 'flex';
         }
 
         window.actionCreateCreator = function() {
-            const userId = parseInt(document.getElementById('cr-user-id').value);
-            const code = document.getElementById('cr-code').value.trim().toUpperCase();
-            if (!userId || !code) return alert("Bitte User-ID und Code eingeben.");
-            
+            const uid = document.getElementById('cr-user-id').value.trim();
+            if (!uid) return alert('Bitte User-ID eingeben.');
             push(ref(db, 'dashboard_commands'), {
                 action: "creator_create",
-                user_id: userId,
-                code: code,
+                user_id: uid,
+                code: document.getElementById('cr-code').value.trim().toUpperCase(),
                 tier: document.getElementById('cr-tier').value,
-                abholung: parseFloat(document.getElementById('cr-abholung').value) || 20,
-                lieferung: parseFloat(document.getElementById('cr-lieferung').value) || 20,
-                max_kunde: parseFloat(document.getElementById('cr-max-kunde').value) || 100000,
-                max_creator: parseFloat(document.getElementById('cr-max-creator').value) || 100000
+                abholung: parseInt(document.getElementById('cr-abholung').value) || 20,
+                lieferung: parseInt(document.getElementById('cr-lieferung').value) || 20,
+                max_kunde: parseInt(document.getElementById('cr-max-kunde').value) || 100000,
+                max_creator: parseInt(document.getElementById('cr-max-creator').value) || 100000
             });
             closeModal('creator-modal');
         }
 
-        window.openCreatorEditModal = function(id) {
-            const p = currentCreatorProfiles[id];
+        window.openCreatorEditModal = function(uid) {
+            const p = currentCreatorProfiles[uid];
             if (!p) return;
-            activeCreatorId = id;
-            document.getElementById('edit-cr-name').textContent = p.name;
+            activeCreatorId = uid;
+            document.getElementById('edit-cr-name').textContent = p.name || ('Creator_' + uid);
             const v = p.verteilung || {};
-            document.getElementById('edit-cr-abholung').value = v.abholung_rabatt_prozent || 20;
-            document.getElementById('edit-cr-lieferung').value = v.lieferung_rabatt_prozent || 20;
-            document.getElementById('edit-cr-min-bw').value = v.min_bestellwert || 50000;
-            document.getElementById('edit-cr-max-kunde').value = v.max_kunde_rabatt || 100000;
-            document.getElementById('edit-cr-max-creator').value = v.max_creator_guthaben || 100000;
+            document.getElementById('edit-cr-abholung').value = v.abholung_rabatt_prozent ?? 20;
+            document.getElementById('edit-cr-lieferung').value = v.lieferung_rabatt_prozent ?? 20;
+            document.getElementById('edit-cr-min-bw').value = v.min_bestellwert ?? 50000;
+            document.getElementById('edit-cr-max-kunde').value = v.max_kunde_rabatt ?? 100000;
+            document.getElementById('edit-cr-max-creator').value = v.max_creator_guthaben ?? 100000;
             document.getElementById('creator-edit-modal').style.display = 'flex';
         }
 
@@ -1507,20 +1433,20 @@
             push(ref(db, 'dashboard_commands'), {
                 action: "creator_edit",
                 user_id: activeCreatorId,
-                abholung: parseFloat(document.getElementById('edit-cr-abholung').value),
-                lieferung: parseFloat(document.getElementById('edit-cr-lieferung').value),
-                min_bestellwert: parseFloat(document.getElementById('edit-cr-min-bw').value),
-                max_kunde: parseFloat(document.getElementById('edit-cr-max-kunde').value),
-                max_creator: parseFloat(document.getElementById('edit-cr-max-creator').value)
+                abholung: parseInt(document.getElementById('edit-cr-abholung').value) || 20,
+                lieferung: parseInt(document.getElementById('edit-cr-lieferung').value) || 20,
+                min_bestellwert: parseInt(document.getElementById('edit-cr-min-bw').value) || 0,
+                max_kunde: parseInt(document.getElementById('edit-cr-max-kunde').value) || 0,
+                max_creator: parseInt(document.getElementById('edit-cr-max-creator').value) || 0
             });
             closeModal('creator-edit-modal');
         }
 
-        window.openCreatorCreditModal = function(id) {
-            const p = currentCreatorProfiles[id];
+        window.openCreditModal = function(uid) {
+            const p = currentCreatorProfiles[uid];
             if (!p) return;
-            activeCreatorId = id;
-            document.getElementById('credit-cr-name').textContent = `${p.name} (Aktuell: ${formatCoins(p.guthaben)})`;
+            activeCreatorId = uid;
+            document.getElementById('credit-cr-name').textContent = p.name || ('Creator_' + uid);
             document.getElementById('credit-amount').value = '';
             document.getElementById('credit-reason').value = '';
             document.getElementById('creator-credit-modal').style.display = 'flex';
@@ -1528,221 +1454,412 @@
 
         window.actionCreditCreator = function() {
             const amount = parseFloat(document.getElementById('credit-amount').value);
-            const reason = document.getElementById('credit-reason').value.trim() || 'Dashboard Anpassung';
-            if (!amount || amount === 0) return alert("Bitte einen Betrag ungleich 0 eingeben.");
-            
+            if (!amount || amount === 0) return alert('Betrag darf nicht 0 sein.');
             push(ref(db, 'dashboard_commands'), {
                 action: "creator_credit",
                 user_id: activeCreatorId,
                 amount: amount,
-                reason: reason
+                reason: document.getElementById('credit-reason').value.trim() || 'Dashboard Anpassung'
             });
             closeModal('creator-credit-modal');
         }
 
-        window.openCreatorCodeModal = function(id) {
-            const p = currentCreatorProfiles[id];
+        window.openCreatorCodeModal = function(uid) {
+            const p = currentCreatorProfiles[uid];
             if (!p) return;
-            activeCreatorId = id;
-            document.getElementById('code-cr-name').textContent = p.name;
-            document.getElementById('new-code-input').value = p.code;
+            activeCreatorId = uid;
+            document.getElementById('code-cr-name').textContent = p.name || ('Creator_' + uid);
+            document.getElementById('new-code-input').value = p.code || '';
             document.getElementById('creator-code-modal').style.display = 'flex';
         }
 
         window.actionChangeCreatorCode = function() {
-            const newCode = document.getElementById('new-code-input').value.trim().toUpperCase();
-            if (!newCode) return alert("Bitte einen Code eingeben.");
-            
+            const code = document.getElementById('new-code-input').value.trim().toUpperCase();
+            if (!code) return alert('Bitte Code eingeben.');
             push(ref(db, 'dashboard_commands'), {
                 action: "creator_change_code",
                 user_id: activeCreatorId,
-                code: newCode
+                code: code
             });
             closeModal('creator-code-modal');
         }
 
-        window.openCreatorLedgerModal = function(id) {
-            const p = currentCreatorProfiles[id];
+        window.actionToggleLock = function(uid) {
+            if (!confirm('Status ändern?')) return;
+            push(ref(db, 'dashboard_commands'), { action: "creator_toggle_lock", user_id: uid });
+        }
+
+        window.actionDeleteCreator = function(uid) {
+            if (!confirm('Creator wirklich löschen?')) return;
+            push(ref(db, 'dashboard_commands'), { action: "creator_delete", user_id: uid });
+        }
+
+        window.openLedgerModal = function(uid) {
+            const p = currentCreatorProfiles[uid];
             if (!p) return;
-            
-            document.getElementById('ledger-cr-name').textContent = p.name;
-            const content = document.getElementById('ledger-content');
-            const entries = currentCreatorLedger[id] || [];
-            
-            if (!entries.length) {
-                content.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">Keine Bewegungen vorhanden.</p>';
+            document.getElementById('ledger-cr-name').textContent = p.name || ('Creator_' + uid);
+            const entries = (currentCreatorLedger[uid] || currentCreatorLedger[String(uid)] || []);
+            const arr = Array.isArray(entries) ? entries : Object.values(entries || {});
+            const container = document.getElementById('ledger-content');
+            if (!arr.length) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Keine Einträge.</p>';
             } else {
-                content.innerHTML = '';
-                entries.slice().reverse().forEach(e => {
-                    const d = new Date(e.timestamp * 1000);
-                    const dateStr = d.toLocaleString('de-DE');
-                    const color = e.betrag > 0 ? 'var(--success)' : 'var(--danger)';
-                    const sign = e.betrag > 0 ? '+' : '';
-                    
-                    const row = document.createElement('div');
-                    row.style.cssText = 'display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.9em;';
-                    row.innerHTML = `
-                        <div style="flex: 1;">
-                            <b style="color: var(--text);">${e.typ}</b><br>
-                            <span style="font-size: 0.8em; color: var(--text-muted);">${e.grund || '—'}</span>
+                container.innerHTML = '';
+                [...arr].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).forEach(e => {
+                    const amt = Number(e.betrag || e.amount || 0);
+                    const col = amt >= 0 ? 'var(--success)' : 'var(--danger)';
+                    const date = e.timestamp ? new Date(e.timestamp * 1000).toLocaleString('de-DE') : '-';
+                    const div = document.createElement('div');
+                    div.style.cssText = 'padding: 8px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;';
+                    div.innerHTML = `
+                        <div>
+                            <div style="font-weight: bold;">${e.grund || e.reason || e.typ || 'Buchung'}</div>
+                            <div style="font-size: 0.8em; color: var(--text-muted);">${date} · Order #${e.order_id || '-'}</div>
                         </div>
-                        <div style="text-align: right; min-width: 120px;">
-                            <b style="color: ${color}; font-family: monospace;">${sign}${formatCoins(e.betrag)}</b><br>
-                            <span style="font-size: 0.75em; color: var(--text-muted);">${dateStr}</span>
-                        </div>
+                        <div style="font-family: monospace; font-weight: bold; color: ${col};">${amt >= 0 ? '+' : ''}${formatCoins(amt)}</div>
                     `;
-                    content.appendChild(row);
+                    container.appendChild(div);
                 });
             }
             document.getElementById('creator-ledger-modal').style.display = 'flex';
         }
 
-        window.actionToggleCreatorLock = function(id) {
-            push(ref(db, 'dashboard_commands'), { action: "creator_toggle_lock", user_id: id });
-        }
-
-        window.actionCreatorRepairChannel = function(id) {
-            push(ref(db, 'dashboard_commands'), { action: "creator_repair_channel", user_id: id });
-            alert("Befehl zum Reparieren der Channel-Permissions gesendet.");
-        }
-
-        window.actionDeleteCreator = function(id) {
-            const p = currentCreatorProfiles[id];
-            if (!p) return;
-            if (confirm(`Creator "${p.name}" (${p.code}) wirklich löschen?\nDer Discord-Channel wird ebenfalls gelöscht!`)) {
-                push(ref(db, 'dashboard_commands'), { action: "creator_delete", user_id: id });
-            }
-        }
-
         // ==========================================
-        // TODOS & MEETINGS
+        // TODOS
         // ==========================================
         window.syncTodos = function() {
             push(ref(db, 'dashboard_commands'), { action: "sync_todos", timestamp: Date.now() });
         }
 
-        onValue(ref(db, 'dashboard_data/todos'), (snapshot) => {
-            currentTodos = snapshot.val() || {};
-            renderTodos();
-            updateOverview();
+        onValue(ref(db, 'dashboard_data/todos'), (snap) => {
+            currentTodos = snap.val() || {};
+            renderTodos(); updateOverview();
         });
-
-        onValue(ref(db, 'dashboard_data/meetings'), (snapshot) => {
-            currentMeetings = snapshot.val() || {};
+        onValue(ref(db, 'dashboard_data/meetings'), (snap) => {
+            currentMeetings = snap.val() || {};
             renderMeetings();
         });
 
         function renderTodos() {
-            const c = document.getElementById('todo-container');
-            const k = Object.keys(currentTodos);
-            if (!k.length) { c.innerHTML = '<p class="empty-state">Keine Aufgaben vorhanden.</p>'; return; }
-            
-            const s = k.sort((a,b) => {
-                if (currentTodos[a].status !== currentTodos[b].status) return currentTodos[a].status === 'open' ? -1 : 1;
-                const po = { 'Hoch':0, 'Mittel':1, 'Niedrig':2 };
-                return (po[currentTodos[a].priority]??3) - (po[currentTodos[b].priority]??3);
-            });
-            
-            c.innerHTML = '';
-            s.forEach(id => {
-                const t = currentTodos[id];
-                const iD = t.status === 'done';
-                const pc = t.priority === 'Hoch' ? 'prio-hoch' : (t.priority === 'Mittel' ? 'prio-mittel' : 'prio-niedrig');
-                
-                const d = document.createElement('div');
-                d.className = 'todo-item' + (iD ? ' done' : '');
-                d.onclick = () => openTodoDetail(id);
-                d.innerHTML = `
-                    <input type="checkbox" class="todo-checkbox" ${iD?'checked':''} onchange="event.stopPropagation(); actionToggleTodo('${id}')">
+            const container = document.getElementById('todo-container');
+            if (!container) return;
+            const keys = Object.keys(currentTodos);
+            if (!keys.length) {
+                container.innerHTML = '<p class="empty-state">Keine Aufgaben vorhanden.</p>';
+                return;
+            }
+            container.innerHTML = '';
+            const items = keys.map(k => ({ id: k, ...currentTodos[k] }))
+                .sort((a, b) => {
+                    if (a.status !== b.status) return a.status === 'open' ? -1 : 1;
+                    const prio = { 'Hoch': 0, 'Mittel': 1, 'Niedrig': 2 };
+                    return (prio[a.priority] ?? 3) - (prio[b.priority] ?? 3);
+                });
+            items.forEach(t => {
+                const prioClass = t.priority === 'Hoch' ? 'prio-hoch' : t.priority === 'Mittel' ? 'prio-mittel' : 'prio-niedrig';
+                const div = document.createElement('div');
+                div.className = 'todo-item' + (t.status === 'done' ? ' done' : '');
+                div.onclick = () => openTodoDetail(t.id);
+                div.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox" ${t.status === 'done' ? 'checked' : ''} onclick="event.stopPropagation(); actionToggleTodo('${t.id}')">
                     <div class="todo-content">
-                        <div class="todo-title">${t.title||'—'}</div>
-                        <div class="todo-desc">${t.description||''}</div>
-                        <div class="todo-meta"><span class="todo-priority ${pc}">${t.priority||'Niedrig'}</span></div>
+                        <div class="todo-title">${t.title || '-'}</div>
+                        <div class="todo-desc">${t.description || ''}</div>
+                        <div class="todo-meta"><span class="todo-priority ${prioClass}">${t.priority || 'Niedrig'}</span></div>
                     </div>
-                    <button class="btn-danger btn-icon" onclick="event.stopPropagation(); actionDeleteTodo('${id}')">🗑️</button>
                 `;
-                c.appendChild(d);
+                container.appendChild(div);
             });
+        }
+
+        function renderMeetings() {
+            const container = document.getElementById('meeting-container');
+            if (!container) return;
+            const keys = Object.keys(currentMeetings);
+            if (!keys.length) {
+                container.innerHTML = '<p class="empty-state">Keine Besprechungs-Logs vorhanden.</p>';
+                return;
+            }
+            container.innerHTML = '';
+            keys.sort((a, b) => (currentMeetings[b].created_at || 0) - (currentMeetings[a].created_at || 0)).forEach(k => {
+                const m = currentMeetings[k];
+                const div = document.createElement('div');
+                div.className = 'meeting-card';
+                const todos = Array.isArray(m.todos) ? m.todos : [];
+                div.innerHTML = `
+                    <div class="meeting-header">
+                        <span class="meeting-title">${m.title || '-'}</span>
+                        <span class="meeting-date">${m.date || '-'}</span>
+                    </div>
+                    <ul class="meeting-todos">${todos.length ? todos.map(t => `<li>• ${typeof t === 'string' ? t : (t.title || '-')}</li>`).join('') : '<li style="color: var(--text-muted);">Keine Aufgaben</li>'}</ul>
+                    <div style="margin-top: 10px; text-align: right;">
+                        <button class="btn-danger btn-icon" onclick="actionDeleteMeeting('${k}')">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.openTodoModal = function() {
+            document.getElementById('todo-title').value = '';
+            document.getElementById('todo-desc').value = '';
+            document.getElementById('todo-priority').value = 'Mittel';
+            document.getElementById('todo-modal').style.display = 'flex';
+        }
+
+        window.actionCreateTodo = function() {
+            const title = document.getElementById('todo-title').value.trim();
+            if (!title) return alert('Bitte Titel eingeben.');
+            push(ref(db, 'dashboard_commands'), {
+                action: "todo_create",
+                title: title,
+                description: document.getElementById('todo-desc').value.trim(),
+                priority: document.getElementById('todo-priority').value
+            });
+            closeModal('todo-modal');
         }
 
         window.openTodoDetail = function(id) {
             const t = currentTodos[id];
             if (!t) return;
             activeTodoId = id;
-            document.getElementById('td-title').textContent = '📋 ' + (t.title||'Aufgabe');
-            
-            const sb = document.getElementById('td-status');
-            sb.textContent = t.status === 'open' ? 'Offen' : 'Erledigt';
-            sb.className = 'badge ' + (t.status === 'open' ? 'badge-warning' : 'badge-success');
-
-            const pb = document.getElementById('td-priority');
-            pb.textContent = t.priority || 'Niedrig';
-            pb.className = 'todo-priority ' + (t.priority === 'Hoch' ? 'prio-hoch' : (t.priority === 'Mittel' ? 'prio-mittel' : 'prio-niedrig'));
-
-            document.getElementById('td-desc').textContent = t.description || 'Keine Beschreibung.';
-            document.getElementById('td-created').textContent = t.created_at ? 'Erstellt: ' + new Date(t.created_at*1000).toLocaleString('de-DE') : 'Erstellt: —';
-            
-            const tb = document.getElementById('td-toggle-btn');
-            tb.textContent = t.status === 'open' ? '✅ Als erledigt markieren' : '🔄 Als offen markieren';
-            
+            document.getElementById('td-title').textContent = t.title || 'Aufgabe';
+            document.getElementById('td-status').textContent = t.status === 'done' ? 'Erledigt' : 'Offen';
+            document.getElementById('td-status').className = t.status === 'done' ? 'badge badge-success' : 'badge badge-warning';
+            const prioClass = t.priority === 'Hoch' ? 'prio-hoch' : t.priority === 'Mittel' ? 'prio-mittel' : 'prio-niedrig';
+            const prioEl = document.getElementById('td-priority');
+            prioEl.className = 'todo-priority ' + prioClass;
+            prioEl.textContent = t.priority || 'Niedrig';
+            document.getElementById('td-desc').textContent = t.description || 'Keine Beschreibung';
+            document.getElementById('td-created').textContent = 'Erstellt am: ' + (t.created_at ? new Date(t.created_at * 1000).toLocaleString('de-DE') : '-');
+            document.getElementById('td-toggle-btn').textContent = t.status === 'done' ? 'Als offen markieren' : 'Als erledigt markieren';
             document.getElementById('todo-detail-modal').style.display = 'flex';
         }
 
-        window.actionToggleTodoFromModal = function() { if(activeTodoId) { push(ref(db, 'dashboard_commands'), { action: "todo_toggle", todo_id: activeTodoId }); closeModal('todo-detail-modal'); } }
-        window.actionDeleteTodoFromModal = function() { if(activeTodoId && confirm('Löschen?')) { push(ref(db, 'dashboard_commands'), { action: "todo_delete", todo_id: activeTodoId }); closeModal('todo-detail-modal'); } }
-
-        function renderMeetings() {
-            const c = document.getElementById('meeting-container');
-            const k = Object.keys(currentMeetings);
-            if (!k.length) { c.innerHTML = '<p class="empty-state">Keine Logs.</p>'; return; }
-            c.innerHTML = '';
-            k.sort((a,b)=>(currentMeetings[b].created_at||0)-(currentMeetings[a].created_at||0)).forEach(id => {
-                const m = currentMeetings[id];
-                let tl = '';
-                if (m.todos && m.todos.length) { tl = '<ul class="meeting-todos">'; m.todos.forEach(t => tl += `<li>${t}</li>`); tl += '</ul>'; }
-                else { tl = '<p style="color: var(--text-muted); font-size: 0.9em;">Keine Aufgaben.</p>'; }
-                
-                const d = document.createElement('div');
-                d.className = 'meeting-card';
-                d.innerHTML = `<div class="meeting-header"><span class="meeting-title">${m.title||'—'}</span><div style="display: flex; gap: 8px;"><span class="meeting-date">${m.date||'—'}</span><button class="btn-danger btn-icon" onclick="actionDeleteMeeting('${id}')">🗑️</button></div></div>${tl}`;
-                c.appendChild(d);
-            });
+        window.actionToggleTodo = function(id) {
+            push(ref(db, 'dashboard_commands'), { action: "todo_toggle", todo_id: id });
         }
 
-        window.openTodoModal = function() { document.getElementById('todo-title').value=''; document.getElementById('todo-desc').value=''; document.getElementById('todo-priority').value='Niedrig'; document.getElementById('todo-modal').style.display='flex'; }
-        window.actionCreateTodo = function() { const t = document.getElementById('todo-title').value.trim(); if(!t) return; push(ref(db, 'dashboard_commands'), { action: "todo_create", title: t, description: document.getElementById('todo-desc').value.trim(), priority: document.getElementById('todo-priority').value }); closeModal('todo-modal'); }
-        window.actionToggleTodo = function(id) { push(ref(db, 'dashboard_commands'), { action: "todo_toggle", todo_id: id }); }
-        window.actionDeleteTodo = function(id) { if(!confirm('Löschen?')) return; push(ref(db, 'dashboard_commands'), { action: "todo_delete", todo_id: id }); }
+        window.actionToggleTodoFromModal = function() {
+            push(ref(db, 'dashboard_commands'), { action: "todo_toggle", todo_id: activeTodoId });
+            closeModal('todo-detail-modal');
+        }
 
+        window.actionDeleteTodoFromModal = function() {
+            if (!confirm('Aufgabe löschen?')) return;
+            push(ref(db, 'dashboard_commands'), { action: "todo_delete", todo_id: activeTodoId });
+            closeModal('todo-detail-modal');
+        }
+
+        // ==========================================
+        // MEETINGS
+        // ==========================================
         window.openMeetingModal = function() {
             document.getElementById('meeting-title').value = '';
             document.getElementById('meeting-date').value = new Date().toISOString().slice(0, 10);
             const sel = document.getElementById('meeting-todo-selection');
-            const open = Object.entries(currentTodos).filter(([id, t]) => t.status === 'open');
-            if (!open.length) sel.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9em;">Keine offenen Aufgaben.</p>';
-            else {
-                sel.innerHTML = '';
-                open.forEach(([id, t]) => {
-                    const l = document.createElement('label');
-                    l.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 0.9em;';
-                    l.innerHTML = `<input type="checkbox" value="${t.title}" class="meeting-todo-check"> ${t.title}`;
-                    sel.appendChild(l);
+            sel.innerHTML = '';
+            const openTodos = Object.entries(currentTodos).filter(([_, t]) => t.status === 'open');
+            if (!openTodos.length) {
+                sel.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9em;">Keine offenen Aufgaben.</p>';
+            } else {
+                openTodos.forEach(([k, t]) => {
+                    const label = document.createElement('label');
+                    label.style.cssText = 'display: flex; align-items: center; gap: 6px; padding: 4px 0; cursor: pointer;';
+                    label.innerHTML = `<input type="checkbox" value="${k}"> ${t.title || '-'}`;
+                    sel.appendChild(label);
                 });
             }
             document.getElementById('meeting-modal').style.display = 'flex';
         }
 
         window.actionCreateMeeting = function() {
-            const t = document.getElementById('meeting-title').value.trim();
-            const d = document.getElementById('meeting-date').value;
-            if (!t) return alert("Titel fehlt.");
-            const todos = [];
-            document.querySelectorAll('.meeting-todo-check:checked').forEach(cb => todos.push(cb.value));
-            push(ref(db, 'dashboard_commands'), { action: "meeting_create", title: t, date: d, todos: todos });
+            const title = document.getElementById('meeting-title').value.trim();
+            if (!title) return alert('Bitte Titel eingeben.');
+            const sel = document.getElementById('meeting-todo-selection');
+            const checked = Array.from(sel.querySelectorAll('input[type=checkbox]:checked')).map(cb => {
+                const t = currentTodos[cb.value];
+                return t ? { title: t.title, description: t.description } : null;
+            }).filter(Boolean);
+            push(ref(db, 'dashboard_commands'), {
+                action: "meeting_create",
+                title: title,
+                date: document.getElementById('meeting-date').value,
+                todos: checked
+            });
             closeModal('meeting-modal');
         }
 
-        window.actionDeleteMeeting = function(id) { if(!confirm('Löschen?')) return; push(ref(db, 'dashboard_commands'), { action: "meeting_delete", meeting_id: id }); }
+        window.actionDeleteMeeting = function(id) {
+            if (!confirm('Besprechungs-Log löschen?')) return;
+            push(ref(db, 'dashboard_commands'), { action: "meeting_delete", meeting_id: id });
+        }
+
+        // ==========================================
+        // BEWERBUNGEN
+        // ==========================================
+        window.syncBewerbungen = function() {
+            const tb = document.getElementById('bw-tbody');
+            if (tb) tb.innerHTML = '<tr><td colspan="9" style="text-align: center;">Lade Daten...</td></tr>';
+            push(ref(db, 'dashboard_commands'), { action: "sync_bewerbungen", timestamp: Date.now() });
+        }
+
+        function renderBewerbungen() {
+            const total = currentBewerbungen.length;
+            let offen = 0, angenommen = 0, abgelehnt = 0, farmer = 0, builder = 0;
+
+            currentBewerbungen.forEach(b => {
+                if (b.status === 'Offen') offen++;
+                else if (b.status === 'Angenommen') angenommen++;
+                else if (b.status === 'Abgelehnt') abgelehnt++;
+                if (b.typ === 'Farmer') farmer++;
+                else if (b.typ === 'Builder') builder++;
+            });
+
+            const el = (id) => document.getElementById(id);
+            if (el('bw-kpi-total')) el('bw-kpi-total').textContent = total;
+            if (el('bw-kpi-offen')) el('bw-kpi-offen').textContent = offen;
+            if (el('bw-kpi-angenommen')) el('bw-kpi-angenommen').textContent = angenommen;
+            if (el('bw-kpi-abgelehnt')) el('bw-kpi-abgelehnt').textContent = abgelehnt;
+            if (el('bw-kpi-farmer')) el('bw-kpi-farmer').textContent = farmer;
+            if (el('bw-kpi-builder')) el('bw-kpi-builder').textContent = builder;
+
+            const tbody = document.getElementById('bw-tbody');
+            if (!tbody) return;
+            if (!total) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Keine Bewerbungen vorhanden.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+
+            [...currentBewerbungen]
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+                .forEach(b => {
+                    const typEmoji = b.typ === 'Farmer' ? '🌾'
+                                  : b.typ === 'Builder' ? '🏗️'
+                                  : b.typ === 'Lieferando-Farmer' ? '🚚' : '📝';
+
+                    let statusBadge = '<span class="badge badge-warning">🟠 Offen</span>';
+                    if (b.status === 'Angenommen') statusBadge = '<span class="badge badge-success">✅ Angenommen</span>';
+                    if (b.status === 'Abgelehnt')  statusBadge = '<span class="badge badge-danger">❌ Abgelehnt</span>';
+
+                    const datum = b.timestamp
+                        ? new Date(b.timestamp * 1000).toLocaleDateString('de-DE')
+                        : '-';
+
+                    let act = '';
+                    if (b.status === 'Offen') {
+                        act += `<button class="btn-success btn-icon" onclick="actionAcceptBewerbung(${b.id})">✅</button>`;
+                        act += `<button class="btn-danger btn-icon" onclick="actionRejectBewerbung(${b.id})">❌</button>`;
+                    }
+                    act += `<button class="btn-icon" onclick="openBewerbungDetail(${b.id})" style="background: var(--border);">👁️</button>`;
+                    act += `<button class="btn-danger btn-icon" onclick="actionDeleteBewerbung(${b.id})">🗑️</button>`;
+
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-status', b.status || 'Offen');
+                    tr.setAttribute('data-typ', b.typ || '');
+                    tr.setAttribute('data-search', `${b.id} ${b.discord || ''} ${b.ingame || ''} ${b.user_name || ''}`.toLowerCase());
+                    tr.innerHTML = `
+                        <td style="font-family: monospace; color: var(--primary); font-weight: bold;">#${b.id}</td>
+                        <td>${typEmoji} ${b.typ || '-'}</td>
+                        <td title="${b.user_mention || ''}"><b>${b.user_name || b.discord || '?'}</b></td>
+                        <td>${b.ingame || '-'}</td>
+                        <td>${b.alter || '-'}</td>
+                        <td style="font-size: 0.85em;">${b.onlinezeiten || '-'}</td>
+                        <td>${datum}</td>
+                        <td>${statusBadge}</td>
+                        <td><div class="row-actions">${act}</div></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            filterBewerbungen();
+        }
+
+        window.filterBewerbungen = function() {
+            const q  = (document.getElementById('bw-search').value || '').toLowerCase();
+            const sf = document.getElementById('bw-status-filter').value;
+            const tf = document.getElementById('bw-typ-filter').value;
+
+            document.querySelectorAll('#bw-tbody tr').forEach(row => {
+                const s  = row.getAttribute('data-search') || '';
+                const st = row.getAttribute('data-status') || '';
+                const ty = row.getAttribute('data-typ') || '';
+                const match = s.includes(q)
+                           && (sf === 'all' || st === sf)
+                           && (tf === 'all' || ty === tf);
+                row.style.display = match ? '' : 'none';
+            });
+        }
+
+        window.openBewerbungDetail = function(id) {
+            const b = currentBewerbungen.find(x => Number(x.id) === Number(id));
+            if (!b) return;
+            activeBewerbungId = id;
+
+            const typEmoji = b.typ === 'Farmer' ? '🌾'
+                          : b.typ === 'Builder' ? '🏗️'
+                          : b.typ === 'Lieferando-Farmer' ? '🚚' : '📝';
+
+            document.getElementById('bw-detail-title').textContent = `${typEmoji} Bewerbung #${b.id}`;
+
+            const isFarmerLike = b.typ === 'Farmer' || b.typ === 'Lieferando-Farmer';
+            const styleField   = isFarmerLike
+                ? `<div><span style="color: var(--text-muted); font-size: 0.85em;">Farmbereiche:</span><br><b>${b.farmbereiche || '-'}</b></div>`
+                : `<div><span style="color: var(--text-muted); font-size: 0.85em;">Baustile:</span><br><b>${b.baustile || '-'}</b></div>`;
+
+            const datum = b.timestamp
+                ? new Date(b.timestamp * 1000).toLocaleString('de-DE')
+                : '-';
+
+            document.getElementById('bw-detail-body').innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px;">
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Bewerber:</span><br><b>${b.user_name || '-'}</b> (${b.user_mention || '-'})</div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Discord:</span><br><b>${b.discord || '-'}</b></div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Ingame:</span><br><b>${b.ingame || '-'}</b></div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Alter:</span><br><b>${b.alter || '-'}</b></div>
+                    ${styleField}
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Onlinezeiten:</span><br><b>${b.onlinezeiten || '-'}</b></div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Leitung:</span><br><b>${b.leitung || '-'}</b></div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Status:</span><br><b>${b.status || 'Offen'}</b></div>
+                    <div><span style="color: var(--text-muted); font-size: 0.85em;">Eingereicht am:</span><br><b>${datum}</b></div>
+                    ${b.bearbeiter ? `<div style="grid-column: span 2;"><span style="color: var(--text-muted); font-size: 0.85em;">Bearbeitet von:</span><br><b>${b.bearbeiter}</b></div>` : ''}
+                </div>
+                <label style="color: var(--primary); font-weight: bold;">Erfahrung / Motivation:</label>
+                <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); white-space: pre-wrap; font-size: 0.9em; max-height: 200px; overflow-y: auto;">${b.erfahrung || 'Keine Angabe.'}</div>
+            `;
+
+            let btns = '';
+            if (b.status === 'Offen') {
+                btns += `<button class="btn-success" onclick="actionAcceptBewerbung(${b.id}); closeModal('bw-detail-modal');">✅ Annehmen</button>`;
+                btns += `<button class="btn-danger" onclick="actionRejectBewerbung(${b.id}); closeModal('bw-detail-modal');">❌ Ablehnen</button>`;
+            }
+            btns += `<button onclick="closeModal('bw-detail-modal')" style="background: var(--border); color: var(--text);">Schließen</button>`;
+            document.getElementById('bw-detail-actions').innerHTML = btns;
+            document.getElementById('bw-detail-modal').style.display = 'flex';
+        }
+
+        window.actionAcceptBewerbung = function(id) {
+            if (!confirm(`Bewerbung #${id} annehmen?\n\nDer Bewerber erhält eine DM.`)) return;
+            push(ref(db, 'dashboard_commands'), { action: "bewerbung_accept", bewerbung_id: id });
+        }
+
+        window.actionRejectBewerbung = function(id) {
+            if (!confirm(`Bewerbung #${id} ablehnen?\n\nDer Bewerber erhält eine DM.`)) return;
+            push(ref(db, 'dashboard_commands'), { action: "bewerbung_reject", bewerbung_id: id });
+        }
+
+        window.actionDeleteBewerbung = function(id) {
+            if (!confirm(`Bewerbung #${id} endgültig löschen?`)) return;
+            push(ref(db, 'dashboard_commands'), { action: "bewerbung_delete", bewerbung_id: id });
+        }
+
+        onValue(ref(db, 'dashboard_data/bewerbungen'), (snapshot) => {
+            const raw = snapshot.val();
+            currentBewerbungen = Array.isArray(raw) ? raw.filter(Boolean) : (raw ? Object.values(raw).filter(Boolean) : []);
+            renderBewerbungen();
+            updateOverview();
+        });
     </script>
 </body>
 </html>
