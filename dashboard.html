@@ -31,7 +31,7 @@
 
         #lf-table { table-layout: fixed; }
         #lf-table th, #lf-table td { padding: 8px 6px; font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; }
-        #lf-table th:nth-child(1), #lf-table td:nth-child(1) { width: 85px; }
+        #lf-table th:nth-child(1), #lf-table td:nth-child(1) { width: 130px; }
         #lf-table th:nth-child(2), #lf-table td:nth-child(2) { width: 110px; }
         #lf-table th:nth-child(3), #lf-table td:nth-child(3) { width: auto; }
         #lf-table th:nth-child(4), #lf-table td:nth-child(4) { width: 75px; }
@@ -127,6 +127,8 @@
         .badge-warning { background: rgba(249, 226, 175, 0.2); color: var(--warning); }
         .badge-primary { background: rgba(137, 180, 250, 0.2); color: var(--primary); }
         .badge-info { background: rgba(137, 180, 250, 0.15); color: var(--primary); }
+        .badge-mod { background: rgba(249, 226, 175, 0.20); color: var(--warning); }
+        .badge-smd { background: rgba(203, 166, 247, 0.20); color: #cba6f7; }
 
         .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
         .row-actions button { padding: 5px 10px; font-size: 0.85em; flex-shrink: 0; }
@@ -952,6 +954,13 @@
             return new Intl.NumberFormat('de-DE').format(Math.round(n || 0));
         }
 
+        function getTypBadge(typ) {
+            const t = (typ || 'discord').toLowerCase();
+            if (t === 'mod') return '<span class="badge badge-mod" style="margin-right:6px;">MOD</span>';
+            if (t === 'smd') return '<span class="badge badge-smd" style="margin-right:6px;">SMD</span>';
+            return ''; // discord = kein Badge, Standard
+        }
+
         window.switchView = function(viewName, el) {
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1346,7 +1355,7 @@
                 const tr = document.createElement('tr');
                 tr.setAttribute('data-status', o.status);
                 tr.setAttribute('data-search', `${o.id} ${o.user_name} ${o.ingame} ${o.rabatt_code||''}`.toLowerCase());
-                tr.innerHTML = `<td style="font-family: monospace; color: var(--primary); font-weight: bold;">${o.id}</td><td title="${o.user_name||'?'}"><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;" title="${o.items_text||''}">${o.items_text||'-'}</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td title="${o.rabatt_code||'-'}">${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${payBadge}</td><td><div class="row-actions">${act}</div></td>`;
+                tr.innerHTML = `<td style="font-family: monospace; color: var(--primary); font-weight: bold;">${getTypBadge(o.typ)}${o.id}</td><td title="${o.user_name||'?'}"><b>${o.user_name||'?'}</b></td><td style="font-size: 0.85em;" title="${o.items_text||''}">${o.items_text||'-'}</td><td>${o.lieferung_oder_abholung||'-'}</td><td style="font-family: monospace; font-weight: bold;">${price}</td><td title="${o.rabatt_code||'-'}">${o.rabatt_code||'-'}</td><td>${o.deadline||'-'}</td><td>${sBadge}</td><td>${payBadge}</td><td><div class="row-actions">${act}</div></td>`;
                 tbody.appendChild(tr);
             });
             filterLieferando();
