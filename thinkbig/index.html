@@ -50,6 +50,8 @@ h2{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;margin:0 0 20px}
 .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}.meta span{padding:5px 10px;border:1px solid var(--bd);border-radius:9px;color:var(--mu)}
 .boost{position:absolute;top:18px;right:18px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff8a3d,#ff4d8d);padding:5px 10px;border-radius:99px}
 .del{position:absolute;bottom:14px;right:16px;background:none;border:0;color:var(--mu);cursor:pointer}
+.del.ok{left:16px;right:auto;color:#0e9f72;font-weight:700}
+.boost.wait{background:linear-gradient(135deg,#8d94a8,#5c637a)}
 .empty{padding:60px 20px;text-align:center;color:var(--mu);border:2px dashed var(--bd);border-radius:26px;grid-column:1/-1;font-size:18px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:30px;border-radius:30px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(40,40,120,.1)}
 label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--mu)}.full{grid-column:1/-1}
@@ -115,13 +117,19 @@ footer{text-align:center;color:var(--mu);padding:50px 20px;font-size:13px}
 .hero2 h1.logo-h{font-size:clamp(72px,11vw,170px);line-height:.82;letter-spacing:-.06em;font-weight:800;text-transform:uppercase;margin:22px 0 0;text-shadow:3px 3px 0 #4a50c8,6px 6px 0 #343aa0,9px 9px 0 #232775,12px 12px 0 #151a50,16px 22px 40px rgba(0,0,0,.5)}
 .hero2 h1.logo-h span{display:inline-block;letter-spacing:-.04em;filter:drop-shadow(5px 6px 0 rgba(20,24,80,.9)) drop-shadow(0 0 30px rgba(20,195,142,.45))}
 .hero2 .mapplane{-webkit-mask-image:linear-gradient(to top,#000 38%,transparent 97%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to top,#000 38%,transparent 97%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.pl{transition:opacity .6s}.orb{transition:box-shadow .3s,transform .95s cubic-bezier(.5,0,.2,1)}.lbl{transition:opacity .4s}.pin{transition:scale .6s}
-.pl.foc{z-index:20}.pl.foc .orb{transform:scale(3.1)}.pl.foc .lbl{opacity:0}.pl.foc .pin{scale:.4}
-.hero2.focus .pl:not(.foc){opacity:.28}
+.pl{transition:opacity .55s,transform .9s cubic-bezier(.5,0,.2,1)}.orb{transition:box-shadow .3s,transform .95s cubic-bezier(.5,0,.2,1)}.lbl{transition:opacity .4s}.pin{transition:scale .6s}
+.pl.foc{z-index:20}.pl.foc .lbl{opacity:0}
+.hero2.focus .pl:not(.foc){opacity:0;pointer-events:none}
+.hero2.focus .show{z-index:30}
+@media(min-width:821px){
+  .pl.foc{transform:translate(-50%,-50%) scale(var(--z,5))}
+  .pl.foc .orb{transform:none;box-shadow:0 0 140px var(--g)}
+  .pl.foc .pin{scale:.18}
+}
 .hero2 .head,.hgrid .legend,.hgrid .stats{transition:opacity .6s,translate .8s}
 .hero2.focus .head,.hero2.focus .legend,.hero2.focus .stats{opacity:0;translate:-50px 0;pointer-events:none}
 .hgrid .planets{transition:translate .95s cubic-bezier(.6,0,.2,1),scale .95s cubic-bezier(.6,0,.2,1)}
-.hero2.focus .hgrid .planets{translate:-60% 0;scale:.85}
+.hero2.focus .hgrid .planets{translate:17% 0;scale:1}
 .show{grid-column:2;grid-row:1/4;justify-self:end;align-self:center;width:min(100%,430px);max-height:min(620px,76vh);z-index:6;display:flex;flex-direction:column;gap:14px;opacity:0;pointer-events:none;translate:70px 0;transition:opacity .7s .3s,translate .9s .25s cubic-bezier(.2,.8,.2,1)}
 .hero2.focus .show{opacity:1;pointer-events:auto;translate:0 0}
 .back{align-self:flex-start;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:99px;padding:8px 16px;font-size:12px;cursor:pointer}.back:hover{background:rgba(255,255,255,.2)}
@@ -215,9 +223,40 @@ p.sh[i]=p.sun?.8+.35*nz:.22+.95*Math.max(0,nx*-.5+ny*-.4+nz*.77)}
 p.rot=k*1.1;p.sp=.12+k*.015;p.hov=false;p.pins=[];
 const ob=w.querySelector('.orb');ob.onpointerenter=()=>p.hov=true;ob.onpointerleave=()=>p.hov=false;
 w.onclick=()=>setFocus(p.cb)});
+
+/* ---------- Planet-Zoom: Zielposition links ---------- */
+let DESK=matchMedia('(min-width:821px)').matches,zoomPos={x:50,y:50};
+function calcZoom(){
+  const r=$('#planets').getBoundingClientRect();
+  if(!r.width||!r.height)return{x:50,y:50};
+  const halfContent=Math.min(innerWidth,1240)/2-20;   // halbe Inhaltsbreite
+  const panelLeft=innerWidth/2+halfContent-430;       // linke Kante Showcase-Panel
+  const sx=Math.max(130,panelLeft*0.5);               // Planet mittig in der linken Fläche
+  return{x:(sx-r.left)/r.width*100,y:50};
+}
+function fitZoom(){
+  const p=PL.find(q=>q.cb===focusCb);if(!p)return;
+  const w=p.w.offsetWidth||90, target=Math.min(innerWidth*0.36,470);
+  p.w.style.setProperty('--z',(target/w).toFixed(2));
+}
+addEventListener('resize',()=>{DESK=matchMedia('(min-width:821px)').matches;zoomPos=calcZoom();fitZoom()});
+
 let last=performance.now();
 (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-PL.forEach(p=>{if(!p.hov)p.rot=(p.rot+p.sp*dt)%TAU;if(p.D){p.fx=(p.fx||0)+((focusCb===p.cb?1:0)-(p.fx||0))*Math.min(1,dt*5);if(!p.hov&&p.fx<.02)p.ang+=p.os*dt;const D=p.D*(1-p.fx);p.w.style.left=50+Math.cos(p.ang)*D/2+'%';p.w.style.top=50+Math.sin(p.ang)*D/2+'%'}const sh=p.rot/TAU*TW,d=p.im.data;
+PL.forEach(p=>{
+  if(!p.hov)p.rot=(p.rot+p.sp*dt)%TAU;
+  p.fx=(p.fx||0)+((focusCb===p.cb?1:0)-(p.fx||0))*Math.min(1,dt*5);
+  if(p.D){
+    if(!p.hov&&p.fx<.02)p.ang+=p.os*dt;
+    const D=p.D*(1-p.fx);
+    let tx=50+Math.cos(p.ang)*D/2,ty=50+Math.sin(p.ang)*D/2;
+    if(p.fx>.001&&DESK){tx+=(zoomPos.x-tx)*p.fx;ty+=(zoomPos.y-ty)*p.fx}
+    if(p.lx==null){p.lx=tx;p.ly=ty}
+    const k=Math.min(1,dt*7);
+    p.lx+=(tx-p.lx)*k;p.ly+=(ty-p.ly)*k;
+    p.w.style.left=p.lx+'%';p.w.style.top=p.ly+'%';
+  }
+  const sh=p.rot/TAU*TW,d=p.im.data;
 for(let i=0;i<N*N;i++){if(!p.vis[i])continue;const u=((p.u0[i]+sh)%TW)|0,o=(p.row[i]*TW+u)*3,s=p.sh[i];d[i*4]=p.tex[o]*s;d[i*4+1]=p.tex[o+1]*s;d[i*4+2]=p.tex[o+2]*s}
 p.cv.putImageData(p.im,0,0);
 p.pins.forEach(q=>{const l=q.lon-p.rot,cl=Math.cos(q.lat),z=cl*Math.cos(l),x=cl*Math.sin(l),y=-Math.sin(q.lat);const on=z>.08;q.el.style.left=50+x*50+'%';q.el.style.top=50+y*50+'%';q.el.style.visibility=on?'visible':'hidden';q.el.style.pointerEvents=on?'auto':'none'})});
@@ -231,34 +270,47 @@ const add=(i,cta)=>{const a=document.createElement(cta?'a':'div');if(cta)a.href=
 a.append(document.createElement('b'));const t=document.createElement('span');t.className='pt';t.textContent=cta?'Dein Pin hier?':i.titel+' · @'+i.mc+' · '+i.cb;a.append(t);p.pe.append(a);p.pins.push(Object.assign(ll(i),{el:a}))};
 mine.forEach(i=>add(i,false));if(!l.length&&p.cb==='CB1')add({plot:'20;-5',mc:'x'},true)})}
 function countTo(e,n){const a=+e.textContent||0,t=performance.now();(function f(now){const p=Math.min((now-t)/700,1);e.textContent=Math.round(a+(n-a)*p);if(p<1)requestAnimationFrame(f)})(t)}
-function setFocus(cb){focusCb=cb===focusCb?'':cb;cbSel=focusCb;document.querySelector('.hero2').classList.toggle('focus',!!focusCb);PL.forEach(q=>q.w.classList.toggle('foc',q.cb===focusCb));render()}
+function setFocus(cb){focusCb=cb===focusCb?'':cb;cbSel=focusCb;zoomPos=calcZoom();
+document.querySelector('.hero2').classList.toggle('focus',!!focusCb);
+PL.forEach(q=>q.w.classList.toggle('foc',q.cb===focusCb));
+fitZoom();render()}
 function showcase(){const f=focusCb;if(!f)return;const k=PL.findIndex(x=>x.cb===f);$('#show').style.setProperty('--fc',KG[k]);$('#shn').textContent=f;
-const l=items.filter(i=>i.cb===f).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));$('#shc').textContent=l.length+(l.length==1?' EINTRAG':' EINTRÄGE');
+const l=items.filter(i=>i.cb===f&&i.approved===true).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));$('#shc').textContent=l.length+(l.length==1?' EINTRAG':' EINTRÄGE');
 const w=$('#shl');w.textContent='';if(!l.length)w.append(el('div','sc','Auf '+f+' ist noch Platz. Sei der Erste mit einem Pin.'));
 l.forEach((i,n)=>{const c=el('div','sc'+(i.boost==2?' top':''));c.style.animationDelay=n*70+'ms';c.append(el('span','tag'+(i.typ==='spieler'?' p':''),i.typ==='bau'?'Bauwerk':'Spieler'),el('h4','',i.titel),el('p','',i.text||''));const m=el('div','m mono');['@'+i.mc,'Plot '+i.plot].forEach(x=>m.append(el('span','',x)));c.append(m);w.append(c)})}
 $('#back').onclick=()=>focusCb&&setFocus(focusCb);addEventListener('keydown',e=>{if(e.key==='Escape'&&focusCb)setFocus(focusCb)});
-function stats(){countTo($('#n1'),items.length);countTo($('#n2'),items.filter(i=>i.typ==='bau').length);countTo($('#n3'),items.filter(i=>i.typ==='spieler').length)}
+const isPub=i=>i.approved===true;
+function stats(pub){countTo($('#n1'),pub.length);countTo($('#n2'),pub.filter(i=>i.typ==='bau').length);countTo($('#n3'),pub.filter(i=>i.typ==='spieler').length)}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function render(){
 const g=$('#grid');g.textContent='';
-const lt=items.filter(i=>flt==='all'||i.typ===flt).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));const l=lt.filter(i=>!cbSel||i.cb===cbSel);$('#sel').textContent=cbSel?'Nur '+cbSel+' · Planet nochmal klicken zum Zurücksetzen':'';
+const pub=items.filter(isPub);
+const base=owner?items:pub;
+const lt=base.filter(i=>flt==='all'||i.typ===flt).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));
+const l=lt.filter(i=>!cbSel||i.cb===cbSel);
+const pend=items.length-pub.length;
+$('#sel').textContent=cbSel?'Nur '+cbSel+' · Planet nochmal klicken zum Zurücksetzen':(owner&&pend?'👑 '+pend+' Eintrag/Einträge warten auf Freigabe':'');
 if(!l.length)g.append(el('div','empty','Hier ist noch Platz für dein Bauwerk. Sei der Erste! ⛏️'));
 l.forEach((i,k)=>{
-const c=el('div','card'+(i.boost==2?' top':''));c.style.animationDelay=k*70+'ms';
+const c=el('div','card'+(i.boost==2&&isPub(i)?' top':''));c.style.animationDelay=k*70+'ms';
+if(!isPub(i))c.append(el('div','boost wait','WARTET'));
 c.append(el('span','tag'+(i.typ==='spieler'?' p':''),i.typ==='bau'?'Bauwerk':'Spieler'),el('h3','',i.titel),el('p','',i.text||''));
 const m=el('div','meta mono');[i.mc,'Plot '+i.plot,i.cb].forEach(x=>m.append(el('span','',x)));c.append(m);
-if(i.boost>0)c.append(el('div','boost',i.boost==2?'⭐ TOP':'BOOST'));
-if(owner){const d=el('button','del','Löschen');d.onclick=()=>db&&db.collection('listings').doc(i.id).delete();c.append(d)}
+if(i.boost>0&&isPub(i))c.append(el('div','boost',i.boost==2?'⭐ TOP':'BOOST'));
+if(owner){
+  if(db){const ok=el('button','del ok',isPub(i)?'Freigabe entziehen':'✓ Freigeben');ok.onclick=()=>db.collection('listings').doc(i.id).update({approved:!isPub(i)});c.append(ok)}
+  const d=el('button','del','Löschen');d.onclick=()=>db&&db.collection('listings').doc(i.id).delete();c.append(d)}
 c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--rx',((.5-y)*10)+'deg');c.style.setProperty('--ry2',((x-.5)*12)+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
 c.addEventListener('pointerleave',()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry2','0deg')});
 g.append(c)});
-pins(lt);showcase();stats()}
+pins(pub);showcase();stats(pub)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');flt=b.dataset.f;render()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.1});document.querySelectorAll('.rv').forEach(x=>io.observe(x));
 $('#f').onsubmit=async e=>{e.preventDefault();
 const d=Object.fromEntries(new FormData(e.target));d.boost=+d.boost;d.ts=Date.now();
+d.approved=!db; // ohne Firebase (lokaler Test) direkt sichtbar
 try{if(db){await db.collection('listings').add(d)}else{d.id='l'+d.ts;items.push(d);render()}
-e.target.reset();$('#msg').textContent='✅ Eingetragen!'}catch(x){$('#msg').textContent='Konnte nicht gespeichert werden.'}};
+e.target.reset();$('#msg').textContent='✅ Danke! Dein Eintrag wird geprüft und danach freigeschaltet.'}catch(x){$('#msg').textContent='Konnte nicht gespeichert werden.'}};
 const firebaseConfig={apiKey:"AIzaSyAP2iS0OSYm-TcROuOKQCtzjW6XAiFS80g",authDomain:"thinkbig-bb16a.firebaseapp.com",projectId:"thinkbig-bb16a",appId:"1:712483884616:web:f987cfc2bdcd519fff927d"};
 const OWNER_UID="DEINE_OWNER_UID";
 (async()=>{try{
