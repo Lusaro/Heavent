@@ -52,6 +52,7 @@ h2{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;margin:0 0 20px}
 .del{position:absolute;bottom:14px;right:16px;background:none;border:0;color:var(--mu);cursor:pointer}
 .del.ok{left:16px;right:auto;color:#0e9f72;font-weight:700}
 .boost.wait{background:linear-gradient(135deg,#8d94a8,#5c637a)}
+.card:has(.del){padding-bottom:48px}
 .empty{padding:60px 20px;text-align:center;color:var(--mu);border:2px dashed var(--bd);border-radius:26px;grid-column:1/-1;font-size:18px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:30px;border-radius:30px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(40,40,120,.1)}
 label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--mu)}.full{grid-column:1/-1}
@@ -117,19 +118,21 @@ footer{text-align:center;color:var(--mu);padding:50px 20px;font-size:13px}
 .hero2 h1.logo-h{font-size:clamp(72px,11vw,170px);line-height:.82;letter-spacing:-.06em;font-weight:800;text-transform:uppercase;margin:22px 0 0;text-shadow:3px 3px 0 #4a50c8,6px 6px 0 #343aa0,9px 9px 0 #232775,12px 12px 0 #151a50,16px 22px 40px rgba(0,0,0,.5)}
 .hero2 h1.logo-h span{display:inline-block;letter-spacing:-.04em;filter:drop-shadow(5px 6px 0 rgba(20,24,80,.9)) drop-shadow(0 0 30px rgba(20,195,142,.45))}
 .hero2 .mapplane{-webkit-mask-image:linear-gradient(to top,#000 38%,transparent 97%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to top,#000 38%,transparent 97%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.pl{transition:opacity .55s,transform .9s cubic-bezier(.5,0,.2,1)}.orb{transition:box-shadow .3s,transform .95s cubic-bezier(.5,0,.2,1)}.lbl{transition:opacity .4s}.pin{transition:scale .6s}
+.pl{transition:opacity .55s}.orb{transition:box-shadow .3s,transform .95s cubic-bezier(.5,0,.2,1)}.lbl{transition:opacity .4s}.pin{transition:scale .6s}.core,.ring{transition:opacity .6s}
 .pl.foc{z-index:20}.pl.foc .lbl{opacity:0}
-.hero2.focus .pl:not(.foc){opacity:0;pointer-events:none}
+.hero2.focus .pl:not(.foc){opacity:.3;pointer-events:none}
+.hero2.focus .core{opacity:0}.hero2.focus .ring{opacity:.35}
 .hero2.focus .show{z-index:30}
-@media(min-width:821px){
-  .pl.foc{transform:translate(-50%,-50%) scale(var(--z,5))}
-  .pl.foc .orb{transform:none;box-shadow:0 0 140px var(--g)}
-  .pl.foc .pin{scale:.18}
-}
 .hero2 .head,.hgrid .legend,.hgrid .stats{transition:opacity .6s,translate .8s}
 .hero2.focus .head,.hero2.focus .legend,.hero2.focus .stats{opacity:0;translate:-50px 0;pointer-events:none}
-.hgrid .planets{transition:translate .95s cubic-bezier(.6,0,.2,1),scale .95s cubic-bezier(.6,0,.2,1)}
-.hero2.focus .hgrid .planets{translate:17% 0;scale:1}
+.hgrid .planets{transform-origin:0 0;transition:translate .95s cubic-bezier(.6,0,.2,1),transform 1.4s cubic-bezier(.65,0,.25,1)}
+@media(min-width:821px){
+  .hero2.focus .pl{animation:none}
+  .hero2.focus .pl:not(.foc) .orb{box-shadow:none}
+  .pl.foc .orb,.pl.foc:hover .orb{box-shadow:inset -14px -10px 30px rgba(0,0,20,.45)}
+  .pl.foc .orb::before{content:"";position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,var(--g) 0,transparent 68%);opacity:.3;z-index:-1;pointer-events:none}
+  .pl.foc .pin{scale:calc(1.4/var(--z,5))}
+}
 .show{grid-column:2;grid-row:1/4;justify-self:end;align-self:center;width:min(100%,430px);max-height:min(620px,76vh);z-index:6;display:flex;flex-direction:column;gap:14px;opacity:0;pointer-events:none;translate:70px 0;transition:opacity .7s .3s,translate .9s .25s cubic-bezier(.2,.8,.2,1)}
 .hero2.focus .show{opacity:1;pointer-events:auto;translate:0 0}
 .back{align-self:flex-start;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:99px;padding:8px 16px;font-size:12px;cursor:pointer}.back:hover{background:rgba(255,255,255,.2)}
@@ -223,34 +226,37 @@ p.sh[i]=p.sun?.8+.35*nz:.22+.95*Math.max(0,nx*-.5+ny*-.4+nz*.77)}
 p.rot=k*1.1;p.sp=.12+k*.015;p.hov=false;p.pins=[];
 const ob=w.querySelector('.orb');ob.onpointerenter=()=>p.hov=true;ob.onpointerleave=()=>p.hov=false;
 w.onclick=()=>setFocus(p.cb)});
-
-/* ---------- Planet-Zoom: Zielposition links ---------- */
-let DESK=matchMedia('(min-width:821px)').matches,zoomPos={x:50,y:50};
-function calcZoom(){
-  const r=$('#planets').getBoundingClientRect();
-  if(!r.width||!r.height)return{x:50,y:50};
-  const halfContent=Math.min(innerWidth,1240)/2-20;   // halbe Inhaltsbreite
-  const panelLeft=innerWidth/2+halfContent-430;       // linke Kante Showcase-Panel
-  const sx=Math.max(130,panelLeft*0.5);               // Planet mittig in der linken Fläche
-  return{x:(sx-r.left)/r.width*100,y:50};
+/* ---------- Kamera-Zoom ins Sonnensystem ---------- */
+let DESK=matchMedia('(min-width:821px)').matches;
+function camTarget(){
+  const hg=document.querySelector('.hgrid').getBoundingClientRect();
+  const halfContent=Math.min(innerWidth,1240)/2-20;
+  const panelLeft=innerWidth/2+halfContent-430;      // linke Kante des Showcase-Panels
+  return{x:Math.max(170,panelLeft/2),y:hg.top+hg.height/2};   // Mitte der linken Hälfte
 }
-function fitZoom(){
-  const p=PL.find(q=>q.cb===focusCb);if(!p)return;
-  const w=p.w.offsetWidth||90, target=Math.min(innerWidth*0.36,470);
-  p.w.style.setProperty('--z',(target/w).toFixed(2));
+function zoomIn(p,instant){
+  const c=$('#planets');
+  c.style.transition='none';c.style.transform='none';
+  const r=c.getBoundingClientRect(),W=c.offsetWidth,H=c.offsetHeight;
+  const qx=p.lx/100*W,qy=p.ly/100*H,pw=p.w.offsetWidth||90;
+  const S=Math.min(9,Math.min(innerWidth*.36,innerHeight*.74,500)/pw);
+  const t=camTarget();
+  p.w.style.setProperty('--z',S.toFixed(2));
+  const tf='translate('+(t.x-r.left-S*qx).toFixed(1)+'px,'+(t.y-r.top-S*qy).toFixed(1)+'px) scale('+S.toFixed(3)+')';
+  void c.offsetWidth;
+  if(instant){c.style.transform=tf;void c.offsetWidth;c.style.transition=''}
+  else{c.style.transition='';c.style.transform=tf}
 }
-addEventListener('resize',()=>{DESK=matchMedia('(min-width:821px)').matches;zoomPos=calcZoom();fitZoom()});
+function zoomOut(){const c=$('#planets');c.style.transition='';c.style.transform='none'}
+addEventListener('resize',()=>{DESK=matchMedia('(min-width:821px)').matches;const p=PL.find(q=>q.cb===focusCb);if(!p)return;if(DESK)zoomIn(p,true);else $('#planets').style.transform='none'});
 
 let last=performance.now();
 (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 PL.forEach(p=>{
-  if(!p.hov)p.rot=(p.rot+p.sp*dt)%TAU;
-  p.fx=(p.fx||0)+((focusCb===p.cb?1:0)-(p.fx||0))*Math.min(1,dt*5);
+  if(!p.hov||focusCb===p.cb)p.rot=(p.rot+p.sp*dt)%TAU;
   if(p.D){
-    if(!p.hov&&p.fx<.02)p.ang+=p.os*dt;
-    const D=p.D*(1-p.fx);
-    let tx=50+Math.cos(p.ang)*D/2,ty=50+Math.sin(p.ang)*D/2;
-    if(p.fx>.001&&DESK){tx+=(zoomPos.x-tx)*p.fx;ty+=(zoomPos.y-ty)*p.fx}
+    if(!p.hov&&focusCb!==p.cb)p.ang+=p.os*dt;
+    const tx=50+Math.cos(p.ang)*p.D/2,ty=50+Math.sin(p.ang)*p.D/2;
     if(p.lx==null){p.lx=tx;p.ly=ty}
     const k=Math.min(1,dt*7);
     p.lx+=(tx-p.lx)*k;p.ly+=(ty-p.ly)*k;
@@ -270,10 +276,11 @@ const add=(i,cta)=>{const a=document.createElement(cta?'a':'div');if(cta)a.href=
 a.append(document.createElement('b'));const t=document.createElement('span');t.className='pt';t.textContent=cta?'Dein Pin hier?':i.titel+' · @'+i.mc+' · '+i.cb;a.append(t);p.pe.append(a);p.pins.push(Object.assign(ll(i),{el:a}))};
 mine.forEach(i=>add(i,false));if(!l.length&&p.cb==='CB1')add({plot:'20;-5',mc:'x'},true)})}
 function countTo(e,n){const a=+e.textContent||0,t=performance.now();(function f(now){const p=Math.min((now-t)/700,1);e.textContent=Math.round(a+(n-a)*p);if(p<1)requestAnimationFrame(f)})(t)}
-function setFocus(cb){focusCb=cb===focusCb?'':cb;cbSel=focusCb;zoomPos=calcZoom();
+function setFocus(cb){const p=PL.find(q=>q.cb===cb);focusCb=cb===focusCb?'':cb;cbSel=focusCb;
 document.querySelector('.hero2').classList.toggle('focus',!!focusCb);
 PL.forEach(q=>q.w.classList.toggle('foc',q.cb===focusCb));
-fitZoom();render()}
+if(DESK){if(focusCb)zoomIn(p);else zoomOut()}
+render()}
 function showcase(){const f=focusCb;if(!f)return;const k=PL.findIndex(x=>x.cb===f);$('#show').style.setProperty('--fc',KG[k]);$('#shn').textContent=f;
 const l=items.filter(i=>i.cb===f&&i.approved===true).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));$('#shc').textContent=l.length+(l.length==1?' EINTRAG':' EINTRÄGE');
 const w=$('#shl');w.textContent='';if(!l.length)w.append(el('div','sc','Auf '+f+' ist noch Platz. Sei der Erste mit einem Pin.'));
@@ -316,8 +323,10 @@ const OWNER_UID="DEINE_OWNER_UID";
 (async()=>{try{
 firebase.initializeApp(firebaseConfig);
 db=firebase.firestore();
-db.collection('listings').onSnapshot(s=>{items=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{});
-firebase.auth().onAuthStateChanged(u=>{owner=!!u&&u.uid===OWNER_UID;render();if(!u&&location.hash==='#admin')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>{})});
+let unsub=null;
+const listen=()=>{if(unsub)unsub();const q=owner?db.collection('listings'):db.collection('listings').where('approved','==',true);unsub=q.onSnapshot(s=>{items=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{})};
+listen();
+firebase.auth().onAuthStateChanged(u=>{const o=!!u&&u.uid===OWNER_UID;if(o!==owner){owner=o;listen()}render();if(!u&&location.hash==='#admin')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>{})});
 }catch(x){}render()})();
 render();
 </script></body></html>
