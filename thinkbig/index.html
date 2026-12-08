@@ -319,7 +319,7 @@ d.approved=!db; // ohne Firebase (lokaler Test) direkt sichtbar
 try{if(db){await db.collection('listings').add(d)}else{d.id='l'+d.ts;items.push(d);render()}
 e.target.reset();$('#msg').textContent='✅ Danke! Dein Eintrag wird geprüft und danach freigeschaltet.'}catch(x){$('#msg').textContent='Konnte nicht gespeichert werden.'}};
 const firebaseConfig={apiKey:"AIzaSyAP2iS0OSYm-TcROuOKQCtzjW6XAiFS80g",authDomain:"thinkbig-bb16a.firebaseapp.com",projectId:"thinkbig-bb16a",appId:"1:712483884616:web:f987cfc2bdcd519fff927d"};
-const OWNER_UID="DEINE_OWNER_UID";
+const OWNER_UID="IAweSmXlE7SHlWOh9RHn7PgEdPg2";
 (async()=>{try{
 firebase.initializeApp(firebaseConfig);
 db=firebase.firestore();
