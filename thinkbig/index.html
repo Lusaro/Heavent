@@ -331,4 +331,6 @@ firebase.auth().onAuthStateChanged(u=>{const o=!!u&&u.uid===OWNER_UID;if(o!==own
 $('#adm').onclick=e=>{e.preventDefault();firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>{$('#msg').textContent='Login-Fehler: '+x.code})};
 }catch(x){}render()})();
 render();
-</script></body></html>
+</script>
+<footer>Community-Seite von hvnt · nicht offiziell von OPSUCHT.net · <a href="#admin" id="adm" style="color:inherit;opacity:.4">Admin</a></footer>
+</body></html>
