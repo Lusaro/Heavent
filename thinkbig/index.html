@@ -332,5 +332,31 @@ const adm=$('#adm');if(adm)adm.onclick=e=>{e.preventDefault();firebase.auth().si
 }catch(x){}render()})();
 render();
 </script>
+<script>
+(function(){
+  var OWNER='IAweSmXlE7SHlWOh9RHn7PgEdPg2';
+  function toast(t){
+    var d=document.getElementById('tst');
+    if(!d){d=document.createElement('div');d.id='tst';
+      d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#12141c;color:#fff;padding:12px 18px;border-radius:12px;font:600 14px Inter,sans-serif;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4);word-break:break-all';
+      document.body.appendChild(d);}
+    d.textContent=t;d.style.display='block';
+    clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none'},10000);
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('#adm');
+    if(!a)return;
+    e.preventDefault();e.stopPropagation();
+    if(typeof firebase==='undefined'||!firebase.apps||!firebase.apps.length){toast('Firebase nicht geladen (Internet/Adblocker?)');return;}
+    var au=firebase.auth(),u=au.currentUser;
+    if(u&&u.uid===OWNER){toast('Bereits Owner: '+u.email);return;}
+    if(u){au.signOut().then(function(){toast('Falsches Konto ('+u.email+') abgemeldet. UID war: '+u.uid+' – nochmal auf Admin klicken')});return;}
+    toast('Login-Fenster wird geöffnet …');
+    au.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+      .then(function(r){toast(r.user.uid===OWNER?'Eingeloggt als Owner ✓':'Eingeloggt, aber UID passt nicht: '+r.user.uid)})
+      .catch(function(x){toast('Login-Fehler: '+x.code);console.error(x)});
+  },true);
+})();
+</script>
 <footer>Community-Seite von hvnt · nicht offiziell von OPSUCHT.net · <a href="#admin" id="adm" style="color:inherit;opacity:.4">Admin</a></footer>
 </body></html>
