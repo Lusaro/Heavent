@@ -53,6 +53,7 @@ h2{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;margin:0 0 20px}
 .del.ok{left:16px;right:auto;color:#0e9f72;font-weight:700}
 .boost.wait{background:linear-gradient(135deg,#8d94a8,#5c637a)}
 .card:has(.del){padding-bottom:48px}
+.two{display:flex;gap:8px}.two input{flex:1;min-width:0;width:100%}
 .empty{padding:60px 20px;text-align:center;color:var(--mu);border:2px dashed var(--bd);border-radius:26px;grid-column:1/-1;font-size:18px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:30px;border-radius:30px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(40,40,120,.1)}
 label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--mu)}.full{grid-column:1/-1}
@@ -163,7 +164,7 @@ footer{text-align:center;color:var(--mu);padding:50px 20px;font-size:13px}
 <section id="anmelden" class="rv"><h2>Anmelden &amp; bewerben</h2>
 <form id="f">
 <label>Minecraft-Name<input name="mc" required maxlength="16" placeholder="z. B. Steve123"></label>
-<label>Plot-ID<input name="plot" required maxlength="20" placeholder="z. B. 12;-4"></label>
+<label>Plot-ID (X und Z)<span class="two"><input name="plotx" required inputmode="numeric" pattern="-?[0-9]{1,6}" maxlength="7" placeholder="X, z. B. 12" title="Zahl, z. B. 12 oder -4"><input name="plotz" required inputmode="numeric" pattern="-?[0-9]{1,6}" maxlength="7" placeholder="Z, z. B. -4" title="Zahl, z. B. 12 oder -4"></span></label>
 <label>CB<select name="cb"><option>CB1</option><option>CB2</option><option>CB3</option><option>CB4</option><option>CB5</option><option>CB6</option></select></label>
 <label>Ich bewerbe<select name="typ"><option value="bau">Mein Bauwerk</option><option value="spieler">Mich selbst</option></select></label>
 <label class="full">Titel<input name="titel" required maxlength="60" placeholder="Mega-Shop, Farm, Builder für Aufträge ..."></label>
@@ -314,7 +315,7 @@ pins(pub);showcase();stats(pub)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');flt=b.dataset.f;render()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.1});document.querySelectorAll('.rv').forEach(x=>io.observe(x));
 $('#f').onsubmit=async e=>{e.preventDefault();
-const d=Object.fromEntries(new FormData(e.target));d.boost=+d.boost;d.ts=Date.now();
+const d=Object.fromEntries(new FormData(e.target));d.plot=d.plotx.trim()+';'+d.plotz.trim();delete d.plotx;delete d.plotz;d.boost=+d.boost;d.ts=Date.now();
 d.approved=!db; // ohne Firebase (lokaler Test) direkt sichtbar
 try{if(db){await db.collection('listings').add(d)}else{d.id='l'+d.ts;items.push(d);render()}
 e.target.reset();$('#msg').textContent='✅ Danke! Dein Eintrag wird geprüft und danach freigeschaltet.'}catch(x){$('#msg').textContent='Konnte nicht gespeichert werden.'}};
@@ -324,7 +325,7 @@ const OWNER_UID="IAweSmXlE7SHlWOh9RHn7PgEdPg2";
 firebase.initializeApp(firebaseConfig);
 db=firebase.firestore();
 let unsub=null;
-const listen=()=>{if(unsub)unsub();const q=owner?db.collection('listings'):db.collection('listings').where('approved','==',true);unsub=q.onSnapshot(s=>{items=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{})};
+const listen=()=>{if(unsub)unsub();const q=owner?db.collection('listings'):db.collection('listings').where('approved','==',true);unsub=q.onSnapshot(s=>{items=s.docs.map(x=>({id:x.id,...x.data()}));render()},err=>console.error('Firestore:',err.code,err.message))};
 listen();
 firebase.auth().onAuthStateChanged(u=>{const o=!!u&&u.uid===OWNER_UID;if(o!==owner){owner=o;listen()}render();if(!u&&location.hash==='#admin')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>{})});
 }catch(x){}render()})();
