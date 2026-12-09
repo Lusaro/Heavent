@@ -327,7 +327,8 @@ db=firebase.firestore();
 let unsub=null;
 const listen=()=>{if(unsub)unsub();const q=owner?db.collection('listings'):db.collection('listings').where('approved','==',true);unsub=q.onSnapshot(s=>{items=s.docs.map(x=>({id:x.id,...x.data()}));render()},err=>console.error('Firestore:',err.code,err.message))};
 listen();
-firebase.auth().onAuthStateChanged(u=>{const o=!!u&&u.uid===OWNER_UID;if(o!==owner){owner=o;listen()}render();if(!u&&location.hash==='#admin')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>{})});
+firebase.auth().onAuthStateChanged(u=>{const o=!!u&&u.uid===OWNER_UID;if(o!==owner){owner=o;listen()}render();const a=$('#adm');if(a)a.textContent=o?'Admin ✓':(u?'Kein Owner':'Admin')});
+$('#adm').onclick=e=>{e.preventDefault();firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>{$('#msg').textContent='Login-Fehler: '+x.code})};
 }catch(x){}render()})();
 render();
 </script></body></html>
