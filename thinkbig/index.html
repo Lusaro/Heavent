@@ -147,16 +147,16 @@ footer{text-align:center;color:var(--mu);padding:50px 20px;font-size:13px}
 @media(max-width:820px){.hero2.focus .hgrid .planets{translate:none;scale:1}.show{grid-column:1;grid-row:auto;justify-self:stretch;width:100%;max-height:none;display:none;translate:none}.hero2.focus .show{display:flex}.pl.foc .orb{transform:scale(1.5)}.pl.foc .pin{scale:.7}}
 .rv{opacity:0;translate:0 30px;transition:.8s}.rv.on{opacity:1;translate:0 0}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.scene{height:320px}form{grid-template-columns:1fr}.chip{display:none}}
-.hero2::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s .15s;background:radial-gradient(ellipse 60% 85% at 88% 50%,rgba(4,6,18,.82),rgba(4,6,18,.45) 55%,transparent 80%),linear-gradient(to right,transparent 35%,rgba(4,6,18,.55) 62%,rgba(4,6,18,.88) 100%)}
+/* Dunkler Fade rechts, wenn ein Planet fokussiert ist */
+.hero2::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s .15s;
+  background:
+    radial-gradient(ellipse 60% 85% at 88% 50%,rgba(4,6,18,.82),rgba(4,6,18,.45) 55%,transparent 80%),
+    linear-gradient(to right,transparent 35%,rgba(4,6,18,.55) 62%,rgba(4,6,18,.88) 100%)}
 .hero2.focus::after{opacity:1}
 .sc{background:rgba(12,15,36,.6);border-color:rgba(255,255,255,.2)}
-@media(max-width:820px){.hero2::after{background:linear-gradient(to bottom,transparent 25%,rgba(4,6,18,.85) 60%)}}
-
-/* ==== NEU: Mini-3D-Viewer-Container + Upload-Button ==== */
-.glbview{position:relative;width:100%;height:150px;border-radius:12px;overflow:hidden;margin:0 0 12px;background:radial-gradient(circle at 50% 40%,rgba(91,91,240,.12),rgba(0,0,0,.08))}
-.glbview:empty{display:none}
-.glbbtn{display:inline-block;margin-top:12px;margin-right:8px;padding:7px 13px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12px Inter;cursor:pointer;transition:.2s}
-.glbbtn:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+@media(max-width:820px){
+  .hero2::after{background:linear-gradient(to bottom,transparent 25%,rgba(4,6,18,.85) 60%)}
+}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="spot"></div><div class="grain"></div>
 
@@ -185,15 +185,7 @@ footer{text-align:center;color:var(--mu);padding:50px 20px;font-size:13px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-/* ============================================================
-   NEU: Viewer-Pfad — HIER anpassen, falls dein Viewer anders heißt
-   ============================================================ */
-const VIEWER_URL = 'viewer.html';
-
 let focusCb='',cbSel='',items=[],flt='all',db=null,owner=false;
 const $=s=>document.querySelector(s);
 addEventListener('pointermove',e=>{document.documentElement.style.setProperty('--px',e.clientX+'px');document.documentElement.style.setProperty('--py',e.clientY+'px')});
@@ -244,12 +236,13 @@ p.sh[i]=p.sun?.8+.35*nz:.22+.95*Math.max(0,nx*-.5+ny*-.4+nz*.77)}
 p.rot=k*1.1;p.sp=.12+k*.015;p.hov=false;p.pins=[];
 const ob=w.querySelector('.orb');ob.onpointerenter=()=>p.hov=true;ob.onpointerleave=()=>p.hov=false;
 w.onclick=()=>setFocus(p.cb)});
+/* ---------- Kamera-Zoom ins Sonnensystem ---------- */
 let DESK=matchMedia('(min-width:821px)').matches;
 function camTarget(){
   const hg=document.querySelector('.hgrid').getBoundingClientRect();
   const halfContent=Math.min(innerWidth,1240)/2-20;
-  const panelLeft=innerWidth/2+halfContent-430;
-  return{x:Math.max(170,panelLeft/2),y:hg.top+hg.height/2};
+  const panelLeft=innerWidth/2+halfContent-430;      // linke Kante des Showcase-Panels
+  return{x:Math.max(170,panelLeft/2),y:hg.top+hg.height/2};   // Mitte der linken Hälfte
 }
 function zoomIn(p,instant){
   const c=$('#planets');
@@ -298,141 +291,81 @@ document.querySelector('.hero2').classList.toggle('focus',!!focusCb);
 PL.forEach(q=>q.w.classList.toggle('foc',q.cb===focusCb));
 if(DESK){if(focusCb)zoomIn(p);else zoomOut()}
 render()}
-
-/* ============================================================
-   MINI-3D-VORSCHAU SYSTEM (shared renderer, klickbar)
-   ============================================================ */
-let glbRenderer = null;
-const glbPreviews = [];
-let glbLoader = null;
-let glbFileInput = null;
-let glbPendingListingId = null;
-
-function getGlbRenderer(){
-  if(glbRenderer)return glbRenderer;
-  if(typeof THREE==='undefined')return null;
-  glbRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-  glbRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-  glbRenderer.setSize(innerWidth,innerHeight);
-  glbRenderer.outputEncoding=THREE.sRGBEncoding;
-  glbRenderer.setClearColor(0x000000,0);
-  glbRenderer.domElement.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9998';
-  document.body.appendChild(glbRenderer.domElement);
-  addEventListener('resize',()=>glbRenderer.setSize(innerWidth,innerHeight));
-  return glbRenderer;
-}
-function getGlbLoader(){
-  if(glbLoader)return glbLoader;
-  if(typeof THREE==='undefined'||typeof THREE.GLTFLoader==='undefined')return null;
-  glbLoader=new THREE.GLTFLoader();
-  return glbLoader;
-}
-function createMiniPreview(container,glbUrl,getVisible){
-  const r=getGlbRenderer(),l=getGlbLoader();
-  if(!r||!l||!container||!glbUrl)return;
-  const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);
-  const hemi=new THREE.HemisphereLight(0xffffff,0x888888,1.1);scene.add(hemi);
-  scene.add(new THREE.AmbientLight(0xffffff,0.4));
-  const p={container,scene,camera,model:null,getVisible:getVisible||(()=>true)};
-  glbPreviews.push(p);
-  l.load(glbUrl,(gltf)=>{
-    try{
-      const model=gltf.scene;
-      const box=new THREE.Box3().setFromObject(model);
-      const c=box.getCenter(new THREE.Vector3());
-      const s=box.getSize(new THREE.Vector3());
-      const maxDim=Math.max(s.x,s.y,s.z)||1;
-      const sc=2.2/maxDim;
-      model.position.sub(c);
-      model.scale.setScalar(sc);
-      model.position.multiplyScalar(sc);
-      model.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.side=THREE.DoubleSide;if(m.map)m.map.encoding=THREE.sRGBEncoding;})}});
-      scene.add(model);
-      p.model=model;
-      camera.position.set(0,0,3.2);
-      camera.lookAt(0,0,0);
-      container.classList.add('hasmodel');
-    }catch(e){console.error('Mini-Preview:',e);}
-  },undefined,(e)=>console.warn('GLB laden:',glbUrl,e));
-}
-function removeMiniPreview(container){
-  const i=glbPreviews.findIndex(p=>p.container===container);
-  if(i<0)return;
-  const p=glbPreviews[i];
-  p.scene.traverse(o=>{
-    if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
-    if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','displacementMap','envMap'].forEach(k=>{if(m[k]&&m[k].dispose)m[k].dispose();});if(m.dispose)m.dispose();});}
-  });
-  glbPreviews.splice(i,1);
-}
-(function glbLoop(){
-  requestAnimationFrame(glbLoop);
-  const r=glbRenderer;
-  if(!r)return;
-  r.setScissorTest(false);
-  r.setViewport(0,0,innerWidth,innerHeight);
-  r.clear();
-  r.setScissorTest(true);
-  for(const p of glbPreviews){
-    if(!p.model)continue;
-    if(p.getVisible&&!p.getVisible())continue;
-    const rect=p.container.getBoundingClientRect();
-    if(rect.width<2||rect.height<2)continue;
-    if(rect.bottom<0||rect.top>innerHeight)continue;
-    if(rect.right<0||rect.left>innerWidth)continue;
-    p.model.rotation.y+=0.009;
-    p.camera.aspect=rect.width/rect.height;
-    p.camera.updateProjectionMatrix();
-    const x=rect.left,y=innerHeight-rect.bottom;
-    r.setViewport(x,y,rect.width,rect.height);
-    r.setScissor(x,y,rect.width,rect.height);
-    r.render(p.scene,p.camera);
+function showcase(){const f=focusCb;if(!f)return;const k=PL.findIndex(x=>x.cb===f);$('#show').style.setProperty('--fc',KG[k]);$('#shn').textContent=f;
+const l=items.filter(i=>i.cb===f&&i.approved===true).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));$('#shc').textContent=l.length+(l.length==1?' EINTRAG':' EINTRÄGE');
+const w=$('#shl');w.textContent='';if(!l.length)w.append(el('div','sc','Auf '+f+' ist noch Platz. Sei der Erste mit einem Pin.'));
+l.forEach((i,n)=>{const c=el('div','sc'+(i.boost==2?' top':''));c.style.animationDelay=n*70+'ms';c.append(el('span','tag'+(i.typ==='spieler'?' p':''),i.typ==='bau'?'Bauwerk':'Spieler'),el('h4','',i.titel),el('p','',i.text||''));const m=el('div','m mono');['@'+i.mc,'Plot '+i.plot].forEach(x=>m.append(el('span','',x)));c.append(m);w.append(c)})}
+$('#back').onclick=()=>focusCb&&setFocus(focusCb);addEventListener('keydown',e=>{if(e.key==='Escape'&&focusCb)setFocus(focusCb)});
+const isPub=i=>i.approved===true;
+function stats(pub){countTo($('#n1'),pub.length);countTo($('#n2'),pub.filter(i=>i.typ==='bau').length);countTo($('#n3'),pub.filter(i=>i.typ==='spieler').length)}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+const g=$('#grid');g.textContent='';
+const pub=items.filter(isPub);
+const base=owner?items:pub;
+const lt=base.filter(i=>flt==='all'||i.typ===flt).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));
+const l=lt.filter(i=>!cbSel||i.cb===cbSel);
+const pend=items.length-pub.length;
+$('#sel').textContent=cbSel?'Nur '+cbSel+' · Planet nochmal klicken zum Zurücksetzen':(owner&&pend?'👑 '+pend+' Eintrag/Einträge warten auf Freigabe':'');
+if(!l.length)g.append(el('div','empty','Hier ist noch Platz für dein Bauwerk. Sei der Erste! ⛏️'));
+l.forEach((i,k)=>{
+const c=el('div','card'+(i.boost==2&&isPub(i)?' top':''));c.style.animationDelay=k*70+'ms';
+if(!isPub(i))c.append(el('div','boost wait','WARTET'));
+c.append(el('span','tag'+(i.typ==='spieler'?' p':''),i.typ==='bau'?'Bauwerk':'Spieler'),el('h3','',i.titel),el('p','',i.text||''));
+const m=el('div','meta mono');[i.mc,'Plot '+i.plot,i.cb].forEach(x=>m.append(el('span','',x)));c.append(m);
+if(i.boost>0&&isPub(i))c.append(el('div','boost',i.boost==2?'⭐ TOP':'BOOST'));
+if(owner){
+  if(db){const ok=el('button','del ok',isPub(i)?'Freigabe entziehen':'✓ Freigeben');ok.onclick=()=>db.collection('listings').doc(i.id).update({approved:!isPub(i)});c.append(ok)}
+  const d=el('button','del','Löschen');d.onclick=()=>db&&db.collection('listings').doc(i.id).delete();c.append(d)}
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--rx',((.5-y)*10)+'deg');c.style.setProperty('--ry2',((x-.5)*12)+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
+c.addEventListener('pointerleave',()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry2','0deg')});
+g.append(c)});
+pins(pub);showcase();stats(pub)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');flt=b.dataset.f;render()});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.1});document.querySelectorAll('.rv').forEach(x=>io.observe(x));
+$('#f').onsubmit=async e=>{e.preventDefault();
+const d=Object.fromEntries(new FormData(e.target));d.plot=d.plotx.trim()+';'+d.plotz.trim();delete d.plotx;delete d.plotz;d.boost=+d.boost;d.ts=Date.now();
+d.approved=!db; // ohne Firebase (lokaler Test) direkt sichtbar
+try{if(db){await db.collection('listings').add(d)}else{d.id='l'+d.ts;items.push(d);render()}
+e.target.reset();$('#msg').textContent='✅ Danke! Dein Eintrag wird geprüft und danach freigeschaltet.'}catch(x){$('#msg').textContent='Konnte nicht gespeichert werden.'}};
+const firebaseConfig={apiKey:"AIzaSyAP2iS0OSYm-TcROuOKQCtzjW6XAiFS8Og",authDomain:"thinkbig-bb16a.firebaseapp.com",projectId:"thinkbig-bb16a",storageBucket:"thinkbig-bb16a.firebasestorage.app",messagingSenderId:"712483884616",appId:"1:712483884616:web:f987cfc2bdcd519fff927d"};
+const OWNER_UID="IAweSmXlE7SHlWOh9RHn7PgEdPg2";
+(async()=>{try{
+firebase.initializeApp(firebaseConfig);
+db=firebase.firestore();
+let unsub=null;
+const listen=()=>{if(unsub)unsub();const q=owner?db.collection('listings'):db.collection('listings').where('approved','==',true);unsub=q.onSnapshot(s=>{items=s.docs.map(x=>({id:x.id,...x.data()}));render()},err=>console.error('Firestore:',err.code,err.message))};
+listen();
+firebase.auth().onAuthStateChanged(u=>{const o=!!u&&u.uid===OWNER_UID;if(o!==owner){owner=o;listen()}render();const a=$('#adm');if(a)a.textContent=o?'Admin ✓':(u?'Kein Owner':'Admin')});
+const adm=$('#adm');if(adm)adm.onclick=e=>{e.preventDefault();firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>{$('#msg').textContent='Login-Fehler: '+x.code;console.error(x)})};
+}catch(x){}render()})();
+render();
+</script>
+<script>
+(function(){
+  var OWNER='IAweSmXlE7SHlWOh9RHn7PgEdPg2';
+  function toast(t){
+    var d=document.getElementById('tst');
+    if(!d){d=document.createElement('div');d.id='tst';
+      d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#12141c;color:#fff;padding:12px 18px;border-radius:12px;font:600 14px Inter,sans-serif;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4);word-break:break-all';
+      document.body.appendChild(d);}
+    d.textContent=t;d.style.display='block';
+    clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none'},10000);
   }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('#adm');
+    if(!a)return;
+    e.preventDefault();e.stopPropagation();
+    if(typeof firebase==='undefined'||!firebase.apps||!firebase.apps.length){toast('Firebase nicht geladen (Internet/Adblocker?)');return;}
+    var au=firebase.auth(),u=au.currentUser;
+    if(u&&u.uid===OWNER){toast('Bereits Owner: '+u.email);return;}
+    if(u){au.signOut().then(function(){toast('Falsches Konto ('+u.email+') abgemeldet. UID war: '+u.uid+' – nochmal auf Admin klicken')});return;}
+    toast('Login-Fenster wird geöffnet …');
+    au.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+      .then(function(r){toast(r.user.uid===OWNER?'Eingeloggt als Owner ✓':'Eingeloggt, aber UID passt nicht: '+r.user.uid)})
+      .catch(function(x){toast('Login-Fehler: '+x.code);console.error(x)});
+  },true);
 })();
-function openViewerWithGlb(glbUrl,waypoints){
-  if(!glbUrl)return;
-  const params=new URLSearchParams();params.set('glb',glbUrl);
-  if(Array.isArray(waypoints)&&waypoints.length){try{params.set('wp',btoa(JSON.stringify(waypoints)));}catch(e){}}
-  window.open(VIEWER_URL+'?'+params.toString(),'_blank');
-}
-function startGlbUpload(listingId){
-  if(!owner){alert('Nur als Admin möglich.');return;}
-  if(typeof firebase==='undefined'||typeof firebase.storage!=='function'){alert('Firebase Storage nicht geladen.');return;}
-  if(!db){alert('Firebase nicht verbunden.');return;}
-  glbPendingListingId=listingId;
-  if(!glbFileInput){
-    glbFileInput=document.createElement('input');
-    glbFileInput.type='file';
-    glbFileInput.accept='.glb,model/gltf-binary';
-    glbFileInput.style.display='none';
-    document.body.appendChild(glbFileInput);
-    glbFileInput.addEventListener('change',handleGlbFile);
-  }
-  glbFileInput.value='';
-  glbFileInput.click();
-}
-async function handleGlbFile(e){
-  const f=e.target.files[0];e.target.value='';
-  if(!f||!glbPendingListingId)return;
-  if(!/\.glb$/i.test(f.name)){alert('Bitte eine .glb-Datei wählen.');glbPendingListingId=null;return;}
-  if(f.size>25*1024*1024){alert('Datei zu groß (max 25 MB).');glbPendingListingId=null;return;}
-  const id=glbPendingListingId;
-  const msgEl=document.getElementById('msg');
-  const oldMsg=msgEl?msgEl.textContent:'';
-  if(msgEl)msgEl.textContent='⏳ Lade 3D-Modell hoch…';
-  try{
-    const storage=firebase.storage();
-    const ref=storage.ref('models/'+id+'/scene.glb');
-    await ref.put(f,{contentType:'model/gltf-binary',cacheControl:'public, max-age=31536000'});
-    const url=await ref.getDownloadURL();
-    await db.collection('listings').doc(id).update({glbUrl:url});
-    if(msgEl){msgEl.textContent='✅ 3D-Modell hochgeladen.';setTimeout(()=>{if(msgEl)msgEl.textContent=oldMsg;},3000);}
-  }catch(err){
-    console.error(err);
-    if(msgEl)msgEl.textContent='❌ Upload fehlgeschlagen: '+(err.message||err.code||err);
-  }
-  glbPendingListingId=null;
-}
-
-function showcase(){const f=focusCb;if(!f)return;const k=PL.findIndex(x=>x.cb===f);$('#show
+</script>
+<footer>Community-Seite von hvnt · nicht offiziell von OPSUCHT.net · <a href="#admin" id="adm" style="color:inherit;opacity:.4">Admin</a></footer>
+</body></html>
