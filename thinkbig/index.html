@@ -157,6 +157,9 @@ footer{text-align:center;color:var(--mu);padding:50px 20px;font-size:13px}
 @media(max-width:820px){
   .hero2::after{background:linear-gradient(to bottom,transparent 25%,rgba(4,6,18,.85) 60%)}
 }
+.glbview{position:relative;width:100%;height:140px;border-radius:10px;overflow:hidden;margin-top:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);cursor:pointer}
+.glbbtn{display:inline-block;margin-top:8px;margin-right:6px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:600 11px Inter,sans-serif;cursor:pointer;transition:.2s}
+.glbbtn:hover{background:rgba(255,255,255,.2)}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="spot"></div><div class="grain"></div>
 
@@ -185,6 +188,9 @@ footer{text-align:center;color:var(--mu);padding:50px 20px;font-size:13px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 let focusCb='',cbSel='',items=[],flt='all',db=null,owner=false;
 const $=s=>document.querySelector(s);
@@ -294,7 +300,14 @@ render()}
 function showcase(){const f=focusCb;if(!f)return;const k=PL.findIndex(x=>x.cb===f);$('#show').style.setProperty('--fc',KG[k]);$('#shn').textContent=f;
 const l=items.filter(i=>i.cb===f&&i.approved===true).sort((a,b)=>(b.boost-a.boost)||(b.ts-a.ts));$('#shc').textContent=l.length+(l.length==1?' EINTRAG':' EINTRÄGE');
 const w=$('#shl');w.textContent='';if(!l.length)w.append(el('div','sc','Auf '+f+' ist noch Platz. Sei der Erste mit einem Pin.'));
-l.forEach((i,n)=>{const c=el('div','sc'+(i.boost==2?' top':''));c.style.animationDelay=n*70+'ms';c.append(el('span','tag'+(i.typ==='spieler'?' p':''),i.typ==='bau'?'Bauwerk':'Spieler'),el('h4','',i.titel),el('p','',i.text||''));const m=el('div','m mono');['@'+i.mc,'Plot '+i.plot].forEach(x=>m.append(el('span','',x)));c.append(m);w.append(c)})}
+l.forEach((i,n)=>{
+  const c=el('div','sc'+(i.boost==2?' top':''));c.style.animationDelay=n*70+'ms';
+  c.append(el('span','tag'+(i.typ==='spieler'?' p':''),i.typ==='bau'?'Bauwerk':'Spieler'),el('h4','',i.titel),el('p','',i.text||''));
+  const m=el('div','m mono');['@'+i.mc,'Plot '+i.plot].forEach(x=>m.append(el('span','',x)));c.append(m);
+  if(i.glbUrl){const box=el('div','glbview');c.append(box);createMiniPreview(box,i.glbUrl);box.onclick=ev=>{ev.stopPropagation();openViewerWithGlb(i.glbUrl,i.waypoints||[])}}
+  if(owner){const b=el('button','glbbtn',i.glbUrl?'🎬 3D ersetzen':'🎬 3D hochladen');b.onclick=ev=>{ev.stopPropagation();startGlbUpload(i.id)};c.append(b)}
+  w.append(c)
+})}
 $('#back').onclick=()=>focusCb&&setFocus(focusCb);addEventListener('keydown',e=>{if(e.key==='Escape'&&focusCb)setFocus(focusCb)});
 const isPub=i=>i.approved===true;
 function stats(pub){countTo($('#n1'),pub.length);countTo($('#n2'),pub.filter(i=>i.typ==='bau').length);countTo($('#n3'),pub.filter(i=>i.typ==='spieler').length)}
@@ -330,6 +343,125 @@ try{if(db){await db.collection('listings').add(d)}else{d.id='l'+d.ts;items.push(
 e.target.reset();$('#msg').textContent='✅ Danke! Dein Eintrag wird geprüft und danach freigeschaltet.'}catch(x){$('#msg').textContent='Konnte nicht gespeichert werden.'}};
 const firebaseConfig={apiKey:"AIzaSyAP2iS0OSYm-TcROuOKQCtzjW6XAiFS8Og",authDomain:"thinkbig-bb16a.firebaseapp.com",projectId:"thinkbig-bb16a",storageBucket:"thinkbig-bb16a.firebasestorage.app",messagingSenderId:"712483884616",appId:"1:712483884616:web:f987cfc2bdcd519fff927d"};
 const OWNER_UID="IAweSmXlE7SHlWOh9RHn7PgEdPg2";
+/* ============================================================
+   3D-GLB UPLOAD + MINI-VORSCHAU (nur Admin)
+   ============================================================ */
+const VIEWER_URL='viewer.html';
+let glbRenderer=null,glbLoader=null,glbFileInput=null,glbPendingId=null;
+const glbPreviews=[];
+
+function getGlbRenderer(){
+  if(glbRenderer)return glbRenderer;
+  if(typeof THREE==='undefined')return null;
+  glbRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  glbRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  glbRenderer.setSize(innerWidth,innerHeight);
+  glbRenderer.outputEncoding=THREE.sRGBEncoding;
+  glbRenderer.setClearColor(0x000000,0);
+  glbRenderer.domElement.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9998';
+  document.body.appendChild(glbRenderer.domElement);
+  addEventListener('resize',()=>glbRenderer.setSize(innerWidth,innerHeight));
+  return glbRenderer;
+}
+function getGlbLoader(){
+  if(glbLoader)return glbLoader;
+  if(typeof THREE==='undefined'||typeof THREE.GLTFLoader==='undefined')return null;
+  glbLoader=new THREE.GLTFLoader();
+  return glbLoader;
+}
+function createMiniPreview(container,glbUrl){
+  const r=getGlbRenderer(),l=getGlbLoader();
+  if(!r||!l||!container||!glbUrl)return;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));
+  scene.add(new THREE.AmbientLight(0xffffff,0.4));
+  const p={container,scene,camera,model:null};
+  glbPreviews.push(p);
+  l.load(glbUrl,(gltf)=>{
+    try{
+      const model=gltf.scene;
+      const box=new THREE.Box3().setFromObject(model);
+      const c=box.getCenter(new THREE.Vector3());
+      const s=box.getSize(new THREE.Vector3());
+      const maxDim=Math.max(s.x,s.y,s.z)||1;
+      const sc=2.2/maxDim;
+      model.position.sub(c);
+      model.scale.setScalar(sc);
+      model.position.multiplyScalar(sc);
+      model.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.side=THREE.DoubleSide;if(m.map)m.map.encoding=THREE.sRGBEncoding})}});
+      scene.add(model);
+      p.model=model;
+      camera.position.set(0,0,3.2);
+      camera.lookAt(0,0,0);
+    }catch(e){console.error('Mini-Preview:',e)}
+  },undefined,e=>console.warn('GLB laden:',glbUrl,e));
+}
+(function glbLoop(){
+  requestAnimationFrame(glbLoop);
+  const r=glbRenderer;
+  if(!r)return;
+  r.setScissorTest(false);
+  r.setViewport(0,0,innerWidth,innerHeight);
+  r.clear();
+  r.setScissorTest(true);
+  for(let i=glbPreviews.length-1;i>=0;i--){
+    const p=glbPreviews[i];
+    if(!document.contains(p.container)){glbPreviews.splice(i,1);continue}
+    if(!p.model)continue;
+    const rect=p.container.getBoundingClientRect();
+    if(rect.width<2||rect.height<2)continue;
+    if(rect.bottom<0||rect.top>innerHeight)continue;
+    if(rect.right<0||rect.left>innerWidth)continue;
+    p.model.rotation.y+=0.009;
+    p.camera.aspect=rect.width/rect.height;
+    p.camera.updateProjectionMatrix();
+    const x=rect.left,y=innerHeight-rect.bottom;
+    r.setViewport(x,y,rect.width,rect.height);
+    r.setScissor(x,y,rect.width,rect.height);
+    r.render(p.scene,p.camera);
+  }
+})();
+function startGlbUpload(listingId){
+  if(!owner){alert('Nur als Admin möglich.');return}
+  if(!db){alert('Firebase nicht verbunden.');return}
+  if(typeof firebase==='undefined'||typeof firebase.storage!=='function'){alert('Firebase Storage nicht geladen.');return}
+  glbPendingId=listingId;
+  if(!glbFileInput){
+    glbFileInput=document.createElement('input');
+    glbFileInput.type='file';
+    glbFileInput.accept='.glb,model/gltf-binary';
+    glbFileInput.style.display='none';
+    document.body.appendChild(glbFileInput);
+    glbFileInput.addEventListener('change',handleGlbFile);
+  }
+  glbFileInput.value='';
+  glbFileInput.click();
+}
+async function handleGlbFile(e){
+  const f=e.target.files[0];e.target.value='';
+  if(!f||!glbPendingId)return;
+  if(!/\.glb$/i.test(f.name)){alert('Bitte eine .glb-Datei wählen.');glbPendingId=null;return}
+  if(f.size>25*1024*1024){alert('Datei zu groß (max 25 MB).');glbPendingId=null;return}
+  const id=glbPendingId;
+  try{
+    const ref=firebase.storage().ref('models/'+id+'/scene.glb');
+    await ref.put(f,{contentType:'model/gltf-binary',cacheControl:'public, max-age=31536000'});
+    const url=await ref.getDownloadURL();
+    await db.collection('listings').doc(id).update({glbUrl:url});
+  }catch(err){
+    console.error(err);
+    alert('Upload fehlgeschlagen: '+(err.message||err.code||err));
+  }
+  glbPendingId=null;
+}
+function openViewerWithGlb(glbUrl,waypoints){
+  if(!glbUrl)return;
+  const params=new URLSearchParams();
+  params.set('glb',glbUrl);
+  if(Array.isArray(waypoints)&&waypoints.length){try{params.set('wp',btoa(JSON.stringify(waypoints)))}catch(e){}}
+  window.open(VIEWER_URL+'?'+params.toString(),'_blank');
+}
 (async()=>{try{
 firebase.initializeApp(firebaseConfig);
 db=firebase.firestore();
