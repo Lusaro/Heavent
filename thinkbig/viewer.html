@@ -1163,16 +1163,23 @@ function exportSceneToGLB(scene, filename) {
       });
 
       // === NEU: Waypoints in die GLB einbetten ===
-      tempGroup.userData = {
-        waypoints: waypoints.map(w => ({
-          name: String(w.name || 'Punkt'),
-          pos: [
-            Number(w.pos.x) || 0,
-            Number(w.pos.y) || 0,
-            Number(w.pos.z) || 0
-          ]
-        }))
-      };
+            // === Waypoints als unsichtbare Marker-Meshes einbetten ===
+      // (userData ist unzuverlässig im GLTFExporter r128,
+      //  deswegen echte Meshes mit Spezial-Namen)
+      const wpMarkerGeo = new THREE.BoxGeometry(0.001, 0.001, 0.001);
+      const wpMarkerMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0, depthWrite: false
+      });
+      waypoints.forEach(w => {
+        const marker = new THREE.Mesh(wpMarkerGeo, wpMarkerMat);
+        marker.position.set(
+          Number(w.pos.x) || 0,
+          Number(w.pos.y) || 0,
+          Number(w.pos.z) || 0
+        );
+        marker.name = '__WAYPOINT__' + JSON.stringify({ name: String(w.name || 'Punkt') });
+        tempGroup.add(marker);
+      });
 
       const cleanup = () => {
         clonedMaterials.forEach(mm => { if (mm.dispose) mm.dispose(); });
@@ -1257,39 +1264,47 @@ function loadGLBScene(glbUrl, wpData) {
         cam.updateProjectionMatrix();
 
         // === NEU: Waypoints aus GLB-userData lesen + transformieren ===
+                // === Waypoints aus Marker-Meshes lesen ===
         let rawWaypoints = [];
         try {
-          if (gltf.scene && gltf.scene.userData && Array.isArray(gltf.scene.userData.waypoints)) {
-            rawWaypoints = gltf.scene.userData.waypoints;
-          } else if (gltf.parser && gltf.parser.json && gltf.parser.json.scenes) {
-            const sceneIdx = gltf.parser.json.scene || 0;
-            const sceneDef = gltf.parser.json.scenes[sceneIdx];
-            if (sceneDef && sceneDef.extras && Array.isArray(sceneDef.extras.waypoints)) {
-              rawWaypoints = sceneDef.extras.waypoints;
+          const wpMarkersToRemove = [];
+          model.traverse(o => {
+            if (o.name && o.name.startsWith('__WAYPOINT__')) {
+              try {
+                const data = JSON.parse(o.name.slice(12));
+                rawWaypoints.push({
+                  name: data.name,
+                  x: o.position.x,
+                  y: o.position.y,
+                  z: o.position.z
+                });
+                wpMarkersToRemove.push(o);
+              } catch (e) { console.warn('Waypoint-Marker parse:', e); }
             }
-          }
+          });
+          wpMarkersToRemove.forEach(o => { if (o.parent) o.parent.remove(o); });
         } catch (e) { console.warn('Waypoints aus GLB lesen:', e); }
 
+        // Fallback: URL-Parameter
         if (!rawWaypoints.length && Array.isArray(wpData) && wpData.length) {
-          rawWaypoints = wpData;
+          rawWaypoints = wpData.map(w => ({
+            name: w.name,
+            x: (w.pos || [0, 0, 0])[0],
+            y: (w.pos || [0, 0, 0])[1],
+            z: (w.pos || [0, 0, 0])[2]
+          }));
         }
 
         if (rawWaypoints.length) {
-          waypoints = rawWaypoints.map(w => {
-            const p = Array.isArray(w.pos) ? w.pos : [0, 0, 0];
-            const px = Number(p[0]) || 0;
-            const py = Number(p[1]) || 0;
-            const pz = Number(p[2]) || 0;
-            return {
-              name: String(w.name || 'Punkt'),
-              pos: new THREE.Vector3(
-                (px - center.x) * scale,
-                (py - center.y) * scale,
-                (pz - center.z) * scale
-              ),
-              src: null
-            };
-          });
+          waypoints = rawWaypoints.map(w => ({
+            name: String(w.name || 'Punkt'),
+            pos: new THREE.Vector3(
+              ((Number(w.x) || 0) - center.x) * scale,
+              ((Number(w.y) || 0) - center.y) * scale,
+              ((Number(w.z) || 0) - center.z) * scale
+            ),
+            src: null
+          }));
           rebuildMarkers();
           updateBar();
         }
