@@ -310,7 +310,7 @@ function getTints(raw) {
 const FACE_SHADE = [0.6, 0.6, 1.0, 0.5, 0.8, 0.8];
 
 // ============================================================
-// RENDER-MODUS — KORRIGIERT für Glas / Wasser / Laternen
+// RENDER-MODUS
 // ============================================================
 function getRenderMode(raw) {
   const n = raw.replace('minecraft:', '').split('[')[0];
@@ -335,7 +335,7 @@ function parseBlockName(raw) {
 }
 
 // ============================================================
-// KATEGORIEN für Face-Culling
+// KATEGORIEN
 // ============================================================
 function getCulledCategory(name) {
   if (name === 'water') return 'water';
@@ -451,7 +451,7 @@ function getGeometry(name, props) {
 function hasSixGroups(geo) { return geo.groups && geo.groups.length === 6; }
 
 // ============================================================
-// CULL-GEOMETRIE (Glas / Wasser / Eis)
+// CULL-GEOMETRIE
 // ============================================================
 function buildCullSet(blocks, cat) {
   const set = new Set();
@@ -519,7 +519,7 @@ function buildVisibleGeometry(blocks, cullSet, isWater) {
 }
 
 // ============================================================
-// MATERIAL-ERZEUGUNG
+// MATERIAL
 // ============================================================
 function makeFaceMaterial(mode, map, tint, shade, faceIdx) {
   const c = new THREE.Color(tint[0] * shade, tint[1] * shade, tint[2] * shade);
@@ -531,7 +531,6 @@ function makeFaceMaterial(mode, map, tint, shade, faceIdx) {
     params.depthWrite = false;
     params.side = THREE.DoubleSide;
   } else if (mode.type === 'lava') {
-    // volle Helligkeit — MeshBasicMaterial reicht
   } else if (mode.type === 'glass') {
     params.transparent = true;
     params.opacity = 0.22;
@@ -1126,7 +1125,7 @@ function buildDemo() {
 }
 
 // ============================================================
-// GLB-EXPORT (mit Waypoints in userData)
+// GLB-EXPORT (mit Waypoints als Object3D)
 // ============================================================
 function exportSceneToGLB(scene, filename) {
   return new Promise((resolve, reject) => {
@@ -1162,16 +1161,9 @@ function exportSceneToGLB(scene, filename) {
         }
       });
 
-      // === NEU: Waypoints in die GLB einbetten ===
-            // === Waypoints als unsichtbare Marker-Meshes einbetten ===
-      // (userData ist unzuverlässig im GLTFExporter r128,
-      //  deswegen echte Meshes mit Spezial-Namen)
-      const wpMarkerGeo = new THREE.BoxGeometry(0.001, 0.001, 0.001);
-      const wpMarkerMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff, transparent: true, opacity: 0, depthWrite: false
-      });
+      // Waypoints als leere Object3D mit JSON-Namen
       waypoints.forEach(w => {
-        const marker = new THREE.Mesh(wpMarkerGeo, wpMarkerMat);
+        const marker = new THREE.Object3D();
         marker.position.set(
           Number(w.pos.x) || 0,
           Number(w.pos.y) || 0,
@@ -1199,13 +1191,13 @@ function exportSceneToGLB(scene, filename) {
           resolve(blob);
         } catch (e) { cleanup(); reject(e); }
       }, (err) => { cleanup(); reject(err || new Error('Export fehlgeschlagen')); },
-      { binary: true, onlyVisible: true });
+      { binary: true, onlyVisible: false });
     } catch (e) { reject(e); }
   });
 }
 
 // ============================================================
-// GLB-LADEN (mit Waypoints aus userData)
+// GLB-LADEN (mit Waypoints aus Object3D)
 // ============================================================
 function loadGLBScene(glbUrl, wpData) {
   return new Promise((resolve, reject) => {
@@ -1263,27 +1255,24 @@ function loadGLBScene(glbUrl, wpData) {
         cam.far = Math.max(2000, r2 * 20);
         cam.updateProjectionMatrix();
 
-        // === NEU: Waypoints aus GLB-userData lesen + transformieren ===
-                // === Waypoints aus Marker-Meshes lesen ===
+        // Waypoints aus Object3D-Namen lesen
         let rawWaypoints = [];
-        try {
-          const wpMarkersToRemove = [];
-          model.traverse(o => {
-            if (o.name && o.name.startsWith('__WAYPOINT__')) {
-              try {
-                const data = JSON.parse(o.name.slice(12));
-                rawWaypoints.push({
-                  name: data.name,
-                  x: o.position.x,
-                  y: o.position.y,
-                  z: o.position.z
-                });
-                wpMarkersToRemove.push(o);
-              } catch (e) { console.warn('Waypoint-Marker parse:', e); }
-            }
-          });
-          wpMarkersToRemove.forEach(o => { if (o.parent) o.parent.remove(o); });
-        } catch (e) { console.warn('Waypoints aus GLB lesen:', e); }
+        const wpMarkersToRemove = [];
+        model.traverse(o => {
+          if (o.name && o.name.startsWith('__WAYPOINT__')) {
+            try {
+              const data = JSON.parse(o.name.slice(12));
+              rawWaypoints.push({
+                name: data.name,
+                x: o.position.x,
+                y: o.position.y,
+                z: o.position.z
+              });
+              wpMarkersToRemove.push(o);
+            } catch (e) { console.warn('Waypoint parse:', e); }
+          }
+        });
+        wpMarkersToRemove.forEach(o => { if (o.parent) o.parent.remove(o); });
 
         // Fallback: URL-Parameter
         if (!rawWaypoints.length && Array.isArray(wpData) && wpData.length) {
