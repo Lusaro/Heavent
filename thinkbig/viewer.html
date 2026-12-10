@@ -314,19 +314,12 @@ const FACE_SHADE = [0.6, 0.6, 1.0, 0.5, 0.8, 0.8];
 // ============================================================
 function getRenderMode(raw) {
   const n = raw.replace('minecraft:', '').split('[')[0];
-  // Wasser: transparent, blau, kein depth-write
   if (n === 'water') return { type: 'water' };
-  // Lava: opak, selbstleuchtend (volle Helligkeit)
   if (n === 'lava') return { type: 'lava' };
-  // Eis: leicht transparent
   if (/^(ice|frosted_ice|blue_ice)$/.test(n)) return { type: 'ice' };
-  // Slime / Honey: transparent
   if (/^(slime_block|honey_block)$/.test(n)) return { type: 'transparent', opacity: 0.75 };
-  // Glas (ohne Pane): transparent
   if (/^glass$/.test(n) || /^(.*_)?stained_glass$/.test(n) || n === 'tinted_glass') return { type: 'glass' };
-  // Emissive: Laternen, Glowstone etc.
   if (/_lantern$/.test(n) || /^(sea_lantern|end_rod|glowstone|shroomlight|jack_o_lantern|torch|soul_torch|redstone_torch|campfire|soul_campfire|magma|fire|soul_fire)$/.test(n)) return { type: 'emissive' };
-  // Cutout: Blätter, Pflanzen, Panes, Zäune
   if (/_leaves$/.test(n)) return { type: 'cutout' };
   if (n.endsWith('_pane') || /iron_bars|cobweb|ladder|vine|chain|scaffolding/.test(n)) return { type: 'cutout' };
   if (/flower|tulip|orchid|allium|bluet|daisy|poppy|dandelion|_sapling|short_grass|tall_grass|fern|bush|sugar_cane|bamboo_sapling|wheat|carrots|potatoes|beetroots|dead_bush|mushroom|nether_wart|azalea|dripleaf|lily_pad|sweet_berry|torch|lantern|fire|rail/.test(n)) return { type: 'cutout' };
@@ -596,7 +589,6 @@ function renderBlocks() {
   clearMeshes();
   if (!currentBlocks.length) return;
 
-  // NEU: Für Glasscheiben — Nachbar-Existenz prüfen
   const blockSet = new Set();
   for (const b of currentBlocks) blockSet.add(b.x + ',' + b.y + ',' + b.z);
 
@@ -606,7 +598,6 @@ function renderBlocks() {
   for (const b of currentBlocks) {
     const parsed = parseBlockName(b.name);
 
-    // NEU: Glasscheiben verbinden sich mit existierenden Nachbarn
     if (parsed.name.endsWith('_pane')) {
       const p = parsed.props;
       p.east  = blockSet.has((b.x + 1) + ',' + b.y + ',' + b.z) ? 'true' : 'false';
@@ -662,7 +653,6 @@ function renderBlocks() {
     meshes.push(im);
   }
 
-  // Culled-Gruppen (Glas / Wasser / Eis)
   for (const g of culledGroups.values()) {
     const { cat, files, tints, blocks } = g;
     const cullSet = buildCullSet(currentBlocks, cat);
@@ -690,7 +680,6 @@ function renderBlocks() {
         side: THREE.DoubleSide
       });
     } else {
-      // Glas / Eis
       mat = new THREE.MeshBasicMaterial({
         map: texCache[files[0]] || null,
         transparent: true,
@@ -1137,7 +1126,7 @@ function buildDemo() {
 }
 
 // ============================================================
-// GLB-EXPORT
+// GLB-EXPORT (mit Waypoints in userData)
 // ============================================================
 function exportSceneToGLB(scene, filename) {
   return new Promise((resolve, reject) => {
@@ -1173,6 +1162,18 @@ function exportSceneToGLB(scene, filename) {
         }
       });
 
+      // === NEU: Waypoints in die GLB einbetten ===
+      tempGroup.userData = {
+        waypoints: waypoints.map(w => ({
+          name: String(w.name || 'Punkt'),
+          pos: [
+            Number(w.pos.x) || 0,
+            Number(w.pos.y) || 0,
+            Number(w.pos.z) || 0
+          ]
+        }))
+      };
+
       const cleanup = () => {
         clonedMaterials.forEach(mm => { if (mm.dispose) mm.dispose(); });
       };
@@ -1197,7 +1198,7 @@ function exportSceneToGLB(scene, filename) {
 }
 
 // ============================================================
-// GLB-LADEN (für ?glb=...&wp=...)
+// GLB-LADEN (mit Waypoints aus userData)
 // ============================================================
 function loadGLBScene(glbUrl, wpData) {
   return new Promise((resolve, reject) => {
@@ -1255,15 +1256,44 @@ function loadGLBScene(glbUrl, wpData) {
         cam.far = Math.max(2000, r2 * 20);
         cam.updateProjectionMatrix();
 
-        if (Array.isArray(wpData) && wpData.length) {
-          waypoints = wpData.map(w => ({
-            name: w.name || 'Punkt',
-            pos: V(w.pos || [0, r2, 0]),
-            src: null
-          }));
+        // === NEU: Waypoints aus GLB-userData lesen + transformieren ===
+        let rawWaypoints = [];
+        try {
+          if (gltf.scene && gltf.scene.userData && Array.isArray(gltf.scene.userData.waypoints)) {
+            rawWaypoints = gltf.scene.userData.waypoints;
+          } else if (gltf.parser && gltf.parser.json && gltf.parser.json.scenes) {
+            const sceneIdx = gltf.parser.json.scene || 0;
+            const sceneDef = gltf.parser.json.scenes[sceneIdx];
+            if (sceneDef && sceneDef.extras && Array.isArray(sceneDef.extras.waypoints)) {
+              rawWaypoints = sceneDef.extras.waypoints;
+            }
+          }
+        } catch (e) { console.warn('Waypoints aus GLB lesen:', e); }
+
+        if (!rawWaypoints.length && Array.isArray(wpData) && wpData.length) {
+          rawWaypoints = wpData;
+        }
+
+        if (rawWaypoints.length) {
+          waypoints = rawWaypoints.map(w => {
+            const p = Array.isArray(w.pos) ? w.pos : [0, 0, 0];
+            const px = Number(p[0]) || 0;
+            const py = Number(p[1]) || 0;
+            const pz = Number(p[2]) || 0;
+            return {
+              name: String(w.name || 'Punkt'),
+              pos: new THREE.Vector3(
+                (px - center.x) * scale,
+                (py - center.y) * scale,
+                (pz - center.z) * scale
+              ),
+              src: null
+            };
+          });
           rebuildMarkers();
           updateBar();
         }
+
         TITLE = 'Geladenes Modell';
         $('#t').textContent = TITLE;
         resolve(model);
