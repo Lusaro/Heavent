@@ -425,18 +425,27 @@ function createMiniPreview(container,glbUrl){
 function startGlbUpload(listingId){
   if(!owner){alert('Nur als Admin möglich.');return}
   if(!db){alert('Firebase nicht verbunden.');return}
-  if(typeof firebase==='undefined'||typeof firebase.storage!=='function'){alert('Firebase Storage nicht geladen.');return}
-  glbPendingId=listingId;
-  if(!glbFileInput){
-    glbFileInput=document.createElement('input');
-    glbFileInput.type='file';
-    glbFileInput.accept='.glb,model/gltf-binary';
-    glbFileInput.style.display='none';
-    document.body.appendChild(glbFileInput);
-    glbFileInput.addEventListener('change',handleGlbFile);
+  
+  // Frage nach dem Dateinamen oder der URL
+  let input = prompt('Bitte Dateiname (z.B. szene.glb) oder vollständige URL eingeben:');
+  if(!input) return;
+  input = input.trim();
+  
+  let finalUrl = input;
+  // Wenn kein "http" am Anfang steht, bauen wir eine relative URL zu deiner aktuellen Seite
+  if(!input.startsWith('http')){
+    finalUrl = new URL(input, window.location.href).href;
   }
-  glbFileInput.value='';
-  glbFileInput.click();
+  
+  // In Firestore speichern
+  db.collection('listings').doc(listingId).update({ glbUrl: finalUrl })
+    .then(() => {
+      alert('✅ 3D-Modell-URL gespeichert!');
+    })
+    .catch((err) => {
+      console.error(err);
+      alert('❌ Fehler beim Speichern: ' + err.message);
+    });
 }
 async function handleGlbFile(e){
   const f=e.target.files[0];e.target.value='';
