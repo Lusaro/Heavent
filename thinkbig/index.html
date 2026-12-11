@@ -508,5 +508,214 @@ render();
   },true);
 })();
 </script>
+<script>
+/* hvnt-fix.js – gehört in viewer.html UND in die Think-Big-Website */
+(function () {
+  // Fasst tausende Einzelblöcke zu wenigen großen Teilen zusammen (viel mehr FPS)
+  function optimize(model) {
+    model.updateMatrixWorld(true);
+    const groups = new Map(), v = new THREE.Vector3();
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const m = o.material, g = o.geometry, pos = g.attributes.position, uv = g.attributes.uv;
+      const key = [m.map ? m.map.uuid : '', m.color.getHexString(), m.transparent, m.opacity, m.alphaTest, m.side].join('|');
+      if (!groups.has(key)) groups.set(key, { m, p: [], u: [] });
+      const t = groups.get(key);
+      const n = g.index ? g.index.count : pos.count;
+      for (let i = 0; i < n; i++) {
+        const k = g.index ? g.index.getX(i) : i;
+        v.fromBufferAttribute(pos, k).applyMatrix4(o.matrixWorld);
+        t.p.push(v.x, v.y, v.z);
+        t.u.push(uv ? uv.getX(k) : 0, uv ? uv.getY(k) : 0);
+      }
+    });
+    const out = new THREE.Group();
+    groups.forEach(t => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(t.p, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(t.u, 2));
+      if (t.m.transparent) t.m.depthWrite = false;
+      out.add(new THREE.Mesh(g, t.m));
+    });
+    return out;
+  }
+
+  /* ===================== VIEWER ===================== */
+  if (typeof loadGLBScene === 'function') {
+    const OWNER = 'IAweSmXlE7SHlWOh9RHn7PgEdPg2';
+    const CONFIG = { apiKey: 'AIzaSyAP2iS0OSYm-TcROuOKQCtzjW6XAiFS8Og', authDomain: 'thinkbig-bb16a.firebaseapp.com', projectId: 'thinkbig-bb16a', appId: '1:712483884616:web:f987cfc2bdcd519fff927d' };
+    let admin = false;
+
+    // Werkzeuge sind nur für den Admin sichtbar
+    const css = document.createElement('style');
+    css.textContent = 'html:not(.hv-admin) #tools{display:none!important}.card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';
+    document.head.appendChild(css);
+    ['dragover', 'drop'].forEach(type => window.addEventListener(type, e => {
+      if (!admin) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true));
+
+    const load = src => new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://www.gstatic.com/firebasejs/10.12.2/' + src;
+      s.onload = ok; s.onerror = no;
+      document.head.appendChild(s);
+    });
+    load('firebase-app-compat.js').then(() => load('firebase-auth-compat.js')).then(() => {
+      firebase.initializeApp(CONFIG);
+      firebase.auth().onAuthStateChanged(u => {
+        admin = !!u && u.uid === OWNER;
+        document.documentElement.classList.toggle('hv-admin', admin);
+      });
+    }).catch(e => console.warn('Login-Prüfung:', e));
+
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    resize();
+
+    // Punkt ohne 360°-Bild: 3D-Modell von innen zeigen
+    const render = R.render.bind(R);
+    R.render = (scene, camera) => {
+      const wp = waypoints[curWaypoint];
+      render(scene === SP && !(wp && wp.src) ? SO : scene, camera);
+    };
+
+    function flyIn() {
+      const end = rad, start = performance.now();
+      (function step(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / 1400));
+        rad = end * (1 + 1.2 * Math.pow(1 - t, 3));
+        if (t < 1) requestAnimationFrame(step);
+      })(start);
+    }
+
+    loadGLBScene = function (glbUrl, wpData) {
+      return new Promise(resolve => {
+        const fail = err => {
+          console.error('GLB-Laden:', err);
+          showMsg('Laden fehlgeschlagen (' + ((err && err.target && err.target.status) || (err && err.message) || 'Netzwerk') + '): ' + glbUrl, 30000);
+          parent.postMessage('hv-ready', location.origin);
+          resolve(null);
+        };
+        showMsg('Lade 3D-Modell …');
+        new THREE.GLTFLoader().load(glbUrl, gltf => {
+          try {
+            const source = gltf.scene;
+            const box = new THREE.Box3().setFromObject(source);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            const scale = 20 / (Math.max(size.x, size.y, size.z) || 1);
+
+            const found = [];
+            source.traverse(o => {
+              const raw = o.userData.name || o.name || '';
+              if (!raw.startsWith('__WAYPOINT__')) return;
+              try { found.push({ name: JSON.parse(raw.slice(12)).name, pos: o.position.toArray() }); }
+              catch (e) { console.warn('Waypoint:', e); }
+            });
+
+            const model = optimize(source);
+            model.scale.setScalar(scale);
+            model.position.copy(center).multiplyScalar(-scale);
+
+            currentBlocks = [];
+            clearMeshes();
+            SO.add(model);
+
+            waypoints = (found.length ? found : (wpData || [])).map(w => ({
+              name: String(w.name || 'Punkt'),
+              pos: V(w.pos || [0, 0, 0]).sub(center).multiplyScalar(scale),
+              src: null
+            }));
+            rebuildMarkers();
+            updateBar();
+
+            const r = Math.max(size.length() * scale / 2, 5);
+            tgt.set(0, 0, 0);
+            rad = r * 2.4; rmin = r * 1.2; rmax = r * 5;
+            SO.fog.near = r * 6;
+            SO.fog.far = r * 14;
+            TITLE = 'Bauwerk';
+            $('#t').textContent = TITLE;
+            showMsg('');
+            flyIn();
+            parent.postMessage('hv-ready', location.origin);
+            resolve(model);
+          } catch (e) { fail(e); }
+        }, undefined, fail);
+      });
+    };
+
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && mode === 'overview') parent.postMessage('hv-close', location.origin);
+    });
+    return;
+  }
+
+  /* ===================== WEBSITE ===================== */
+  if (typeof openViewerWithGlb !== 'function') return;
+
+  const originalLoad = THREE.GLTFLoader.prototype.load;
+  THREE.GLTFLoader.prototype.load = function (url, onLoad, onProgress, onError) {
+    return originalLoad.call(this, url, gltf => { gltf.scene = optimize(gltf.scene); onLoad(gltf); }, onProgress, onError);
+  };
+
+  // Hintergrund-Animationen pausieren, solange der Viewer offen ist
+  const raf = window.requestAnimationFrame.bind(window);
+  let paused = false, queue = [];
+  window.requestAnimationFrame = cb => paused ? (queue.push(cb), 0) : raf(cb);
+
+  const css = document.createElement('style');
+  css.textContent = '#hv{position:fixed;inset:0;z-index:100000;background:#070a1a;transition:clip-path .65s cubic-bezier(.7,0,.2,1),opacity .35s}' +
+    '#hv iframe{width:100%;height:100%;border:0;opacity:0;transition:opacity .5s}#hv.ready iframe{opacity:1}' +
+    '#hv button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));padding:10px 16px;border-radius:99px;border:0;background:#12141c;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}' +
+    'body.hv-open .blob,body.hv-open .stars,body.hv-open .mapplane{animation-play-state:paused!important}';
+  document.head.appendChild(css);
+
+  let box = null, close = null;
+  document.addEventListener('click', e => { const b = e.target.closest('.glbview'); if (b) box = b.getBoundingClientRect(); }, true);
+
+  openViewerWithGlb = function (glbUrl, wps) {
+    if (!glbUrl || close) return;
+    const params = new URLSearchParams({ glb: glbUrl });
+    if (wps && wps.length) { try { params.set('wp', btoa(JSON.stringify(wps))); } catch (e) {} }
+
+    const r = box || { top: innerHeight / 2, bottom: innerHeight / 2, left: innerWidth / 2, right: innerWidth / 2 };
+    const small = 'inset(' + r.top + 'px ' + (innerWidth - r.right) + 'px ' + (innerHeight - r.bottom) + 'px ' + r.left + 'px round 12px)';
+    const el = document.createElement('div');
+    el.id = 'hv';
+    el.style.clipPath = small;
+    el.innerHTML = '<iframe title="3D-Ansicht"></iframe><button type="button">✕ Schließen</button>';
+    document.body.appendChild(el);
+    el.offsetWidth;
+    el.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+    document.body.classList.add('hv-open');
+
+    const frame = el.querySelector('iframe');
+    const timers = [
+      setTimeout(() => { paused = true; frame.src = VIEWER_URL + '?' + params; }, 660),
+      setTimeout(() => el.classList.add('ready'), 12000)
+    ];
+    const onMessage = e => {
+      if (e.source !== frame.contentWindow) return;
+      if (e.data === 'hv-ready') el.classList.add('ready');
+      if (e.data === 'hv-close') close();
+    };
+    const onKey = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } };
+    close = () => {
+      timers.forEach(clearTimeout);
+      removeEventListener('message', onMessage);
+      removeEventListener('keydown', onKey, true);
+      el.style.clipPath = small;
+      el.style.opacity = '0';
+      paused = false;
+      queue.splice(0).forEach(raf);
+      document.body.classList.remove('hv-open');
+      setTimeout(() => { el.remove(); close = null; }, 660);
+    };
+    addEventListener('message', onMessage);
+    addEventListener('keydown', onKey, true);
+    el.querySelector('button').onclick = close;
+  };
+})();
+</script>
 <footer>Community-Seite von hvnt · nicht offiziell von OPSUCHT.net · <a href="#admin" id="adm" style="color:inherit;opacity:.4">Admin</a></footer>
 </body></html>
