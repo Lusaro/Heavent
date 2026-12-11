@@ -1190,8 +1190,7 @@ function exportSceneToGLB(scene, filename) {
           }
           resolve(blob);
         } catch (e) { cleanup(); reject(e); }
-      }, (err) => { cleanup(); reject(err || new Error('Export fehlgeschlagen')); },
-      { binary: true, onlyVisible: false });
+      }, { binary: true, onlyVisible: false });
     } catch (e) { reject(e); }
   });
 }
