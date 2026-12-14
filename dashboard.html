@@ -354,10 +354,14 @@
                         <button onclick="syncLieferando()">🔄 Aktualisieren</button>
                     </div>
                 </div>
-                <div class="kpi-grid" style="grid-template-columns: repeat(6, 1fr);">
+                <div class="kpi-grid" style="grid-template-columns: repeat(7, 1fr);">
                     <div class="kpi-card"><div class="kpi-title">Gesamt</div><div class="kpi-value" id="lf-kpi-total">-</div></div>
                     <div class="kpi-card"><div class="kpi-title">⏳ Wartet</div><div class="kpi-value" id="lf-kpi-waiting" style="color: var(--warning);">-</div></div>
-                    <div class="kpi-card"><div class="kpi-title">🔄 In Bearbeitung</div><div class="kpi-value" id="lf-kpi-active" style="color: var(--primary);">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">🔄 Angenommen</div><div class="kpi-value" id="lf-kpi-active" style="color: var(--primary);">-</div></div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">💶 Bezahlt</div>
+                        <div class="kpi-value" id="lf-kpi-paid" style="color: #94e2d5;">-</div>
+                    </div>
                     <div class="kpi-card"><div class="kpi-title">✅ Abgeschlossen</div><div class="kpi-value" id="lf-kpi-done" style="color: var(--success);">-</div></div>
                     <div class="kpi-card"><div class="kpi-title">💰 Umsatz (Reell)</div><div class="kpi-value" id="lf-kpi-revenue" style="font-size: 1.4em;">-</div></div>
                     <div class="kpi-card"><div class="kpi-title">📈 Gewinn (Reell)</div><div class="kpi-value" id="lf-kpi-profit" style="font-size: 1.4em; color: var(--success);">-</div></div>
@@ -379,7 +383,8 @@
                     <select id="lf-status-filter" class="search-bar" style="width: 200px; margin-bottom: 0; cursor: pointer;" onchange="filterLieferando()">
                         <option value="all">Alle Status</option>
                         <option value="wartet">⏳ Wartet</option>
-                        <option value="angenommen">🔄 In Bearbeitung</option>
+                        <option value="angenommen">🔄 Angenommen</option>
+                        <option value="bezahlt">💶 Bezahlt</option>
                         <option value="abgeschlossen">✅ Abgeschlossen</option>
                         <option value="abgelehnt">❌ Abgelehnt</option>
                     </select>
@@ -1246,19 +1251,24 @@
         });
 
         function renderLieferando() {
-            let w=0, a=0, d=0, r=0, tRev=0, tExp=0, aRev=0, aExp=0;
+            let w=0, a=0, b=0, d=0, r=0, tRev=0, tExp=0, aRev=0, aExp=0;
             currentLieferandoOrders.forEach(o => {
-                if (o.status === 'wartet') w++; else if (o.status === 'angenommen') a++; else if (o.status === 'abgeschlossen') d++; else if (o.status === 'abgelehnt') r++;
+                if (o.status === 'wartet') w++;
+                else if (o.status === 'angenommen') a++;
+                else if (o.status === 'bezahlt') b++;
+                else if (o.status === 'abgeschlossen') d++;
+                else if (o.status === 'abgelehnt') r++;
                 if (o.status !== 'abgelehnt') {
                     const rev = (Number(o.endpreis)||0) + (Number(o.trinkgeld)||0);
                     const exp = Number(o.ausgaben)||0;
                     tRev += rev; tExp += exp;
-                    if (o.bezahlt || o.status === 'abgeschlossen') { aRev += rev; aExp += exp; }
+                    if (o.bezahlt || o.status === 'bezahlt' || o.status === 'abgeschlossen') { aRev += rev; aExp += exp; }
                 }
             });
             document.getElementById('lf-kpi-total').textContent = currentLieferandoOrders.length;
             document.getElementById('lf-kpi-waiting').textContent = w;
             document.getElementById('lf-kpi-active').textContent = a;
+            document.getElementById('lf-kpi-paid').textContent = b;
             document.getElementById('lf-kpi-done').textContent = d;
             document.getElementById('lf-kpi-revenue').textContent = formatCoins(aRev);
             document.getElementById('lf-kpi-profit').textContent = formatCoins(aRev - aExp);
@@ -1305,12 +1315,13 @@
             statusChartInstance = new Chart(ctxStatus, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Wartet', 'In Bearbeitung', 'Abgeschlossen', 'Abgelehnt'],
+                    labels: ['Wartet', 'Angenommen', 'Bezahlt', 'Abgeschlossen', 'Abgelehnt'],
                     datasets: [{
-                        data: [w, a, d, r],
+                        data: [w, a, b, d, r],
                         backgroundColor: [
                             'rgba(249, 226, 175, 0.8)',
                             'rgba(137, 180, 250, 0.8)',
+                            'rgba(148, 226, 213, 0.8)',
                             'rgba(166, 227, 161, 0.8)',
                             'rgba(243, 139, 168, 0.8)'
                         ],
@@ -1331,10 +1342,12 @@
             if (!currentLieferandoOrders.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Keine Bestellungen vorhanden.</td></tr>'; return; }
             tbody.innerHTML = '';
             [...currentLieferandoOrders].sort((a,b) => (Number(b.timestamp)||0) - (Number(a.timestamp)||0)).forEach(o => {
-                const end = Number(o.endpreis)||0; const tip = Number(o.trinkgeld)||0; const isPaid = o.bezahlt || o.status === 'abgeschlossen';
+                const end = Number(o.endpreis)||0; const tip = Number(o.trinkgeld)||0;
+                const isPaid = o.bezahlt || o.status === 'bezahlt' || o.status === 'abgeschlossen';
                 let sBadge = `<span class="badge badge-info">${o.status}</span>`;
                 if (o.status === 'wartet') sBadge = '<span class="badge badge-warning">⏳ Wartet</span>';
-                if (o.status === 'angenommen') sBadge = '<span class="badge badge-primary">🔄 In Bearbeitung</span>';
+                if (o.status === 'angenommen') sBadge = '<span class="badge badge-primary">🔄 Angenommen</span>';
+                if (o.status === 'bezahlt') sBadge = '<span class="badge" style="background: rgba(148, 226, 213, 0.2); color: #94e2d5;">💶 Bezahlt</span>';
                 if (o.status === 'abgeschlossen') sBadge = '<span class="badge badge-success">✅ Abgeschlossen</span>';
                 if (o.status === 'abgelehnt') sBadge = '<span class="badge badge-danger">❌ Abgelehnt</span>';
 
@@ -1343,7 +1356,7 @@
 
                 let act = '';
                 if (o.status === 'wartet') act = `<button class="btn-success btn-icon" onclick="openAcceptLieferandoModal('${o.id}')">✅</button><button class="btn-danger btn-icon" onclick="actionRejectLieferando('${o.id}')">❌</button>`;
-                else if (o.status === 'angenommen') act = `<button class="btn-success btn-icon" onclick="actionCloseLieferando('${o.id}')">✅</button>`;
+                else if (o.status === 'angenommen' || o.status === 'bezahlt') act = `<button class="btn-success btn-icon" onclick="actionCloseLieferando('${o.id}')">✅</button>`;
                 if (o.status !== 'abgelehnt') act += `<button class="btn-warning btn-icon" onclick="openTipModal('${o.id}')">💰</button>`;
                 if (!isPaid && o.status !== 'abgelehnt') act += `<button class="btn-primary btn-icon" onclick="actionMarkPaidLieferando('${o.id}')">💶</button>`;
                 act += `<button class="btn-icon" onclick="openLieferandoDetail('${o.id}')" style="background: var(--border);">👁️</button><button class="btn-danger btn-icon" onclick="actionDeleteLieferando('${o.id}')">🗑️</button>`;
@@ -1374,12 +1387,20 @@
             const o = currentLieferandoOrders.find(x => String(x.id) === String(id));
             if (!o) return;
             document.getElementById('lf-detail-title').textContent = `🛒 Bestellung #${o.id}`;
+
+            let bezahltZeile = '';
+            if (o.bezahlt_at) {
+                const dt = new Date(Number(o.bezahlt_at) * 1000).toLocaleString('de-DE');
+                bezahltZeile = `<div style="grid-column: span 2;"><span style="color: var(--text-muted); font-size: 0.85em;">Bezahlt am:</span><br><b style="color: #94e2d5;">💶 ${dt}</b>${o.zahlung_erhalten_von ? ` <span style="color: var(--text-muted); font-size: 0.8em;">(${o.zahlung_erhalten_von})</span>` : ''}</div>`;
+            }
+
             document.getElementById('lf-detail-body').innerHTML = `
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px;">
                     <div><span style="color: var(--text-muted); font-size: 0.85em;">Kunde:</span><br><b>${o.user_name || '-'}</b> (${o.ingame || '-'})</div>
                     <div><span style="color: var(--text-muted); font-size: 0.85em;">Option & Lieferort:</span><br><b>${o.lieferung_oder_abholung || '-'}</b> · ${o.lieferort || '-'}</div>
                     <div><span style="color: var(--text-muted); font-size: 0.85em;">Preis & Trinkgeld:</span><br><b>${formatCoins(o.endpreis)}</b> (+${formatCoins(o.trinkgeld)})</div>
                     <div><span style="color: var(--text-muted); font-size: 0.85em;">Rabattcode & Deadline:</span><br><b>${o.rabatt_code || 'Keiner'}</b> · ${o.deadline || '-'}</div>
+                    ${bezahltZeile}
                 </div>
                 <label style="color: var(--primary); font-weight: bold;">Bestellte Items:</label>
                 <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); white-space: pre-wrap; font-family: monospace; font-size: 0.9em; max-height: 250px; overflow-y: auto;">${o.items_text || 'Keine Items angegeben.'}</div>
