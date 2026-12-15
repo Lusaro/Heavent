@@ -183,6 +183,32 @@
         @media (max-width: 1200px) { .overview-two-col { grid-template-columns: 1fr; } }
         @media (max-width: 900px) { .overview-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 700px) { .overview-grid { grid-template-columns: 1fr; } }
+        .bank-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 28px 32px; margin-bottom: 20px; border: 1px solid var(--border); background: linear-gradient(135deg, #1e1e2e, #26233a 55%, #1b2a38); }
+        .bank-hero::before { content: ''; position: absolute; inset: -60%; background: conic-gradient(from 0deg, transparent, rgba(249,226,175,.16), transparent 30%, rgba(137,180,250,.16), transparent 60%, rgba(166,227,161,.14), transparent); animation: bankSpin 16s linear infinite; }
+        .bank-hero > * { position: relative; }
+        @keyframes bankSpin { to { transform: rotate(360deg); } }
+        .bank-label { color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; font-size: .75em; }
+        .bank-total { font-size: 3.4em; font-weight: 800; line-height: 1.1; background: linear-gradient(90deg, #f9e2af, #a6e3a1, #89b4fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .bank-av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--border); display: inline-flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+        .bank-user { display: flex; align-items: center; gap: 10px; }
+        .podium { display: flex; align-items: flex-end; justify-content: center; gap: 12px; height: 230px; }
+        .pod { flex: 1; max-width: 150px; border-radius: 12px 12px 0 0; padding: 12px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: .25s; border: 1px solid var(--border); border-bottom: none; }
+        .pod:hover { transform: translateY(-4px); }
+        .pod-1 { background: linear-gradient(180deg, rgba(249,226,175,.28), rgba(249,226,175,.04)); }
+        .pod-2 { background: linear-gradient(180deg, rgba(166,173,200,.25), rgba(166,173,200,.04)); }
+        .pod-3 { background: linear-gradient(180deg, rgba(250,179,135,.25), rgba(250,179,135,.04)); }
+        .pod-name { font-weight: bold; font-size: .9em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pod-val { font-family: monospace; color: var(--success); font-size: .85em; }
+        .pod-medal { font-size: 1.8em; margin-top: auto; }
+        .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .chip-row button { background: var(--border); color: var(--text); padding: 5px 10px; font-size: .8em; }
+        .bank-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .bank-tools .tool { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+        .bank-tools .tool label { margin-bottom: 4px; }
+        .bank-tools .tool .modal-input { margin-bottom: 8px; padding: 7px; }
+        .log-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 4px; border-bottom: 1px dashed var(--border); font-size: .85em; }
+        .log-row:last-child { border-bottom: none; }
+        .bank-scroll { max-height: 330px; overflow-y: auto; }
     </style>
 </head>
 <body>
@@ -208,6 +234,7 @@
             <div class="nav-item" onclick="switchView('probephasen', this)">🧪 Probephasen</div>
             <div class="nav-item" onclick="switchView('bewerbungen', this)">📝 Bewerbungen</div>
             <div class="nav-item" onclick="switchView('todos', this)">📋 Aufgaben & Logs</div>
+            <div class="nav-item" onclick="switchView('bank', this)">🏦 Bank</div>
         </div>
 
         <!-- Main Content -->
@@ -534,6 +561,72 @@
                     </table>
                 </div>
             </div>
+
+            <!-- ============ VIEW: BANK ============ -->
+            <div id="view-bank" class="view">
+                <div class="header-bar">
+                    <h1>🏦 Bank & Economy</h1>
+                    <div class="header-actions">
+                        <button class="btn-success" onclick="openBankCreate()">➕ Konto anlegen</button>
+                        <button onclick="syncBank()">🔄 Aktualisieren</button>
+                    </div>
+                </div>
+
+                <div class="bank-hero">
+                    <div class="bank-label">Gesamtvermögen im Umlauf</div>
+                    <div class="bank-total" id="bk-total">-</div>
+                    <div class="status-pill" id="bk-sub">–</div>
+                </div>
+
+                <div class="kpi-grid" style="grid-template-columns: repeat(6, 1fr);">
+                    <div class="kpi-card"><div class="kpi-title">Konten</div><div class="kpi-value" id="bk-kpi-n">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Ø Kontostand</div><div class="kpi-value" id="bk-kpi-avg" style="font-size: 1.4em;">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Median</div><div class="kpi-value" id="bk-kpi-med" style="font-size: 1.4em;">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Reichstes Konto</div><div class="kpi-value" id="bk-kpi-top" style="font-size: 1.4em; color: var(--warning);">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Top-10-Anteil</div><div class="kpi-value" id="bk-kpi-share" style="color: var(--danger);">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">Offene Auszahlungen</div><div class="kpi-value" id="bk-kpi-open" style="color: var(--success);">-</div></div>
+                </div>
+
+                <div class="overview-two-col" style="margin-bottom: 20px;">
+                    <div class="overview-panel"><h3>🏆 Podium</h3><div class="podium" id="bk-podium"></div></div>
+                    <div class="overview-panel"><h3>📊 Vermögensverteilung</h3><div style="height: 230px; position: relative;"><canvas id="bk-dist-chart"></canvas></div></div>
+                </div>
+
+                <div class="overview-two-col" style="margin-bottom: 20px;">
+                    <div class="overview-panel"><h3>💎 Top 10</h3><div style="height: 300px; position: relative;"><canvas id="bk-top-chart"></canvas></div></div>
+                    <div class="overview-panel">
+                        <h3>⚙️ Economy-Werkzeuge</h3>
+                        <div class="bank-tools">
+                            <div class="tool"><label>🎁 Allen Konten gutschreiben</label><input type="number" id="bk-giveall" class="modal-input" placeholder="z.B. 500 (negativ = Abzug)"><button class="btn-success" style="width:100%" onclick="bankGiveAll()">An alle</button></div>
+                            <div class="tool"><label>📈 Inflation / Steuer (± %)</label><input type="number" id="bk-scale" class="modal-input" placeholder="z.B. 10 oder -5"><button class="btn-warning" style="width:100%" onclick="bankScale()">Anwenden</button></div>
+                            <div class="tool"><label>🪙 /coins Min – Max</label><div style="display:flex; gap:6px;"><input type="number" id="bk-cmin" class="modal-input"><input type="number" id="bk-cmax" class="modal-input"></div><label>Cooldown (Stunden)</label><input type="number" step="0.5" id="bk-ccd" class="modal-input"></div>
+                            <div class="tool" style="display:flex; flex-direction:column; justify-content:flex-end; gap:8px;"><button class="btn-success" onclick="bankSaveSettings()">💾 /coins speichern</button><button class="btn-danger" onclick="bankResetAllCd()">⏱️ Alle Cooldowns zurücksetzen</button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="bk-search" class="search-bar" placeholder="🔍 Suche nach Name oder User-ID..." style="flex: 1; margin-bottom: 0;" oninput="renderBank()">
+                    <select id="bk-sort" class="search-bar" style="width: 220px; margin-bottom: 0; cursor: pointer;" onchange="renderBank()">
+                        <option value="balance">Sortierung: Kontostand</option>
+                        <option value="streak">Sortierung: Streak</option>
+                        <option value="name">Sortierung: Name</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead><tr><th>#</th><th>User</th><th>Kontostand</th><th>Streak</th><th>Daily</th><th>/coins</th><th style="text-align: right;">Aktionen</th></tr></thead>
+                        <tbody id="bk-tbody"><tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Lade Daten...</td></tr></tbody>
+                    </table>
+                </div>
+
+                <div class="overview-two-col">
+                    <div class="overview-panel"><h3>💸 Coin-Auszahlungen</h3><div class="bank-scroll" id="bk-orders"></div></div>
+                    <div class="overview-panel"><h3>🧾 Bank-Log</h3><div class="bank-scroll" id="bk-log"></div></div>
+                </div>
+            </div>
+
 
             <!-- ============ VIEW: PROBEPHASEN ============ -->
             <div id="view-probephasen" class="view">
@@ -874,6 +967,51 @@
         </div>
     </div>
 
+    <!-- MODAL: BANK USER -->
+    <div id="bank-modal" class="modal-overlay" onclick="closeModal('bank-modal')">
+        <div class="modal" onclick="event.stopPropagation()" style="max-width: 680px;">
+            <h2 id="bm-title" class="bank-user"></h2>
+            <div id="bm-info" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; background: var(--bg); padding: 14px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px;"></div>
+            <label>Betrag</label>
+            <input type="number" id="bm-amount" class="modal-input" value="1000">
+            <div class="chip-row">
+                <button onclick="setBankAmt(100)">100</button><button onclick="setBankAmt(1000)">1.000</button><button onclick="setBankAmt(10000)">10.000</button><button onclick="setBankAmt(100000)">100.000</button><button onclick="setBankAmt(1000000)">1 Mio</button>
+            </div>
+            <div class="modal-buttons" style="grid-template-columns: 1fr 1fr 1fr;">
+                <button class="btn-success" onclick="bankUserAct('bank_add', 1)">＋ Gutschrift</button>
+                <button class="btn-danger" onclick="bankUserAct('bank_add', -1)">－ Abzug</button>
+                <button class="btn-warning" onclick="bankUserAct('bank_set', 1)">＝ Setzen</button>
+            </div>
+            <details><summary>🔥 Streak bearbeiten</summary><div class="details-content">
+                <div class="form-row"><div><label>Streak-Tage</label><input type="number" id="bm-s-count" class="modal-input"></div><div><label>Multiplikator-Stufe (0–3)</label><input type="number" id="bm-s-years" class="modal-input" min="0" max="3"></div></div>
+                <button class="btn-success" style="width:100%" onclick="bankSaveStreak()">💾 Streak speichern</button>
+            </div></details>
+            <details><summary>💸 Überweisen</summary><div class="details-content">
+                <label>Empfänger User-ID (Konto muss existieren)</label><input type="text" id="bm-to" class="modal-input" placeholder="123456789012345678">
+                <button class="btn-primary" style="width:100%" onclick="bankTransfer()">Betrag oben überweisen</button>
+            </div></details>
+            <details><summary>🛠️ Zurücksetzen & Löschen</summary><div class="details-content">
+                <div class="modal-buttons" style="grid-template-columns: 1fr 1fr;">
+                    <button class="btn-warning" onclick="bankUserSimple('bank_reset_daily')">📅 Daily-Zähler</button>
+                    <button class="btn-warning" onclick="bankUserSimple('bank_reset_cooldown')">⏱️ /coins-Cooldown</button>
+                </div>
+                <button class="btn-danger" style="width:100%" onclick="bankDeleteUser()">🗑️ Konto komplett löschen</button>
+            </div></details>
+            <div class="modal-buttons" style="grid-template-columns: 1fr; margin-top: 10px;"><button onclick="closeModal('bank-modal')" style="background: var(--border); color: var(--text);">Schließen</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: KONTO ANLEGEN -->
+    <div id="bank-create-modal" class="modal-overlay" onclick="closeModal('bank-create-modal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>➕ Konto anlegen</h2>
+            <label>Discord User-ID</label><input type="text" id="bc-uid" class="modal-input" placeholder="123456789012345678">
+            <label>Startguthaben</label><input type="number" id="bc-amount" class="modal-input" value="0">
+            <div class="modal-buttons"><button class="btn-success" onclick="bankCreate()">Anlegen</button><button onclick="closeModal('bank-create-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button></div>
+        </div>
+    </div>
+
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -978,6 +1116,7 @@
             if (viewName === 'todos') { renderTodos(); renderMeetings(); }
             if (viewName === 'bewerbungen') renderBewerbungen();
             if (viewName === 'probephasen') renderProbephasen();
+            if (viewName === 'bank') renderBank();
         }
 
         window.closeModal = function(modalId) {
@@ -985,7 +1124,7 @@
         }
 
         window.syncAll = function() {
-            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen();
+            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank();
         }
 
         function updateOverview() {
@@ -2138,6 +2277,164 @@
             renderBewerbungen();
             updateOverview();
         });
+        // ==========================================
+        // BANK
+        // ==========================================
+        let currentBank = { users: {}, config: {}, orders: [], log: [], updated: 0 };
+        let bankTopChart = null, bankDistChart = null, activeBankUser = null;
+        const bkEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const bkArr = x => Array.isArray(x) ? x.filter(Boolean) : Object.values(x || {}).filter(Boolean);
+        const bkEl = id => document.getElementById(id);
+        const bankCmd = o => push(ref(db, 'dashboard_commands'), { ...o, timestamp: Date.now() });
+        window.bankCmd = bankCmd;
+        const bkAv = (u, s = 34) => u.avatar
+            ? `<img class="bank-av" style="width:${s}px;height:${s}px" src="${bkEsc(u.avatar)}">`
+            : `<span class="bank-av" style="width:${s}px;height:${s}px">${bkEsc((u.name || '?')[0])}</span>`;
+
+        window.syncBank = function() { bankCmd({ action: 'sync_bank' }); }
+
+        onValue(ref(db, 'dashboard_data/bank'), (snap) => {
+            const v = snap.val() || {};
+            currentBank = { users: v.users || {}, config: v.config || {}, orders: bkArr(v.orders), log: bkArr(v.log), updated: v.updated || 0 };
+            renderBank();
+        });
+
+        window.renderBank = function() {
+            const list = Object.entries(currentBank.users).map(([id, u]) => ({ id, ...u }));
+            const byBal = [...list].sort((a, b) => (b.balance || 0) - (a.balance || 0));
+            const bals = byBal.map(u => u.balance || 0).reverse();
+            const n = list.length, total = bals.reduce((s, x) => s + x, 0);
+            const top10 = byBal.slice(0, 10).reduce((s, u) => s + (u.balance || 0), 0);
+            const openOrders = currentBank.orders.filter(o => o.status === 'Offen' || o.status === 'pending');
+
+            bkEl('bk-total').textContent = formatCoins(total);
+            bkEl('bk-sub').textContent = `${n} Konten · Stand ${currentBank.updated ? new Date(currentBank.updated * 1000).toLocaleTimeString('de-DE') : '–'}`;
+            bkEl('bk-kpi-n').textContent = n;
+            bkEl('bk-kpi-avg').textContent = formatCoins(n ? total / n : 0);
+            bkEl('bk-kpi-med').textContent = formatCoins(n ? bals[Math.floor(n / 2)] : 0);
+            bkEl('bk-kpi-top').textContent = formatCoins(byBal[0]?.balance || 0);
+            bkEl('bk-kpi-share').textContent = total ? Math.round(top10 / total * 100) + '%' : '–';
+            bkEl('bk-kpi-open').textContent = openOrders.length;
+
+            // Podium
+            const heights = [200, 160, 125], medals = ['🥇', '🥈', '🥉'];
+            bkEl('bk-podium').innerHTML = [1, 0, 2].filter(i => byBal[i]).map(i => {
+                const u = byBal[i];
+                return `<div class="pod pod-${i + 1}" style="height:${heights[i]}px" onclick="openBankUser('${u.id}')">${bkAv(u, 44)}<div class="pod-name">${bkEsc(u.name)}</div><div class="pod-val">${formatCoins(u.balance)}</div><div class="pod-medal">${medals[i]}</div></div>`;
+            }).join('') || '<p class="empty-state" style="width:100%">Keine Konten.</p>';
+
+            // Charts
+            if (bankTopChart) bankTopChart.destroy();
+            if (bankDistChart) bankDistChart.destroy();
+            const t10 = byBal.slice(0, 10);
+            bankTopChart = new Chart(bkEl('bk-top-chart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: t10.map(u => u.name), datasets: [{ data: t10.map(u => u.balance), backgroundColor: t10.map((_, i) => `hsla(${220 - i * 16}, 80%, 72%, .75)`), borderRadius: 6 }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: { x: { ticks: { color: '#cdd6f4' }, grid: { color: '#313244' } }, y: { ticks: { color: '#cdd6f4' }, grid: { display: false } } } }
+            });
+            const edges = [[0, 0, '0'], [1, 999, '1–999'], [1000, 9999, '1k–10k'], [10000, 99999, '10k–100k'], [100000, 999999, '100k–1M'], [1000000, Infinity, '1M+']];
+            bankDistChart = new Chart(bkEl('bk-dist-chart').getContext('2d'), {
+                type: 'doughnut',
+                data: { labels: edges.map(e => e[2]), datasets: [{ data: edges.map(e => bals.filter(b => b >= e[0] && b <= e[1]).length),
+                    backgroundColor: ['#585b70', '#89b4fa', '#94e2d5', '#a6e3a1', '#f9e2af', '#f38ba8'], borderColor: '#1e1e2e', borderWidth: 2 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#cdd6f4' } } } }
+            });
+
+            // Einstellungen (nicht überschreiben, wenn gerade getippt wird)
+            const c = currentBank.config;
+            [['bk-cmin', c.coins_min], ['bk-cmax', c.coins_max], ['bk-ccd', (c.coins_cooldown || 0) / 3600]].forEach(([id, v]) => {
+                if (document.activeElement !== bkEl(id) && v !== undefined) bkEl(id).value = v;
+            });
+
+            // Tabelle
+            const q = (bkEl('bk-search').value || '').toLowerCase(), so = bkEl('bk-sort').value;
+            const rank = new Map(byBal.map((u, i) => [u.id, i + 1]));
+            const maxBal = byBal[0]?.balance || 1;
+            const rows = list.filter(u => `${u.id} ${u.name}`.toLowerCase().includes(q));
+            rows.sort(so === 'streak' ? (a, b) => b.streak - a.streak : so === 'name' ? (a, b) => String(a.name).localeCompare(b.name) : (a, b) => b.balance - a.balance);
+            const now = Date.now();
+            bkEl('bk-tbody').innerHTML = rows.length ? rows.slice(0, 300).map(u => `
+                <tr>
+                    <td style="font-family: monospace; color: var(--text-muted);">${rank.get(u.id)}</td>
+                    <td><div class="bank-user">${bkAv(u)}<div><b>${bkEsc(u.name)}</b><br><span style="font-size: .75em; color: var(--text-muted);">${u.id}</span></div></div></td>
+                    <td style="min-width: 160px;"><b style="font-family: monospace; color: var(--success);">${formatCoins(u.balance)}</b>
+                        <div class="progress-bg" style="margin-top: 5px;"><div class="progress-fill p-green" style="width: ${Math.max(2, Math.round((u.balance || 0) / maxBal * 100))}%"></div></div></td>
+                    <td>🔥 <b>${u.streak}</b>d <span style="color: var(--text-muted); font-size: .8em;">×${Math.pow(10, u.years || 0)} · max ${u.max_streak}</span></td>
+                    <td>${u.daily_used ? '<span class="badge badge-success">✅ heute</span>' : '<span class="badge badge-warning">⏳ offen</span>'}</td>
+                    <td>${u.cooldown_until * 1000 > now ? '<span class="badge badge-danger">⏱️ Cooldown</span>' : '<span class="badge badge-success">bereit</span>'}</td>
+                    <td><div class="row-actions"><button class="btn-icon" onclick="openBankUser('${u.id}')" style="background: var(--border);">⚙️</button></div></td>
+                </tr>`).join('') : '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Keine Konten gefunden.</td></tr>';
+
+            // Auszahlungen
+            bkEl('bk-orders').innerHTML = currentBank.orders.length ? currentBank.orders.map(o => {
+                const open = o.status === 'Offen' || o.status === 'pending';
+                const badge = open ? 'badge-warning' : o.status === 'erledigt' ? 'badge-success' : 'badge-danger';
+                return `<div class="log-row"><div><b>#${o.id}</b> ${bkEsc(o.user_name)} · <span style="font-family: monospace; color: var(--success);">${formatCoins(o.amount)}</span><br><span style="color: var(--text-muted); font-size: .85em;">Ingame: ${bkEsc(o.ingame_name)}</span></div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="badge ${badge}">${bkEsc(o.status)}</span>
+                    ${open ? `<button class="btn-success btn-icon" title="Erledigt" onclick="bankCmd({action:'bank_order_done', order_id:${o.id}})">✅</button><button class="btn-warning btn-icon" title="Erstatten" onclick="if(confirm('Coins erstatten?')) bankCmd({action:'bank_order_refund', order_id:${o.id}})">↩️</button>` : ''}</div></div>`;
+            }).join('') : '<p class="empty-state">Keine Auszahlungen.</p>';
+
+            // Log
+            bkEl('bk-log').innerHTML = currentBank.log.length ? currentBank.log.map(l => `
+                <div class="log-row"><div><b>${bkEsc(l.action.replace('bank_', ''))}</b> ${l.name ? '· ' + bkEsc(l.name) : ''}<br><span style="color: var(--text-muted); font-size: .85em;">${bkEsc(l.note || '')}</span></div>
+                <div style="text-align: right;"><span style="font-family: monospace; color: ${l.amount < 0 ? 'var(--danger)' : 'var(--success)'};">${l.amount ? formatCoins(l.amount) : ''}</span><br><span style="color: var(--text-muted); font-size: .75em;">${new Date(l.ts * 1000).toLocaleString('de-DE')}</span></div></div>`).join('')
+                : '<p class="empty-state">Noch keine Einträge.</p>';
+        }
+
+        window.openBankUser = function(id) {
+            const u = currentBank.users[id]; if (!u) return;
+            activeBankUser = id;
+            bkEl('bm-title').innerHTML = `${bkAv(u, 40)} ${bkEsc(u.name)}`;
+            const cell = (l, v) => `<div><span style="color: var(--text-muted); font-size: .8em;">${l}</span><br><b>${v}</b></div>`;
+            bkEl('bm-info').innerHTML = cell('User-ID', id) + cell('Kontostand', formatCoins(u.balance)) + cell('Streak', `🔥 ${u.streak}d (×${Math.pow(10, u.years || 0)})`)
+                + cell('Max-Streak', u.max_streak + 'd') + cell('Letzter Daily', u.last_claim ? new Date(u.last_claim * 1000).toLocaleDateString('de-DE') : '–') + cell('Daily heute', u.daily_used ? '✅' : '⏳');
+            bkEl('bm-s-count').value = u.streak; bkEl('bm-s-years').value = u.years || 0; bkEl('bm-to').value = '';
+            bkEl('bank-modal').style.display = 'flex';
+        }
+        window.setBankAmt = v => { bkEl('bm-amount').value = v; }
+        window.bankUserAct = function(action, sign) {
+            const a = parseInt(bkEl('bm-amount').value);
+            if (isNaN(a) || a < 0) return alert('Bitte einen gültigen Betrag eingeben.');
+            if (action === 'bank_set' && !confirm(`Kontostand auf ${formatCoins(a)} setzen?`)) return;
+            bankCmd({ action, user_id: activeBankUser, amount: a * sign }); closeModal('bank-modal');
+        }
+        window.bankSaveStreak = function() {
+            bankCmd({ action: 'bank_set_streak', user_id: activeBankUser, count: parseInt(bkEl('bm-s-count').value) || 0, years: parseInt(bkEl('bm-s-years').value) || 0 }); closeModal('bank-modal');
+        }
+        window.bankTransfer = function() {
+            const to = bkEl('bm-to').value.trim(), a = parseInt(bkEl('bm-amount').value);
+            if (!/^\d{15,22}$/.test(to) || !(a > 0)) return alert('Gültige Empfänger-ID und Betrag > 0 nötig.');
+            if (!confirm(`${formatCoins(a)} überweisen?`)) return;
+            bankCmd({ action: 'bank_transfer', user_id: activeBankUser, to_user_id: to, amount: a }); closeModal('bank-modal');
+        }
+        window.bankUserSimple = function(action) { bankCmd({ action, user_id: activeBankUser }); closeModal('bank-modal'); }
+        window.bankDeleteUser = function() {
+            if (!confirm('Konto, Streak und Cooldown endgültig löschen?')) return;
+            bankCmd({ action: 'bank_delete', user_id: activeBankUser }); closeModal('bank-modal');
+        }
+        window.openBankCreate = function() { bkEl('bc-uid').value = ''; bkEl('bc-amount').value = 0; bkEl('bank-create-modal').style.display = 'flex'; }
+        window.bankCreate = function() {
+            const uid = bkEl('bc-uid').value.trim();
+            if (!/^\d{15,22}$/.test(uid)) return alert('Bitte eine gültige Discord User-ID eingeben.');
+            bankCmd({ action: 'bank_create', user_id: uid, amount: parseInt(bkEl('bc-amount').value) || 0 }); closeModal('bank-create-modal');
+        }
+        window.bankGiveAll = function() {
+            const a = parseInt(bkEl('bk-giveall').value);
+            if (!a) return alert('Betrag eingeben.');
+            if (!confirm(`${formatCoins(a)} an ALLE ${Object.keys(currentBank.users).length} Konten?`)) return;
+            bankCmd({ action: 'bank_give_all', amount: a }); bkEl('bk-giveall').value = '';
+        }
+        window.bankScale = function() {
+            const p = parseFloat(bkEl('bk-scale').value);
+            if (!p) return alert('Prozentwert eingeben.');
+            if (!confirm(`Alle Kontostände um ${p > 0 ? '+' : ''}${p}% ändern?`)) return;
+            bankCmd({ action: 'bank_scale', percent: p }); bkEl('bk-scale').value = '';
+        }
+        window.bankSaveSettings = function() {
+            bankCmd({ action: 'bank_settings', coins_min: parseInt(bkEl('bk-cmin').value) || 0, coins_max: parseInt(bkEl('bk-cmax').value) || 0, coins_cooldown: Math.round((parseFloat(bkEl('bk-ccd').value) || 0) * 3600) });
+        }
+        window.bankResetAllCd = function() { if (confirm('Cooldown ALLER User zurücksetzen?')) bankCmd({ action: 'bank_reset_cooldown' }); }
     </script>
 </body>
 </html>
