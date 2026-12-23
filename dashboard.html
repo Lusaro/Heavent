@@ -249,6 +249,7 @@
             <div class="nav-item" onclick="switchView('bank', this)">🏦 Bank</div>
             <div class="nav-item" onclick="switchView('luckydrop', this)">🍀 Lucky Drops</div>
             <div class="nav-item" onclick="switchView('gehalt', this)">💼 Gehalt</div>
+            <div class="nav-item" onclick="switchView('streamplan', this)">📺 Streamplan</div>
         </div>
 
         <!-- Main Content -->
@@ -684,6 +685,13 @@
                 <div class="overview-panel" style="margin-bottom:20px"><h3>📊 Rangliste laufender Monat</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Platz</th><th>Name</th><th>Blöcke</th><th>Blocklohn</th></tr></thead><tbody id="gh-rank"></tbody></table></div></div>
                 <div class="overview-panel" style="margin-bottom:20px"><h3>📜 MDM-Historie</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Monat</th><th>Gewinner</th><th>Blöcke</th></tr></thead><tbody id="gh-hist"></tbody></table></div></div>
                 <div class="overview-panel" style="margin-bottom:20px"><h3>🧾 Gehalts-Zahlungen</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Monat</th><th>Summe</th><th>Empfänger</th><th>Datum</th></tr></thead><tbody id="gh-paid"></tbody></table></div></div>
+            </div>
+
+            <!-- ============ VIEW: STREAMPLAN ============ -->
+            <div id="view-streamplan" class="view">
+                <div class="header-bar"><h1>📺 Streamplan</h1><button onclick="spSync()">🔄 Aktualisieren</button></div>
+                <h3 id="sp-result" style="color:var(--warning)"></h3>
+<div class="overview-panel" style="margin-bottom:20px"><h3>🗓️ Vorschau</h3><img id="sp-preview" alt="Monatsplan" style="max-width:100%;border-radius:12px;border:2px solid #9146ff;box-shadow:0 0 30px rgba(145,70,255,.35)"><div class="form-row" style="margin-top:15px"><div><label>Discord-Channel</label><select id="sp-channel" class="search-bar"></select></div><div><label>&nbsp;</label><button class="btn-success" onclick="spPost()">📤 Plan in Channel posten</button></div></div></div><div class="overview-panel" style="margin-bottom:20px"><h3>➕ Stream eintragen</h3><div class="form-row"><div><label>Streamer</label><select id="sp-slot-streamer" class="search-bar"></select></div><div><label>Wochen wiederholen (1-26)</label><input type="number" id="sp-weeks" class="search-bar" value="1" min="1" max="26"></div></div><div class="form-row"><div><label>Datum</label><input type="date" id="sp-date" class="search-bar" ></div><div><label>Uhrzeit</label><input type="time" id="sp-time" class="search-bar" value="20:00"></div></div><button class="btn-success" onclick="spSlot()">Eintragen</button></div><div class="overview-panel" style="margin-bottom:20px"><h3>⏰ Geplante Streams</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Wann</th><th>Streamer</th><th>Status</th><th>Aktionen</th></tr></thead><tbody id="sp-slots"></tbody></table></div></div><div class="overview-panel" style="margin-bottom:20px"><h3>🎙️ Streamer anlegen / ändern</h3><div class="form-row"><div><label>Anzeigename</label><input type="text" id="sp-name" class="search-bar" ></div><div><label>Discord-Mitglied</label><input type="text" id="sp-member" class="search-bar" list="sp-members" placeholder="@Name"></div></div><datalist id="sp-members"></datalist><div class="form-row"><div><label>Farbe</label><input type="color" id="sp-color" class="search-bar" value="#9146ff"></div><div><label><input type="checkbox" id="sp-on" checked> Aktiv</label></div></div><button class="btn-success" onclick="spStreamer()">💾 Speichern</button><br><br><div class="table-responsive"><table class="data-table"><thead><tr><th>Name</th><th>Mitglied</th><th>Status</th><th>Aktionen</th></tr></thead><tbody id="sp-streamers"></tbody></table></div></div>
             </div>
 
             <!-- ============ VIEW: PROBEPHASEN ============ -->
@@ -1177,6 +1185,7 @@
             if (viewName === 'bank') renderBank();
             if (viewName === 'luckydrop') { renderLuckydrop(); syncLuckydrop(); }
             if (viewName === 'gehalt') syncGehalt();
+            if (viewName === 'streamplan') spSync();
         }
 
         window.closeModal = function(modalId) {
@@ -1184,7 +1193,7 @@
         }
 
         window.syncAll = function() {
-            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank(); syncLuckydrop(); syncGehalt();
+            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank(); syncLuckydrop(); syncGehalt(); spSync();
         }
 
         function updateOverview() {
@@ -2577,6 +2586,42 @@
             ghRows('gh-hist', (mdm.history || []).map(e => [e.month, e.name, formatCoins(e.total)]));
             ghRows('gh-paid', (d.paid || []).map(e => [e.month, formatCoins(e.total), e.count, new Date(e.at * 1000).toLocaleDateString('de-DE')]));
             if (d.result && d.result.req === ghReq) { bkEl('gh-result').textContent = d.result.text; ghReq = null; }
+        });
+    
+        // ========== STREAMPLAN ==========
+        let spData = {}, spReq = null, spKey = null;
+        const spCmd = (action, extra = {}) => { spReq = Date.now(); if (action !== 'sync_streamplan') bkEl('sp-result').textContent = '⏳ Bot arbeitet...'; push(ref(db, 'dashboard_commands'), { action, timestamp: spReq, ...extra }); };
+        window.spSync = () => spCmd('sync_streamplan');
+        window.spPost = () => { if (confirm('Plan in diesen Channel posten? Die alte Plan-Nachricht wird gelöscht.')) spCmd('sp_post', { channel_id: bkEl('sp-channel').value }); };
+        window.spSlot = () => {
+            const streamer = bkEl('sp-slot-streamer').value, date = bkEl('sp-date').value, time = bkEl('sp-time').value;
+            if (!streamer || !date || !time) return alert('Streamer, Datum und Uhrzeit ausfüllen.');
+            spCmd('sp_slot_add', { streamer, date, time, weeks: parseInt(bkEl('sp-weeks').value) || 1 });
+        };
+        window.spStreamer = () => {
+            const name = bkEl('sp-name').value.trim(), m = (spData.members || []).find(x => '@' + x.tag === bkEl('sp-member').value.trim());
+            if (!name || !m) return alert('Name eingeben und ein Mitglied aus der Liste wählen (@ tippen).');
+            spCmd('sp_streamer', { key: spKey, name, member_id: m.id, color: bkEl('sp-color').value, enabled: bkEl('sp-on').checked });
+            spKey = null; bkEl('sp-name').value = ''; bkEl('sp-member').value = '';
+        };
+        window.spEdit = key => {
+            const s = (spData.streamers || []).find(x => x.key === key); if (!s) return;
+            spKey = key; bkEl('sp-name').value = s.name; bkEl('sp-member').value = '@' + s.tag; bkEl('sp-color').value = s.color.toLowerCase(); bkEl('sp-on').checked = s.enabled; bkEl('sp-name').focus();
+        };
+        window.spDelStreamer = key => { if (confirm('Streamer und alle seine Streams löschen?')) spCmd('sp_streamer_del', { key }); };
+        window.spToggle = id => spCmd('sp_slot_toggle', { slot: id });
+        window.spDelSlot = id => { if (confirm('Stream löschen?')) spCmd('sp_slot_del', { slot: id }); };
+        onValue(ref(db, 'dashboard_data/streamplan'), snap => {
+            const d = snap.val(); if (!d) return;
+            spData = d;
+            const list = d.streamers || [], chosen = bkEl('sp-slot-streamer').value;
+            if (d.preview) bkEl('sp-preview').src = d.preview;
+            bkEl('sp-members').innerHTML = (d.members || []).map(m => `<option value="@${bkEsc(m.tag)}">${bkEsc(m.name)}</option>`).join('');
+            bkEl('sp-channel').innerHTML = (d.channels || []).map(c => `<option value="${c.id}" ${c.id === d.channel ? 'selected' : ''}># ${bkEsc(c.name)}</option>`).join('');
+            bkEl('sp-slot-streamer').innerHTML = list.map(s => `<option value="${s.key}" ${s.key === chosen ? 'selected' : ''}>${bkEsc(s.name)}</option>`).join('');
+            bkEl('sp-streamers').innerHTML = list.map(s => `<tr><td><span style="color:${bkEsc(s.color)}">⬤</span> ${bkEsc(s.name)}</td><td>@${bkEsc(s.tag)}</td><td>${s.enabled ? '✅ aktiv' : '⏸️ pausiert'}</td><td><button onclick="spEdit('${s.key}')">✏️</button> <button class="btn-danger" onclick="spDelStreamer('${s.key}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="4">Noch keine Streamer.</td></tr>';
+            bkEl('sp-slots').innerHTML = (d.slots || []).map(s => `<tr><td>${bkEsc(s.when)}</td><td>${bkEsc(s.name)}</td><td>${s.status === 'scheduled' ? '✅ geplant' : '❌ abgesagt'}</td><td><button class="btn-warning" onclick="spToggle('${s.id}')">${s.status === 'scheduled' ? 'Absagen' : 'Wieder ansetzen'}</button> <button class="btn-danger" onclick="spDelSlot('${s.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="4">Nichts geplant.</td></tr>';
+            if (d.result && d.result.req === spReq) bkEl('sp-result').textContent = d.result.text;
         });
     </script>
 </body>
