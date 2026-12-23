@@ -221,6 +221,13 @@
         .ld-card.sel { border-color: var(--warning); box-shadow: 0 0 16px rgba(249,226,175,.4); }
         .ld-card img { width: 54px; height: 54px; border-radius: 50%; }
         @media (prefers-reduced-motion: reduce) { .ld-cell.spin { animation: none; } }
+        .dk-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+        .dk-file:hover { border-color: var(--primary); }
+        .dk-file.sel { border-color: var(--warning); }
+        .dk-file div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .dk-file small, .ld-card small { color: var(--text-muted); }
+        .dk-dm { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .dk-dm .att { display: inline-block; margin-top: 10px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
     </style>
 </head>
 <body>
@@ -250,6 +257,7 @@
             <div class="nav-item" onclick="switchView('luckydrop', this)">🍀 Lucky Drops</div>
             <div class="nav-item" onclick="switchView('gehalt', this)">💼 Gehalt</div>
             <div class="nav-item" onclick="switchView('streamplan', this)">📺 Streamplan</div>
+            <div class="nav-item" onclick="switchView('dokumente', this)">📨 Dokumente</div>
         </div>
 
         <!-- Main Content -->
@@ -692,6 +700,43 @@
                 <div class="header-bar"><h1>📺 Streamplan</h1><button onclick="spSync()">🔄 Aktualisieren</button></div>
                 <h3 id="sp-result" style="color:var(--warning)"></h3>
 <div class="overview-panel" style="margin-bottom:20px"><h3>🗓️ Vorschau</h3><img id="sp-preview" alt="Monatsplan" style="max-width:100%;border-radius:12px;border:2px solid #9146ff;box-shadow:0 0 30px rgba(145,70,255,.35)"><div class="form-row" style="margin-top:15px"><div><label>Discord-Channel</label><select id="sp-channel" class="search-bar"></select></div><div><label>&nbsp;</label><button class="btn-success" onclick="spPost()">📤 Plan in Channel posten</button></div></div></div><div class="overview-panel" style="margin-bottom:20px"><h3>➕ Stream eintragen</h3><div class="form-row"><div><label>Streamer</label><select id="sp-slot-streamer" class="search-bar"></select></div><div><label>Wochen wiederholen (1-26)</label><input type="number" id="sp-weeks" class="search-bar" value="1" min="1" max="26"></div></div><div class="form-row"><div><label>Datum</label><input type="date" id="sp-date" class="search-bar" ></div><div><label>Uhrzeit</label><input type="time" id="sp-time" class="search-bar" value="20:00"></div></div><button class="btn-success" onclick="spSlot()">Eintragen</button></div><div class="overview-panel" style="margin-bottom:20px"><h3>⏰ Geplante Streams</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Wann</th><th>Streamer</th><th>Status</th><th>Aktionen</th></tr></thead><tbody id="sp-slots"></tbody></table></div></div><div class="overview-panel" style="margin-bottom:20px"><h3>🎙️ Streamer anlegen / ändern</h3><div class="form-row"><div><label>Anzeigename</label><input type="text" id="sp-name" class="search-bar" ></div><div><label>Discord-Mitglied</label><input type="text" id="sp-member" class="search-bar" list="sp-members" placeholder="@Name"></div></div><datalist id="sp-members"></datalist><div class="form-row"><div><label>Farbe</label><input type="color" id="sp-color" class="search-bar" value="#9146ff"></div><div><label><input type="checkbox" id="sp-on" checked> Aktiv</label></div></div><button class="btn-success" onclick="spStreamer()">💾 Speichern</button><br><br><div class="table-responsive"><table class="data-table"><thead><tr><th>Name</th><th>Mitglied</th><th>Status</th><th>Aktionen</th></tr></thead><tbody id="sp-streamers"></tbody></table></div></div>
+            </div>
+
+            <!-- ============ VIEW: DOKUMENTE ============ -->
+            <div id="view-dokumente" class="view">
+                <div class="header-bar"><h1>📨 Dokumente per DM</h1><button onclick="syncDokumente()">🔄 Aktualisieren</button></div>
+                <h3 id="dk-result" style="white-space:pre-line;color:var(--warning)"></h3>
+                <div class="overview-two-col" style="margin-bottom:20px">
+                    <div class="overview-panel">
+                        <h3>1. PDF auswählen</h3>
+                        <div id="dk-files" class="bank-scroll"><p class="empty-state">Lade Daten...</p></div>
+                        <details style="margin-top:15px"><summary>➕ Neues PDF hochladen</summary><div class="details-content">
+                            <label>PDF-Datei (max. 5 MB)</label><input type="file" id="dk-file" class="modal-input" accept="application/pdf,.pdf" onchange="dkFileChosen()">
+                            <label>Name (gleicher Name ersetzt die alte Version)</label><input type="text" id="dk-name" class="modal-input" maxlength="80" placeholder="z.B. Creator-Guide">
+                            <button class="btn-success" id="dk-upload-btn" onclick="dkUpload()">⬆️ Hochladen</button>
+                        </div></details>
+                    </div>
+                    <div class="overview-panel">
+                        <h3>2. Nachricht & Vorschau</h3>
+                        <label>Text ({name} wird durch den Namen ersetzt)</label>
+                        <textarea id="dk-text" class="modal-input" rows="5" maxlength="1800" style="resize:vertical;font-family:inherit" oninput="dkPreview()">Hey {name}, hier ist ein Dokument für dich:</textarea>
+                        <div id="dk-preview" class="dk-dm"></div>
+                    </div>
+                </div>
+                <div class="overview-panel" style="margin-bottom:20px">
+                    <h3>3. Empfänger auswählen (max. 25)</h3>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px">
+                        <input id="dk-search" class="search-bar" style="flex:1;min-width:220px;margin:0" placeholder="@Name, Rolle oder ID suchen" oninput="renderDokumente()">
+                        <select id="dk-server" class="search-bar" style="width:220px;margin:0" onchange="renderDokumente()"><option value="">Alle Server</option></select>
+                        <button onclick="dkSelectShown()">Angezeigte auswählen</button>
+                        <button onclick="dkNone()">✖ Auswahl leeren</button>
+                    </div>
+                    <div id="dk-selected" class="chip-row"></div>
+                    <div id="dk-users" class="ld-grid"></div>
+                    <p id="dk-more" class="welcome-subtitle" style="margin-top:10px"></p>
+                    <button class="btn-success" id="dk-send-btn" style="margin-top:15px" onclick="dkSend()">📤 Senden</button>
+                </div>
+                <div class="overview-panel"><h3>🧾 Verlauf</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Datum</th><th>Empfänger</th><th>Dokument</th><th>Status</th></tr></thead><tbody id="dk-log"></tbody></table></div></div>
             </div>
 
             <!-- ============ VIEW: PROBEPHASEN ============ -->
@@ -1186,6 +1231,7 @@
             if (viewName === 'luckydrop') { renderLuckydrop(); syncLuckydrop(); }
             if (viewName === 'gehalt') syncGehalt();
             if (viewName === 'streamplan') spSync();
+            if (viewName === 'dokumente') { renderDokumente(); syncDokumente(); }
         }
 
         window.closeModal = function(modalId) {
@@ -1193,7 +1239,7 @@
         }
 
         window.syncAll = function() {
-            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank(); syncLuckydrop(); syncGehalt(); spSync();
+            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank(); syncLuckydrop(); syncGehalt(); spSync(); syncDokumente();
         }
 
         function updateOverview() {
@@ -2622,6 +2668,90 @@
             bkEl('sp-streamers').innerHTML = list.map(s => `<tr><td><span style="color:${bkEsc(s.color)}">⬤</span> ${bkEsc(s.name)}</td><td>@${bkEsc(s.tag)}</td><td>${s.enabled ? '✅ aktiv' : '⏸️ pausiert'}</td><td><button onclick="spEdit('${s.key}')">✏️</button> <button class="btn-danger" onclick="spDelStreamer('${s.key}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="4">Noch keine Streamer.</td></tr>';
             bkEl('sp-slots').innerHTML = (d.slots || []).map(s => `<tr><td>${bkEsc(s.when)}</td><td>${bkEsc(s.name)}</td><td>${s.status === 'scheduled' ? '✅ geplant' : '❌ abgesagt'}</td><td><button class="btn-warning" onclick="spToggle('${s.id}')">${s.status === 'scheduled' ? 'Absagen' : 'Wieder ansetzen'}</button> <button class="btn-danger" onclick="spDelSlot('${s.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="4">Nichts geplant.</td></tr>';
             if (d.result && d.result.req === spReq) bkEl('sp-result').textContent = d.result.text;
+        });
+    
+        // ========== DOKUMENTE ==========
+        let dkData = {}, dkDoc = null, dkReq = null, dkWait = null, dkShown = [];
+        const dkSel = new Set(), DK_MAX = 25;
+        const dkUsers = () => dkData.users || {};
+        const dkSize = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+        const dkMsg = t => bkEl('dk-result').textContent = t;
+        const dkBusy = on => { bkEl('dk-send-btn').disabled = on; bkEl('dk-upload-btn').disabled = on; };
+        const dkCmd = (action, extra = {}) => {
+            dkReq = Date.now(); dkBusy(true); dkMsg('⏳ Bot arbeitet...');
+            clearTimeout(dkWait);
+            dkWait = setTimeout(() => { dkBusy(false); dkMsg('⚠️ Noch keine Antwort vom Bot. Schau vor einem neuen Versuch in den Verlauf.'); }, 90000);
+            return push(ref(db, 'dashboard_commands'), { action, timestamp: dkReq, ...extra });
+        };
+        window.syncDokumente = () => push(ref(db, 'dashboard_commands'), { action: 'sync_dokumente', timestamp: Date.now() });
+        window.dkPick = i => { const n = bkArr(dkData.files)[i]?.name; dkDoc = dkDoc === n ? null : n; renderDokumente(); };
+        window.dkDelete = i => { const n = bkArr(dkData.files)[i]?.name; if (n && confirm(`„${n}“ löschen?`)) dkCmd('dok_delete', { name: n }); };
+        window.dkToggle = id => {
+            if (dkSel.has(id)) dkSel.delete(id);
+            else if (dkSel.size >= DK_MAX) return alert(`Höchstens ${DK_MAX} Personen pro Versand.`);
+            else dkSel.add(id);
+            renderDokumente();
+        };
+        window.dkNone = () => { dkSel.clear(); renderDokumente(); };
+        window.dkSelectShown = () => {
+            const neu = dkShown.filter(id => !dkSel.has(id)), platz = DK_MAX - dkSel.size;
+            neu.slice(0, platz).forEach(id => dkSel.add(id));
+            renderDokumente();
+            if (neu.length > platz) alert(`Es sind nur ${DK_MAX} Personen pro Versand möglich. Die übrigen wurden nicht ausgewählt.`);
+        };
+        window.dkPreview = () => {
+            const erster = dkUsers()[[...dkSel][0]]?.name || 'Name', t = bkEl('dk-text').value.trim().replaceAll('{name}', erster);
+            bkEl('dk-preview').innerHTML = (bkEsc(t) || (dkDoc ? '' : '<span class="empty-state">Wähle ein PDF oder schreib einen Text.</span>')) + (dkDoc ? `${t ? '<br>' : ''}<span class="att">📄 ${bkEsc(dkDoc)}</span>` : '');
+            bkEl('dk-send-btn').textContent = `📤 An ${dkSel.size} Person${dkSel.size === 1 ? '' : 'en'} senden`;
+        };
+        window.dkFileChosen = () => { const f = bkEl('dk-file').files[0]; if (f) bkEl('dk-name').value = f.name.replace(/\.pdf$/i, ''); };
+        window.dkUpload = async () => {
+            const f = bkEl('dk-file').files[0], name = bkEl('dk-name').value.trim().replace(/\.pdf$/i, '');
+            if (!f || !name) return alert('Bitte eine PDF-Datei und einen Namen angeben.');
+            if (!/\.pdf$/i.test(f.name)) return alert('Es sind nur PDF-Dateien erlaubt.');
+            if (f.size > 5 * 1048576) return alert('Die PDF ist größer als 5 MB.');
+            if (bkArr(dkData.files).some(x => x.name.toLowerCase() === (name + '.pdf').toLowerCase()) && !confirm(`„${name}“ gibt es schon. Ersetzen?`)) return;
+            dkBusy(true); dkMsg('⏳ Lade hoch...');
+            try {
+                const b64 = await new Promise((ok, err) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = err; r.readAsDataURL(f); });
+                const id = 'u' + Date.now() + Math.random().toString(36).slice(2, 8);
+                await set(ref(db, 'dashboard_data/dokumente_upload/' + id), b64);
+                await dkCmd('dok_upload', { upload_id: id, name });
+                bkEl('dk-file').value = ''; bkEl('dk-name').value = '';
+            } catch (e) { clearTimeout(dkWait); dkBusy(false); dkMsg('❌ Hochladen fehlgeschlagen: ' + (e.message || e)); }
+        };
+        window.dkSend = () => {
+            const text = bkEl('dk-text').value.trim();
+            if (!dkSel.size) return alert('Bitte zuerst Empfänger auswählen.');
+            if (!dkDoc && !text) return alert('Bitte ein PDF auswählen oder einen Text schreiben.');
+            const namen = [...dkSel].map(id => dkUsers()[id]?.name || id).join(', ');
+            if (!confirm(`${dkDoc ? '„' + dkDoc + '“' : 'Nur Text'} per DM senden an:\n\n${namen}`)) return;
+            dkCmd('dok_send', { user_ids: [...dkSel], text, doc: dkDoc });
+        };
+        window.renderDokumente = () => {
+            const files = bkArr(dkData.files), server = bkArr(dkData.server), srv = bkEl('dk-server').value;
+            if (dkDoc && !files.some(f => f.name === dkDoc)) dkDoc = null;
+            bkEl('dk-files').innerHTML = files.map((f, i) => `<div class="dk-file ${f.name === dkDoc ? 'sel' : ''}" onclick="dkPick(${i})"><span>📄</span><div><b>${bkEsc(f.name)}</b><br><small>${dkSize(f.size)} · ${new Date(f.at * 1000).toLocaleDateString('de-DE')}</small></div><button class="btn-danger btn-icon" title="Löschen" onclick="event.stopPropagation(); dkDelete(${i})">🗑️</button></div>`).join('') || '<p class="empty-state">Noch keine PDFs. Lade unten dein erstes hoch.</p>';
+            bkEl('dk-server').innerHTML = '<option value="">Alle Server</option>' + server.map(s => `<option value="${bkEsc(s)}" ${s === srv ? 'selected' : ''}>${bkEsc(s)}</option>`).join('');
+            const q = bkEl('dk-search').value.replace('@', '').trim().toLowerCase();
+            const treffer = Object.entries(dkUsers()).filter(([id, u]) => (!srv || bkArr(u.server).includes(srv)) && `${u.name} ${u.tag} ${id} ${bkArr(u.rollen).join(' ')}`.toLowerCase().includes(q))
+                .sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+            const sicht = treffer.slice(0, 60);
+            dkShown = sicht.map(([id]) => id);
+            bkEl('dk-users').innerHTML = sicht.map(([id, u]) => `<div class="ld-card ${dkSel.has(id) ? 'sel' : ''}" onclick="dkToggle('${id}')"><img src="${bkEsc(u.avatar)}" alt=""><br><b>${bkEsc(u.name)}</b><br><small>@${bkEsc(u.tag)}<br>${bkEsc(bkArr(u.server).join(', '))}</small></div>`).join('') || '<p class="empty-state">Niemand gefunden.</p>';
+            bkEl('dk-more').textContent = treffer.length > 60 ? `60 von ${treffer.length} Personen angezeigt. Nutze die Suche.` : '';
+            bkEl('dk-selected').innerHTML = [...dkSel].map(id => `<button onclick="dkToggle('${id}')">${bkEsc(dkUsers()[id]?.name || id)} ✕</button>`).join('');
+            bkEl('dk-log').innerHTML = bkArr(dkData.log).map(l => `<tr><td>${new Date(l.ts * 1000).toLocaleString('de-DE')}</td><td>${bkEsc(l.name)}</td><td>${bkEsc(l.doc)}</td><td>${l.ok ? '<span class="badge badge-success">✅ Zugestellt</span>' : `<span class="badge badge-danger">❌ ${bkEsc(l.grund)}</span>`}</td></tr>`).join('') || '<tr><td colspan="4">Noch nichts verschickt.</td></tr>';
+            dkPreview();
+        };
+        onValue(ref(db, 'dashboard_data/dokumente'), snap => {
+            dkData = snap.val() || {};
+            const r = dkData.result;
+            if (r && dkReq && r.req === dkReq) {
+                dkMsg(r.text);
+                if (r.fertig) { clearTimeout(dkWait); dkBusy(false); dkReq = null; if (/^✅ \d+ von/.test(r.text)) dkSel.clear(); }
+            }
+            renderDokumente();
         });
     </script>
 </body>
