@@ -248,6 +248,7 @@
             <div class="nav-item" onclick="switchView('todos', this)">📋 Aufgaben & Logs</div>
             <div class="nav-item" onclick="switchView('bank', this)">🏦 Bank</div>
             <div class="nav-item" onclick="switchView('luckydrop', this)">🍀 Lucky Drops</div>
+            <div class="nav-item" onclick="switchView('gehalt', this)">💼 Gehalt</div>
         </div>
 
         <!-- Main Content -->
@@ -670,6 +671,19 @@
                 <input id="ld-search" class="search-bar" placeholder="@ eingeben, um alle zu sehen, oder @Name / ID suchen" oninput="renderLuckydrop()">
                 <div id="ld-selected" class="chip-row"></div>
                 <div id="ld-list" class="ld-grid"></div>
+            </div>
+
+            <!-- ============ VIEW: GEHALT ============ -->
+            <div id="view-gehalt" class="view">
+                <div class="header-bar"><h1>💼 Gehalt & Mitarbeiter des Monats</h1><div class="header-actions"><select id="gh-month" class="search-bar" style="margin:0" onchange="syncGehalt()"></select><button onclick="syncGehalt()">🔄 Aktualisieren</button></div></div>
+                <h3 id="gh-result" style="white-space:pre-line;color:var(--warning)"></h3>
+                <div class="bank-hero"><div class="bank-label">Gehaltssumme des Monats</div><div class="bank-total" id="gh-total">-</div><div class="status-pill" id="gh-status">–</div><br><br><button class="btn-success" onclick="ghAct('gehalt_pay','Grundgehälter jetzt an alle auszahlen?')">💰 Gehälter auszahlen</button></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>⚙️ Beträge ändern</h3><div class="form-row"><div><label>👑 Owner</label><input type="number" min="0" id="gh-owner" class="search-bar"></div><div><label>⚔️ Orga</label><input type="number" min="0" id="gh-orga" class="search-bar"></div><div><label>🌾 Farmer/Builder</label><input type="number" min="0" id="gh-farmer" class="search-bar"></div><div><label>🏆 MDM-Bonus</label><input type="number" min="0" id="gh-mdm_bonus" class="search-bar"></div><div><label>📦 Blöcke je Paket</label><input type="number" min="0" id="gh-mdm_items" class="search-bar"></div><div><label>🪙 Coins je Paket</label><input type="number" min="0" id="gh-mdm_coins" class="search-bar"></div></div><button class="btn-success" onclick="ghSave()">💾 Speichern</button></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>👥 Empfänger</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Name</th><th>Rolle</th><th>Basis</th><th>MDM-Bonus</th><th>Blöcke</th><th>Gesamt</th></tr></thead><tbody id="gh-list"></tbody></table></div></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3 id="gh-mdm-title">🏆 Mitarbeiter des Monats</h3><p class="welcome-subtitle">Erst den Blocklohn auszahlen, dann auswerten. Beim Auswerten werden die Blöcke auf 0 gesetzt.</p><br><div class="header-actions"><button class="btn-success" onclick="ghAct('mdm_payout','Blocklohn an alle Farmer auszahlen?')">💰 Blocklohn auszahlen</button><button class="btn-danger" onclick="ghAct('mdm_evaluate','Monat auswerten und MDM-Rolle vergeben?')">✅ Monat auswerten</button></div></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>📊 Rangliste laufender Monat</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Platz</th><th>Name</th><th>Blöcke</th><th>Blocklohn</th></tr></thead><tbody id="gh-rank"></tbody></table></div></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>📜 MDM-Historie</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Monat</th><th>Gewinner</th><th>Blöcke</th></tr></thead><tbody id="gh-hist"></tbody></table></div></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>🧾 Gehalts-Zahlungen</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Monat</th><th>Summe</th><th>Empfänger</th><th>Datum</th></tr></thead><tbody id="gh-paid"></tbody></table></div></div>
             </div>
 
             <!-- ============ VIEW: PROBEPHASEN ============ -->
@@ -1162,6 +1176,7 @@
             if (viewName === 'probephasen') renderProbephasen();
             if (viewName === 'bank') renderBank();
             if (viewName === 'luckydrop') { renderLuckydrop(); syncLuckydrop(); }
+            if (viewName === 'gehalt') syncGehalt();
         }
 
         window.closeModal = function(modalId) {
@@ -1169,7 +1184,7 @@
         }
 
         window.syncAll = function() {
-            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank(); syncLuckydrop();
+            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank(); syncLuckydrop(); syncGehalt();
         }
 
         function updateOverview() {
@@ -2529,6 +2544,39 @@
                 else ldReels(Array(9).fill('?'));
                 bkEl('ld-result').textContent = (r.lines || []).join('\n');
             }, r.slot ? 1200 : 0);
+        });
+    
+        // ========== GEHALT & MDM ==========
+        let ghData = {}, ghReq = null;
+        const ghCmd = (action, extra = {}) => push(ref(db, 'dashboard_commands'), { action, month: bkEl('gh-month').value || null, timestamp: Date.now(), ...extra });
+        window.syncGehalt = () => ghCmd('sync_gehalt');
+        window.ghAct = (action, frage) => {
+            if (!confirm(`${frage}${action === 'gehalt_pay' ? '\nMonat: ' + bkEl('gh-month').value : ''}`)) return;
+            ghReq = Date.now(); bkEl('gh-result').textContent = '⏳ Bot arbeitet...'; ghCmd(action, { timestamp: ghReq });
+        };
+        window.ghSave = () => {
+            const settings = {};
+            for (const k of ['owner','orga','farmer','mdm_bonus','mdm_items','mdm_coins']) {
+                const v = parseInt(bkEl('gh-' + k).value);
+                if (isNaN(v) || v < (k === 'mdm_items' ? 1 : 0)) return alert('Bitte alle Beträge gültig ausfüllen.');
+                settings[k] = v;
+            }
+            ghReq = Date.now(); ghCmd('gehalt_settings', { settings, timestamp: ghReq });
+        };
+        const ghRows = (id, rows) => bkEl(id).innerHTML = rows.map(r => `<tr>${r.map(c => `<td>${bkEsc(c)}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="6">Keine Daten.</td></tr>';
+        onValue(ref(db, 'dashboard_data/gehalt'), snap => {
+            ghData = snap.val(); if (!ghData) return;
+            const d = ghData, list = d.list || [], mdm = d.mdm || {};
+            bkEl('gh-month').innerHTML = (d.months || []).map(m => `<option ${m === d.month ? 'selected' : ''}>${bkEsc(m)}</option>`).join('');
+            bkEl('gh-total').textContent = formatCoins(list.reduce((s, u) => s + u.total, 0));
+            bkEl('gh-status').textContent = d.is_paid ? `${d.month} ist ausgezahlt` : `${d.month} ist offen`;
+            for (const [k, v] of Object.entries(d.settings || {})) if (document.activeElement !== bkEl('gh-' + k)) bkEl('gh-' + k).value = v;
+            ghRows('gh-list', list.map(u => [u.name, u.role || '-', formatCoins(u.base), formatCoins(u.bonus), formatCoins(u.blocks), formatCoins(u.total)]));
+            bkEl('gh-mdm-title').textContent = `🏆 Mitarbeiter des Monats ${mdm.month || ''}${mdm.payout_done ? ' (Blocklohn ausgezahlt)' : ''}`;
+            ghRows('gh-rank', (mdm.ranking || []).map((u, i) => [i + 1, u.name, formatCoins(u.blocks), formatCoins(u.pay)]));
+            ghRows('gh-hist', (mdm.history || []).map(e => [e.month, e.name, formatCoins(e.total)]));
+            ghRows('gh-paid', (d.paid || []).map(e => [e.month, formatCoins(e.total), e.count, new Date(e.at * 1000).toLocaleDateString('de-DE')]));
+            if (d.result && d.result.req === ghReq) { bkEl('gh-result').textContent = d.result.text; ghReq = null; }
         });
     </script>
 </body>
