@@ -209,6 +209,18 @@
         .log-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 4px; border-bottom: 1px dashed var(--border); font-size: .85em; }
         .log-row:last-child { border-bottom: none; }
         .bank-scroll { max-height: 330px; overflow-y: auto; }
+        .ld-hero { border-radius: 16px; padding: 24px; margin-bottom: 20px; border: 2px solid var(--warning); background: radial-gradient(circle at 50% 0%, #4a3b6b, #1e1e2e 70%); text-align: center; box-shadow: 0 0 30px rgba(249,226,175,.2); }
+        .ld-reels { display: grid; grid-template-columns: repeat(3, minmax(70px, 130px)); gap: 10px; justify-content: center; margin-top: 16px; }
+        .ld-cell { background: #0b0b14; border: 1px solid var(--border); border-radius: 10px; padding: 12px 0; font-size: 1.6em; font-weight: 800; color: var(--text-muted); }
+        .ld-cell.mid { border-color: var(--warning); color: var(--warning); box-shadow: 0 0 14px rgba(249,226,175,.45); }
+        .ld-cell.spin { animation: ldBlur .12s linear infinite; }
+        @keyframes ldBlur { 50% { transform: translateY(5px); filter: blur(2px); } }
+        .ld-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 420px; overflow-y: auto; }
+        .ld-card { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; }
+        .ld-card:hover { border-color: var(--primary); }
+        .ld-card.sel { border-color: var(--warning); box-shadow: 0 0 16px rgba(249,226,175,.4); }
+        .ld-card img { width: 54px; height: 54px; border-radius: 50%; }
+        @media (prefers-reduced-motion: reduce) { .ld-cell.spin { animation: none; } }
     </style>
 </head>
 <body>
@@ -235,6 +247,7 @@
             <div class="nav-item" onclick="switchView('bewerbungen', this)">📝 Bewerbungen</div>
             <div class="nav-item" onclick="switchView('todos', this)">📋 Aufgaben & Logs</div>
             <div class="nav-item" onclick="switchView('bank', this)">🏦 Bank</div>
+            <div class="nav-item" onclick="switchView('luckydrop', this)">🍀 Lucky Drops</div>
         </div>
 
         <!-- Main Content -->
@@ -627,6 +640,37 @@
                 </div>
             </div>
 
+
+            <!-- ============ VIEW: LUCKY DROPS ============ -->
+            <div id="view-luckydrop" class="view">
+                <div class="header-bar"><h1>🍀 Lucky Drops</h1><button onclick="syncLuckydrop()">🔄 Aktualisieren</button></div>
+                <div class="ld-hero">
+                    <div style="font-size:3em">🎰</div>
+                    <div class="ld-reels" id="ld-reels"></div>
+                    <h3 id="ld-result" style="white-space:pre-line">Wähle Leute aus und lege los.</h3>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-title">Konten</div><div class="kpi-value" id="ld-k-users">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">📦 Offene Kisten</div><div class="kpi-value" id="ld-k-boxes">-</div></div>
+                    <div class="kpi-card"><div class="kpi-title">💎 Mit Jackpot-Chance</div><div class="kpi-value" id="ld-k-jack">-</div></div>
+                </div>
+                <div class="overview-panel" style="margin-bottom:20px">
+                    <div class="form-row">
+                        <div><label>Anzahl Kisten</label><input type="number" id="ld-count" class="search-bar" value="1" min="1"></div>
+                        <div><label>Jackpot-Chance % (beim Senden nur bei 1 Kiste)</label><input type="number" id="ld-chance" class="search-bar" value="0" min="0" max="100"></div>
+                    </div>
+                    <div class="header-actions" style="flex-wrap:wrap">
+                        <button class="btn-success" onclick="ldAct('luckydrop_give')">🎁 Senden</button>
+                        <button class="btn-danger" onclick="ldAct('luckydrop_remove')">➖ 1 Kiste entfernen</button>
+                        <button class="btn-warning" onclick="ldAct('luckydrop_open')">🎰 Öffnen</button>
+                        <button onclick="ldAll()">👥 Alle auswählen</button>
+                        <button onclick="ldNone()">✖ Auswahl leeren</button>
+                    </div>
+                </div>
+                <input id="ld-search" class="search-bar" placeholder="@ eingeben, um alle zu sehen, oder @Name / ID suchen" oninput="renderLuckydrop()">
+                <div id="ld-selected" class="chip-row"></div>
+                <div id="ld-list" class="ld-grid"></div>
+            </div>
 
             <!-- ============ VIEW: PROBEPHASEN ============ -->
             <div id="view-probephasen" class="view">
@@ -1117,6 +1161,7 @@
             if (viewName === 'bewerbungen') renderBewerbungen();
             if (viewName === 'probephasen') renderProbephasen();
             if (viewName === 'bank') renderBank();
+            if (viewName === 'luckydrop') { renderLuckydrop(); syncLuckydrop(); }
         }
 
         window.closeModal = function(modalId) {
@@ -1124,7 +1169,7 @@
         }
 
         window.syncAll = function() {
-            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank();
+            syncLager(); syncRabatte(); syncLieferando(); syncCreators(); syncTodos(); syncBewerbungen(); syncProbephasen(); syncBank(); syncLuckydrop();
         }
 
         function updateOverview() {
@@ -2435,6 +2480,56 @@
             bankCmd({ action: 'bank_settings', coins_min: parseInt(bkEl('bk-cmin').value) || 0, coins_max: parseInt(bkEl('bk-cmax').value) || 0, coins_cooldown: Math.round((parseFloat(bkEl('bk-ccd').value) || 0) * 3600) });
         }
         window.bankResetAllCd = function() { if (confirm('Cooldown ALLER User zurücksetzen?')) bankCmd({ action: 'bank_reset_cooldown' }); }
+    
+        // ========== LUCKY DROPS ==========
+        let ldData = {}, ldReq = null, ldTimer = null;
+        const ldSel = new Set();
+        const ldSyms = ['1k','2k','5k','10k','20k','35k','50k','100k','200k','500k'];
+        const ldReels = (v, spin) => bkEl('ld-reels').innerHTML = v.map((s, i) => `<div class="ld-cell ${i > 2 && i < 6 ? 'mid' : ''} ${spin ? 'spin' : ''}">${bkEsc(s)}</div>`).join('');
+        ldReels(Array(9).fill('?'));
+        const ldValid = () => Object.entries(ldData).filter(([, u]) => u.konto);
+        window.syncLuckydrop = () => push(ref(db, 'dashboard_commands'), { action: 'sync_luckydrop', timestamp: Date.now() });
+        window.ldToggle = id => { ldSel.has(id) ? ldSel.delete(id) : ldSel.add(id); renderLuckydrop(); };
+        window.ldAll = () => { ldValid().forEach(([id]) => ldSel.add(id)); renderLuckydrop(); };
+        window.ldNone = () => { ldSel.clear(); renderLuckydrop(); };
+        window.renderLuckydrop = function() {
+            const q = bkEl('ld-search').value.replace('@', '').toLowerCase();
+            const all = Object.entries(ldData), boxes = u => u.kisten || [];
+            bkEl('ld-k-users').textContent = all.length;
+            bkEl('ld-k-boxes').textContent = all.reduce((s, [, u]) => s + boxes(u).length, 0);
+            bkEl('ld-k-jack').textContent = all.reduce((s, [, u]) => s + boxes(u).filter(c => c > 0).length, 0);
+            bkEl('ld-selected').innerHTML = [...ldSel].map(id => `<button onclick="ldToggle('${id}')">@${bkEsc(ldData[id]?.name || id)} ✕</button>`).join('');
+            bkEl('ld-list').innerHTML = all.filter(([id, u]) => `${u.name} ${u.tag} ${id}`.toLowerCase().includes(q))
+                .sort((a, b) => boxes(b[1]).length - boxes(a[1]).length || a[1].name.localeCompare(b[1].name))
+                .map(([id, u]) => {
+                    const c = boxes(u).filter(x => x > 0);
+                    return `<div class="ld-card ${ldSel.has(id) ? 'sel' : ''}" onclick="ldToggle('${id}')"><img src="${bkEsc(u.avatar)}" alt=""><br><b>@${bkEsc(u.name)}</b><br><small>${bkEsc(u.server)}</small><br>${u.konto ? `📦 ${boxes(u).length}` : '⚠️ /start auf Hauptserver fehlt'}${c.length ? `<br><small>💎 ${c.join('%, ')}%</small>` : ''}</div>`;
+                }).join('') || '<p class="empty-state">Niemand gefunden. Klicke auf Aktualisieren.</p>';
+        };
+        window.ldAct = function(action) {
+            if (!ldSel.size) return alert('Bitte zuerst jemanden auswählen.');
+            if (action === 'luckydrop_open' && ldSel.size !== 1) return alert('Zum Öffnen genau eine Person auswählen.');
+            if (!confirm(`Aktion für ${ldSel.size} Person(en) ausführen?`)) return;
+            ldReq = Date.now();
+            bkEl('ld-result').textContent = '⏳ Bot arbeitet...';
+            if (action === 'luckydrop_open') ldTimer = setInterval(() => ldReels(Array.from({ length: 9 }, () => ldSyms[Math.floor(Math.random() * 10)]), true), 90);
+            push(ref(db, 'dashboard_commands'), { action, timestamp: ldReq, user_ids: [...ldSel],
+                anzahl: parseInt(bkEl('ld-count').value) || 0, chance: parseInt(bkEl('ld-chance').value) || 0 });
+        };
+        onValue(ref(db, 'dashboard_data/luckydrop'), snap => {
+            const v = snap.val() || {};
+            ldData = v.users || {};
+            renderLuckydrop();
+            const r = v.result;
+            if (!r || r.req !== ldReq) return;
+            ldReq = null;
+            setTimeout(() => {
+                clearInterval(ldTimer);
+                if (r.slot) ldReels(r.slot.split('\n').flatMap(l => l.replace(/👉|👈/g, '').split('│').map(s => s.trim())));
+                else ldReels(Array(9).fill('?'));
+                bkEl('ld-result').textContent = (r.lines || []).join('\n');
+            }, r.slot ? 1200 : 0);
+        });
     </script>
 </body>
 </html>
