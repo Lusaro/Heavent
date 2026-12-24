@@ -804,6 +804,26 @@
                     <div><label>Priorität</label><input type="number" id="new-rabatt-prioritaet" class="modal-input" value="0"></div>
                 </div>
             </div></details>
+            <details open><summary>🎯 Worauf gibt es den Rabatt?</summary><div class="details-content">
+                <label>Rabatt wirkt auf</label>
+                <select id="rb-ziel" class="modal-input"><option value="aufschlag">Nur Gebühr für Abholung/Lieferung</option><option value="ware">Nur Warenwert der Items</option></select>
+                <label>Code gilt bei</label>
+                <div class="chip-row"><label><input type="checkbox" id="rb-opt-ab" checked> 🚶 Abholung</label> <label><input type="checkbox" id="rb-opt-lf" checked> 🚚 Lieferung</label></div>
+            </div></details>
+            <details open><summary>👤 Wer darf den Code nutzen?</summary><div class="details-content">
+                <label>Bestimmte Nutzer (@ eingeben) - leer = alle</label>
+                <input type="text" id="rb-user" class="modal-input" placeholder="@Name" autocomplete="off" oninput="rbSuggest()">
+                <div id="rb-suggest" class="chip-row"></div>
+                <div id="rb-users" class="chip-row"></div>
+                <label>Bestimmte Rollen - nichts angehakt = alle</label>
+                <div id="rb-roles" class="chip-row"></div>
+                <label><input type="checkbox" id="rb-neu"> Nur Neukunden</label>
+            </div></details>
+            <details><summary>🔢 Limits</summary><div class="details-content">
+                <div class="form-row"><div><label>Max. Nutzungen gesamt (leer = unbegrenzt)</label><input type="number" min="0" id="rb-max" class="modal-input"></div><div><label>Max. pro Nutzer (leer = unbegrenzt)</label><input type="number" min="0" id="rb-maxuser" class="modal-input"></div></div>
+                <div class="form-row"><div><label>Min. Bestellwert</label><input type="number" min="0" id="rb-minbw" class="modal-input"></div><div><label>Max. Bestellwert (leer = keiner)</label><input type="number" min="0" id="rb-maxbw" class="modal-input"></div></div>
+                <div class="form-row"><div><label>Min. bisherige Bestellungen</label><input type="number" min="0" id="rb-minb" class="modal-input"></div><div><label><input type="checkbox" id="rb-stack"> Mit anderen Codes kombinierbar</label></div></div>
+            </div></details>
             <div class="modal-buttons" style="margin-top: 20px;">
                 <button id="rabatt-submit-btn" class="btn-success" onclick="actionSaveRabatt()">Erstellen</button>
                 <button onclick="closeModal('create-rabatt-modal')" style="background: var(--border); color: var(--text);">Abbrechen</button>
@@ -904,6 +924,14 @@
                 <div><label>Max. Kundenrabatt (Deckel)</label><input type="number" id="cr-max-kunde" class="modal-input" value="100000"></div>
                 <div><label>Max. Creator-Guthaben (Deckel)</label><input type="number" id="cr-max-creator" class="modal-input" value="100000"></div>
             </div>
+            <label>Rabatt wirkt auf</label>
+                <select id="cn-ziel" class="modal-input"><option value="aufschlag">Nur Gebühr für Abholung/Lieferung</option><option value="ware">Nur Warenwert der Items</option></select>
+                <label>Code gilt bei</label>
+                <div class="chip-row"><label><input type="checkbox" id="cn-opt-ab" checked> 🚶 Abholung</label> <label><input type="checkbox" id="cn-opt-lf" checked> 🚚 Lieferung</label></div>
+            <label>Nur diese Nutzer dürfen den Code einlösen (@ eingeben) - leer = alle</label>
+            <input type="text" id="cn-user" class="modal-input" placeholder="@Name" autocomplete="off" oninput="crSuggest('cn')">
+            <div id="cn-suggest" class="chip-row"></div>
+            <div id="cn-users" class="chip-row"></div>
             <div class="modal-buttons" style="margin-top: 20px;">
                 <button class="btn-success" onclick="actionCreateCreator()">Erstellen</button>
                 <button onclick="closeModal('creator-modal')" style="background: var(--border);">Abbrechen</button>
@@ -925,6 +953,14 @@
             </div>
             <label>Max. Creator-Guthaben (Deckel)</label>
             <input type="number" id="edit-cr-max-creator" class="modal-input">
+            <label>Rabatt wirkt auf</label>
+                <select id="ce-ziel" class="modal-input"><option value="aufschlag">Nur Gebühr für Abholung/Lieferung</option><option value="ware">Nur Warenwert der Items</option></select>
+                <label>Code gilt bei</label>
+                <div class="chip-row"><label><input type="checkbox" id="ce-opt-ab" checked> 🚶 Abholung</label> <label><input type="checkbox" id="ce-opt-lf" checked> 🚚 Lieferung</label></div>
+            <label>Nur diese Nutzer dürfen den Code einlösen (@ eingeben) - leer = alle</label>
+            <input type="text" id="ce-user" class="modal-input" placeholder="@Name" autocomplete="off" oninput="crSuggest('ce')">
+            <div id="ce-suggest" class="chip-row"></div>
+            <div id="ce-users" class="chip-row"></div>
             <div class="modal-buttons" style="margin-top: 20px;">
                 <button class="btn-success" onclick="actionSaveCreatorEdit()">💾 Speichern</button>
                 <button onclick="closeModal('creator-edit-modal')" style="background: var(--border);">Abbrechen</button>
@@ -1424,6 +1460,70 @@
         });
 
         window.actionDeleteRabatt = function(c) { if(!confirm(`Code "${c}" löschen?`)) return; push(ref(db, 'dashboard_commands'), { action: "rabatt_delete", name: c }); }
+
+        // ---------- Rabattcode: Nutzer, Rollen, Limits ----------
+        const rbRoleList = { '1525148132013379768': 'Owner', '1525148133372465383': 'Orga', '1525148158483632169': 'Team', '1525148147737952357': 'Farmer', '1525148141140316227': 'Farmer-Leitung', '1525148143836991659': 'Partner', '1525148146768805908': 'Lieferando+', '1551273932823199774': 'Premium', '1561043996497805352': 'Creator', '1561044112977825903': 'Creator+', '1525148160526389460': 'Verifiziert' };
+        let rbUsers = [], rbLost = 0;
+        // Firebase rundet die langen Discord-IDs, daher über bekannte IDs die echte wiederfinden
+        const rbExact = (v, known) => typeof v === 'string' ? v : known.find(k => Number(k) === v);
+        const rbName = id => ldData[id]?.name || id;
+        function rbChips() {
+            bkEl('rb-users').innerHTML = rbUsers.map(id => `<button type="button" onclick="rbRemove('${bkEsc(id)}')">@${bkEsc(rbName(id))} ✕</button>`).join('');
+        }
+        window.rbRemove = id => { rbUsers = rbUsers.filter(x => x !== id); rbChips(); };
+        window.rbAdd = id => { if (!rbUsers.includes(id)) rbUsers.push(id); bkEl('rb-user').value = ''; bkEl('rb-suggest').innerHTML = ''; rbChips(); };
+        window.rbSuggest = () => {
+            const raw = bkEl('rb-user').value.trim(), q = raw.replace('@', '').toLowerCase();
+            let hits = raw ? Object.entries(ldData).filter(([id, u]) => `${u.name} ${u.tag} ${id}`.toLowerCase().includes(q)).map(([id]) => id).slice(0, 30) : [];
+            if (/^\d{17,20}$/.test(q) && !hits.includes(q)) hits.push(q);
+            bkEl('rb-suggest').innerHTML = hits.map(id => `<button type="button" onclick="rbAdd('${bkEsc(id)}')">➕ ${bkEsc(rbName(id))}</button>`).join('') || (raw ? '<small>Niemand gefunden. Du kannst auch die Discord-ID eingeben.</small>' : '');
+        };
+        function rbFill(d = {}) {
+            const users = Object.values(d.berechtigte_user || {}), roles = Object.values(d.berechtigte_rollen || {});
+            const u = users.map(v => rbExact(v, Object.keys(ldData))), r = roles.map(v => rbExact(v, Object.keys(rbRoleList)));
+            rbUsers = u.filter(Boolean); rbLost = [...u, ...r].filter(x => !x).length;
+            bkEl('rb-roles').innerHTML = Object.entries(rbRoleList).map(([id, n]) => `<label><input type="checkbox" value="${id}" ${r.includes(id) ? 'checked' : ''}> ${n}</label>`).join(' ');
+            for (const [i, k] of [['max', 'max_verwendungen'], ['maxuser', 'max_pro_user'], ['minbw', 'min_bestellwert'], ['maxbw', 'max_bestellwert'], ['minb', 'min_bestellungen']]) bkEl('rb-' + i).value = d[k] || '';
+            bkEl('rb-neu').checked = !!d.neukunden_only; bkEl('rb-stack').checked = !!d.stackable;
+            bkEl('rb-user').value = ''; bkEl('rb-suggest').innerHTML = '';
+            rbChips();
+        }
+        function rbRead() {
+            const n = i => parseInt(bkEl('rb-' + i).value) || null;
+            return {
+                berechtigte_user: rbUsers.join(','),
+                berechtigte_rollen: [...document.querySelectorAll('#rb-roles input:checked')].map(c => c.value).join(','),
+                max_verwendungen: n('max'), max_pro_user: n('maxuser'), min_bestellwert: n('minbw') || 0, max_bestellwert: n('maxbw'), min_bestellungen: n('minb') || 0,
+                neukunden_only: bkEl('rb-neu').checked, stackable: bkEl('rb-stack').checked
+            };
+        }
+
+
+        // ---------- Ziel und Nutzer (Rabatt- und Creator-Codes) ----------
+        const optRead = p => [['ab', 'Abholung'], ['lf', 'Lieferung']].filter(([k]) => bkEl(`${p}-opt-${k}`).checked).map(x => x[1]);
+        function targetFill(p, ziel, opt) {
+            const o = Object.values(opt || {});
+            bkEl(p + '-ziel').value = ziel || 'aufschlag';
+            bkEl(p + '-opt-ab').checked = !o.length || o.includes('Abholung');
+            bkEl(p + '-opt-lf').checked = !o.length || o.includes('Lieferung');
+        }
+        const crSel = { cn: [], ce: [] };
+        const crChips = p => bkEl(p + '-users').innerHTML = crSel[p].map(id => `<button type="button" onclick="crRemove('${p}','${bkEsc(id)}')">@${bkEsc(rbName(id))} ✕</button>`).join('');
+        window.crRemove = (p, id) => { crSel[p] = crSel[p].filter(x => x !== id); crChips(p); };
+        window.crAdd = (p, id) => { if (!crSel[p].includes(id)) crSel[p].push(id); bkEl(p + '-user').value = ''; bkEl(p + '-suggest').innerHTML = ''; crChips(p); };
+        window.crSuggest = p => {
+            const raw = bkEl(p + '-user').value.trim(), q = raw.replace('@', '').toLowerCase();
+            const hits = raw ? Object.entries(ldData).filter(([id, u]) => `${u.name} ${u.tag} ${id}`.toLowerCase().includes(q)).map(([id]) => id).slice(0, 30) : [];
+            if (/^\d{17,20}$/.test(q) && !hits.includes(q)) hits.push(q);
+            bkEl(p + '-suggest').innerHTML = hits.map(id => `<button type="button" onclick="crAdd('${p}','${bkEsc(id)}')">➕ ${bkEsc(rbName(id))}</button>`).join('');
+        };
+        function crFill(p, d = {}) {
+            crSel[p] = Object.values(d.erlaubte_user || {}).map(String);
+            targetFill(p, d.rabatt_auf, d.optionen);
+            bkEl(p + '-user').value = ''; bkEl(p + '-suggest').innerHTML = ''; crChips(p);
+        }
+        const crRead = p => ({ erlaubte_user: crSel[p], rabatt_auf: bkEl(p + '-ziel').value, optionen: optRead(p) });
+
         window.openCreateRabattModal = function() {
             editingRabattCode = null;
             document.getElementById('rabatt-modal-title').textContent = '➕ Neuen Rabattcode erstellen';
@@ -1441,6 +1541,8 @@
             document.getElementById('new-rabatt-bw-faktor').value = '1.0';
             document.getElementById('new-rabatt-aufschlag-additiv').value = '0';
             document.getElementById('new-rabatt-prioritaet').value = '0';
+            rbFill();
+            targetFill('rb');
             document.getElementById('create-rabatt-modal').style.display = 'flex';
         }
 
@@ -1462,7 +1564,9 @@
             document.getElementById('new-rabatt-aufschlag-faktor').value = d.aufschlag_faktor ?? 1.0;
             document.getElementById('new-rabatt-bw-faktor').value = d.bestellwert_faktor ?? 1.0;
             document.getElementById('new-rabatt-aufschlag-additiv').value = d.aufschlag_additiv ?? 0;
-            document.getElementById('new-rabatt-prioritaet').value = d.prioritaet ?? 0;
+            document.getElementById('new-rabatt-prioritaet').value = d['priorität'] ?? d.prioritaet ?? 0;
+            rbFill(d);
+            targetFill('rb', d.rabatt_auf, d.optionen);
             document.getElementById('create-rabatt-modal').style.display = 'flex';
         }
 
@@ -1473,6 +1577,8 @@
             const bisVal = document.getElementById('new-rabatt-bis').value;
             const tageVal = document.getElementById('new-rabatt-tage').value.trim();
 
+            if (!optRead('rb').length) return alert('Bitte Abholung und/oder Lieferung anhaken.');
+            if (rbLost && !confirm(`${rbLost} gespeicherte(r) Nutzer/Rolle(n) sind hier unbekannt und würden entfernt. Trotzdem speichern?`)) return;
             push(ref(db, 'dashboard_commands'), {
                 action: editingRabattCode ? "rabatt_edit" : "rabatt_create",
                 name: name,
@@ -1485,7 +1591,11 @@
                 aufschlag_faktor: parseFloat(document.getElementById('new-rabatt-aufschlag-faktor').value) || 1.0,
                 bestellwert_faktor: parseFloat(document.getElementById('new-rabatt-bw-faktor').value) || 1.0,
                 aufschlag_additiv: parseFloat(document.getElementById('new-rabatt-aufschlag-additiv').value) || 0,
-                prioritaet: parseInt(document.getElementById('new-rabatt-prioritaet').value) || 0
+                prioritaet: parseInt(document.getElementById('new-rabatt-prioritaet').value) || 0,
+                'priorität': parseInt(document.getElementById('new-rabatt-prioritaet').value) || 0,
+                ...rbRead(),
+                rabatt_auf: bkEl('rb-ziel').value,
+                optionen: optRead('rb')
             });
             closeModal('create-rabatt-modal');
         }
@@ -1751,12 +1861,14 @@
             document.getElementById('cr-lieferung').value = 20;
             document.getElementById('cr-max-kunde').value = 100000;
             document.getElementById('cr-max-creator').value = 100000;
+            crFill('cn');
             document.getElementById('creator-modal').style.display = 'flex';
         }
 
         window.actionCreateCreator = function() {
             const uid = document.getElementById('cr-user-id').value.trim();
             if (!uid) return alert('Bitte User-ID eingeben.');
+            if (!optRead('cn').length) return alert('Bitte Abholung und/oder Lieferung anhaken.');
             push(ref(db, 'dashboard_commands'), {
                 action: "creator_create",
                 user_id: uid,
@@ -1765,7 +1877,8 @@
                 abholung: parseInt(document.getElementById('cr-abholung').value) || 20,
                 lieferung: parseInt(document.getElementById('cr-lieferung').value) || 20,
                 max_kunde: parseInt(document.getElementById('cr-max-kunde').value) || 100000,
-                max_creator: parseInt(document.getElementById('cr-max-creator').value) || 100000
+                max_creator: parseInt(document.getElementById('cr-max-creator').value) || 100000,
+                ...crRead('cn')
             });
             closeModal('creator-modal');
         }
@@ -1774,6 +1887,7 @@
             const p = currentCreatorProfiles[uid];
             if (!p) return;
             activeCreatorId = uid;
+            crFill('ce', p);
             document.getElementById('edit-cr-name').textContent = p.name || ('Creator_' + uid);
             const v = p.verteilung || {};
             document.getElementById('edit-cr-abholung').value = v.abholung_rabatt_prozent ?? 20;
@@ -1785,6 +1899,7 @@
         }
 
         window.actionSaveCreatorEdit = function() {
+            if (!optRead('ce').length) return alert('Bitte Abholung und/oder Lieferung anhaken.');
             push(ref(db, 'dashboard_commands'), {
                 action: "creator_edit",
                 user_id: activeCreatorId,
@@ -1792,7 +1907,8 @@
                 lieferung: parseInt(document.getElementById('edit-cr-lieferung').value) || 20,
                 min_bestellwert: parseInt(document.getElementById('edit-cr-min-bw').value) || 0,
                 max_kunde: parseInt(document.getElementById('edit-cr-max-kunde').value) || 0,
-                max_creator: parseInt(document.getElementById('edit-cr-max-creator').value) || 0
+                max_creator: parseInt(document.getElementById('edit-cr-max-creator').value) || 0,
+                ...crRead('ce')
             });
             closeModal('creator-edit-modal');
         }
