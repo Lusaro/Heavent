@@ -228,6 +228,30 @@
         .dk-file small, .ld-card small { color: var(--text-muted); }
         .dk-dm { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
         .dk-dm .att { display: inline-block; margin-top: 10px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+        .lux-switch { margin: 0 15px 15px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center; font-size: .88em; color: var(--text-muted); transition: .2s; }
+        .lux-switch:hover { border-color: var(--primary); color: var(--text); }
+        .sidebar { overflow-y: auto; }
+        .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; width: min(760px, 90vw); margin-top: 25px; }
+        .profile-card { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 30px 25px; text-align: left; font-weight: normal; font-size: 1em; }
+        .profile-card:hover { opacity: 1; border-color: var(--primary); transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,.35); }
+        .profile-card b { display: block; font-size: 1.5em; margin: 12px 0 6px; }
+        .profile-card span { color: var(--text-muted); }
+        .profile-card .ico { font-size: 2.8em; color: inherit; }
+        .lux-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+        .lux-tabs button { background: var(--panel); color: var(--text-muted); border: 1px solid var(--border); }
+        .lux-tabs button.on { background: rgba(137,180,250,.15); color: var(--primary); border-color: var(--primary); }
+        .lux-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 15px; }
+        .lux-head { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
+        .lux-head h3 { margin: 0 0 4px; overflow-wrap: anywhere; }
+        .lux-sub { color: var(--text-muted); font-size: .88em; overflow-wrap: anywhere; white-space: pre-line; }
+        .lux-bar { height: 12px; background: var(--border); border-radius: 6px; overflow: hidden; margin: 15px 0 12px; }
+        .lux-bar div { height: 100%; background: var(--success); transition: width .5s; }
+        .lux-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: .78em; text-align: center; color: var(--text-muted); }
+        .lux-steps div { border-top: 3px solid var(--border); padding-top: 6px; }
+        .lux-steps .on { border-color: var(--success); color: var(--success); font-weight: bold; }
+        .lux-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 15px; }
+        .lux-form label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: .9em; }
+        #lux-result { min-height: 1.4em; margin: 0 0 15px; color: var(--warning); white-space: pre-line; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -241,10 +265,21 @@
         <p id="error-msg">Du kannst dieses Dashboard nicht direkt aufrufen.</p>
     </div>
 
+    <!-- ============ SERVER-PROFIL WÄHLEN ============ -->
+    <div id="profile-screen" class="center-box hidden">
+        <h1>🖥️ Server-Profil wählen</h1>
+        <div class="profile-grid">
+            <button class="profile-card" onclick="openProfile('allgemein')"><span class="ico">🌐</span><b>Allgemein</b><span>Lager, Bestellungen, Creators, Bank und alles andere</span></button>
+            <button class="profile-card" onclick="openProfile('luxbuild')"><span class="ico">🏗️</span><b>LuxBuild</b><span id="lux-profile-info">Aufträge, Builder, Material und Auszahlungen</span></button>
+        </div>
+    </div>
+
     <div id="app" class="hidden" style="display: flex; width: 100%; height: 100%;">
         <!-- Sidebar -->
         <div class="sidebar">
-            <h2>🖥️ Zentrale</h2>
+            <h2 id="sidebar-title">🖥️ Zentrale</h2>
+            <div class="lux-switch" onclick="showProfiles()">🔀 Server-Profil wechseln</div>
+            <div id="nav-allgemein">
             <div class="nav-item active" onclick="switchView('home', this)">🏠 Übersicht</div>
             <div class="nav-item" onclick="switchView('lager', this)">📦 Lager</div>
             <div class="nav-item" onclick="switchView('rabatte', this)">🎟️ Rabattcodes</div>
@@ -258,6 +293,16 @@
             <div class="nav-item" onclick="switchView('gehalt', this)">💼 Gehalt</div>
             <div class="nav-item" onclick="switchView('streamplan', this)">📺 Streamplan</div>
             <div class="nav-item" onclick="switchView('dokumente', this)">📨 Dokumente</div>
+            </div>
+            <div id="nav-luxbuild" class="hidden">
+                <div class="nav-item" onclick="switchView('lux-home', this)">🏗️ Übersicht</div>
+                <div class="nav-item" onclick="switchView('lux-auftraege', this)">📐 Aufträge</div>
+                <div class="nav-item" onclick="switchView('lux-builder', this)">👷 Builder</div>
+                <div class="nav-item" onclick="switchView('lux-material', this)">📦 Materialkonten</div>
+                <div class="nav-item" onclick="switchView('lux-auszahlungen', this)">💸 Auszahlungen</div>
+                <div class="nav-item" onclick="switchView('lux-kalkulation', this)">🧮 Kalkulation</div>
+                <div class="nav-item" onclick="switchView('lux-log', this)">🧾 Verlauf</div>
+            </div>
         </div>
 
         <!-- Main Content -->
@@ -739,6 +784,55 @@
                 <div class="overview-panel"><h3>🧾 Verlauf</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Datum</th><th>Empfänger</th><th>Dokument</th><th>Status</th></tr></thead><tbody id="dk-log"></tbody></table></div></div>
             </div>
 
+            <!-- ============ LUXBUILD ============ -->
+            <div id="lux-result" class="hidden" aria-live="polite"></div>
+            <div id="view-lux-home" class="view">
+                <div class="welcome-section">
+                    <h1>🏗️ LuxBuild</h1>
+                    <p class="welcome-subtitle">Dein Bauunternehmen auf einen Blick.</p>
+                    <div class="status-pill" id="lux-status">Warte auf den Bot...</div>
+                </div>
+                <div class="overview-grid" id="lux-kpis" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));"></div>
+                <div class="overview-two-col">
+                    <div class="overview-panel"><h3>🔔 Jetzt zu tun</h3><div id="lux-todo"></div></div>
+                    <div class="overview-panel"><h3>🏗️ Im Bau</h3><div id="lux-live"></div></div>
+                </div>
+            </div>
+            <div id="view-lux-auftraege" class="view">
+                <div class="header-bar"><h1>📐 Aufträge</h1><button onclick="luxSync()">🔄 Aktualisieren</button></div>
+                <div class="lux-tabs" id="lux-tabs"></div>
+                <input id="lux-search" class="search-bar" placeholder="🔍 Suche nach Name, Kunde, CB oder Nummer..." oninput="renderLux()">
+                <div id="lux-list"></div>
+            </div>
+            <div id="view-lux-builder" class="view">
+                <div class="header-bar"><h1>👷 Builder</h1><button onclick="luxSync()">🔄 Aktualisieren</button></div>
+                <div class="table-responsive"><table class="data-table"><thead><tr><th>#</th><th>Builder</th><th>Ingame</th><th>Aufträge</th><th>Blöcke</th><th>Material offen</th><th>Noch zu zahlen</th><th>Ausgezahlt</th></tr></thead><tbody id="lux-builder"></tbody></table></div>
+            </div>
+            <div id="view-lux-material" class="view">
+                <div class="header-bar"><h1>📦 Materialkonten</h1><button onclick="luxSync()">🔄 Aktualisieren</button></div>
+                <p class="welcome-subtitle" style="margin-bottom:20px">Entnommen − zurückgelegt − richtig verbaut = noch offen</p>
+                <div class="table-responsive"><table class="data-table"><thead><tr><th>Auftrag</th><th>Builder</th><th>Aus Kiste (netto)</th><th>Verbaut</th><th>Noch offen</th><th>Eigenes Material</th><th></th></tr></thead><tbody id="lux-material"></tbody></table></div>
+            </div>
+            <div id="view-lux-auszahlungen" class="view">
+                <div class="header-bar"><h1>💸 Auszahlungen</h1><button onclick="luxSync()">🔄 Aktualisieren</button></div>
+                <div class="kpi-grid" id="lux-pay-kpis"></div>
+                <div class="lux-tabs" id="lux-pay-tabs"></div>
+                <div class="table-responsive"><table class="data-table"><thead><tr><th>Auftrag</th><th>Builder</th><th>Blöcke</th><th>Lohn</th><th>Korrektur</th><th>Summe</th><th></th></tr></thead><tbody id="lux-pay"></tbody></table></div>
+            </div>
+            <div id="view-lux-kalkulation" class="view">
+                <div class="header-bar"><h1>🧮 Kalkulation</h1><button class="btn-success" onclick="luxSave()">💾 Speichern</button></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>🤖 LuxBuild-Bot</h3><p id="lux-links" style="line-height:2">Warte auf den Bot...</p><button class="btn-success" onclick="luxSetup()">🛠️ Server einrichten</button></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>💰 Preise</h3><div class="lux-form" id="lux-set-preis"></div>
+                    <p class="welcome-subtitle" id="lux-beispiel"></p></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>🏦 Zahlung</h3><div class="lux-form" id="lux-set-zahlung"></div></div>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>💬 Discord-Kanäle</h3><div class="lux-form" id="lux-set-discord"></div></div>
+                <div class="overview-panel"><h3>📌 Auftrags-Panel posten</h3><div class="lux-form"><div><label for="lux-panel-ch">Kanal für die Kunden</label><select id="lux-panel-ch" class="search-bar"></select></div></div><button onclick="luxPanel()">📌 Panel posten</button></div>
+            </div>
+            <div id="view-lux-log" class="view">
+                <div class="header-bar"><h1>🧾 Verlauf</h1><button onclick="luxSync()">🔄 Aktualisieren</button></div>
+                <div class="overview-panel" id="lux-log"></div>
+            </div>
+
             <!-- ============ VIEW: PROBEPHASEN ============ -->
             <div id="view-probephasen" class="view">
                 <div class="header-bar">
@@ -1159,6 +1253,19 @@
     </div>
 
 
+    <!-- ============ LUXBUILD: BUILDER-KONTO ============ -->
+    <div id="lux-modal" class="modal-overlay">
+        <div class="modal">
+            <h2 id="lux-m-title"></h2>
+            <p class="lux-sub" id="lux-m-info"></p>
+            <div id="lux-m-manuell"><label for="lux-m-n">Blöcke von Hand (zusätzlich zu den vom Mod gemeldeten)</label><div style="display:flex; gap:8px"><input type="number" min="0" id="lux-m-n" class="modal-input"><button class="btn-success" style="margin-bottom:15px" onclick="luxBloecke()">Speichern</button></div></div>
+            <label for="lux-m-k">Korrektur in $ (minus = Abzug, plus = Erstattung)</label><input type="number" id="lux-m-k" class="modal-input">
+            <label for="lux-m-g">Grund</label><input id="lux-m-g" class="modal-input" maxlength="200" placeholder="z. B. 500 Stein nicht zurückgelegt">
+            <div class="checkbox-row"><label><input type="checkbox" id="lux-m-ok"> Offenes Material ist geklärt, Auszahlung freigeben</label></div>
+            <div class="modal-buttons"><button class="btn-success" onclick="luxKorrektur()">Korrektur speichern</button><button onclick="closeModal('lux-modal')" style="background: var(--border); color: var(--text);">Schließen</button></div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -1354,6 +1461,7 @@
                     document.getElementById('app').classList.remove('hidden');
                     window.history.replaceState({}, document.title, "/dashboard.html");
                     syncAll();
+                    showProfiles();
                 } else {
                     document.getElementById('loading').classList.add('hidden');
                     document.getElementById('error-screen').classList.remove('hidden');
@@ -2868,6 +2976,190 @@
                 if (r.fertig) { clearTimeout(dkWait); dkBusy(false); dkReq = null; if (/^✅ \d+ von/.test(r.text)) dkSel.clear(); }
             }
             renderDokumente();
+        });
+
+        // ========== SERVER-PROFILE ==========
+        function showProfiles() { bkEl('profile-screen').classList.remove('hidden'); }
+        window.showProfiles = showProfiles;
+        window.openProfile = function(p) {
+            const lux = p === 'luxbuild';
+            bkEl('nav-allgemein').classList.toggle('hidden', lux);
+            bkEl('nav-luxbuild').classList.toggle('hidden', !lux);
+            bkEl('lux-result').classList.toggle('hidden', !lux);
+            bkEl('sidebar-title').textContent = lux ? '🏗️ LuxBuild' : '🖥️ Zentrale';
+            bkEl('profile-screen').classList.add('hidden');
+            bkEl(lux ? 'nav-luxbuild' : 'nav-allgemein').querySelector('.nav-item').click();
+            if (lux) luxSync();
+        };
+
+        // ========== LUXBUILD ==========
+        let luxData = {}, luxReq = null, luxTab = 'alle', luxPayTab = 'offen', luxActive = null, luxWait = null;
+        const LUX_STATUS = { datei: ['📎 Datei fehlt', 'info'], planung: ['🎨 Entwurf nötig', 'warning'], auswahl: ['⚙️ Auswahl', 'info'], angebot: ['📄 Angebot', 'info'], zahlung: ['💰 Zahlung offen', 'warning'], bau: ['🏗️ Im Bau', 'primary'], endkontrolle: ['🔎 Endkontrolle', 'warning'], fertig: ['✅ Fertig', 'success'], abgebrochen: ['✖️ Abgebrochen', 'danger'] };
+        const LUX_ANFRAGE = { gesendet: ['📨 Anfrage läuft', 'info'], erstellt: ['📨 Anfrage erstellt', 'success'], stumm: ['⚠️ Kura antwortet nicht', 'warning'], fehler: ['❌ Anfrage fehlgeschlagen', 'danger'] };
+        const LUX_TABS = [['alle', 'Alle', null], ['neu', '📝 Anfragen', ['datei', 'planung', 'auswahl', 'angebot']], ['zahlung', '💰 Zahlung', ['zahlung']], ['bau', '🏗️ Im Bau', ['bau']], ['endkontrolle', '🔎 Endkontrolle', ['endkontrolle']], ['fertig', '✅ Fertig', ['fertig']], ['abgebrochen', '✖️ Abgebrochen', ['abgebrochen']]];
+        const LUX_FELDER = {
+            preis: [['preis_pro_block', 'Grundpreis pro Block ($)'], ['lohn_pro_block', 'Builder-Lohn pro Block ($)'], ['mindestpreis', 'Mindestpreis ($)'], ['faktor_mittel', 'Faktor Schwierigkeit Mittel'], ['faktor_komplex', 'Faktor Schwierigkeit Komplex'], ['faktor_express', 'Faktor Express'], ['auslastung_min', 'Faktor bei leerer Warteschlange'], ['auslastung_max', 'Faktor bei voller Warteschlange'], ['kapazitaet', 'Warteschlange gilt als voll ab (Blöcke)'], ['bloecke_pro_tag', 'Blöcke pro Tag (für die Bauzeit)']],
+            zahlung: [['kura_topf', 'Name des Kura-Topfs (z. B. Luxbuildpot)', 'text'], ['kura_befehl', 'Befehl an den Kura-Bot', 'text'], ['kura_channel_id', 'Kanal-ID vom Kura-Log', 'text'], ['kura_befehl_channel_id', 'Kanal-ID für den Befehl (0 = im Kura-Log)', 'text'], ['kura_auto', 'Zahlungen in diesen Topf automatisch bestätigen', 'check']],
+            discord: [['rolle_leitung_id', 'Rolle Bauleitung', 'rolle'], ['rolle_builder_id', 'Rolle Builder', 'rolle'], ['auftrag_channel_id', 'Bau-Aufträge', 'thread'], ['abgabe_channel_id', 'Bau-Abnahme', 'thread'], ['kategorie_id', 'Kategorie für Tickets', 'kategorie'], ['panel_channel_id', 'Panel für Kunden', 'thread']]
+        };
+        const luxA = () => bkArr(luxData.auftraege);
+        const luxB = () => luxA().flatMap(a => bkArr(a.builder).map(b => ({ a, b })));
+        const luxFind = id => luxA().find(a => a.id === id);
+        const luxEmpty = (n, t) => `<tr><td colspan="${n}" style="text-align:center;color:var(--text-muted)">${t}</td></tr>`;
+        const luxGeld = n => formatCoins(n) + ' $';
+        const luxCmd = (action, extra = {}) => {
+            const still = action === 'sync';
+            const req = Date.now() + Math.random().toString(36).slice(2, 7);
+            if (!still) {
+                luxReq = req; bkEl('lux-result').textContent = '⏳ Bot arbeitet...';
+                clearTimeout(luxWait);
+                luxWait = setTimeout(() => { if (luxReq === req) bkEl('lux-result').textContent = '⚠️ Noch keine Antwort vom Bot. Läuft der LuxBuild-Bot?'; }, 30000);
+            }
+            push(ref(db, 'dashboard_data/luxbuild_commands'), { action, token, req, timestamp: Date.now(), ...extra })
+                .catch(e => { bkEl('lux-result').textContent = '❌ Senden fehlgeschlagen: ' + e.message; });
+        };
+        window.luxSync = () => luxCmd('sync');
+        window.luxAct = (action, id, frage, uid) => { if (confirm(frage)) luxCmd(action, { auftrag: id, ...(uid ? { user_id: uid } : {}) }); };
+        window.luxSetTab = t => { luxTab = t; renderLux(); };
+        window.luxSetPayTab = t => { luxPayTab = t; renderLux(); };
+        window.luxGoto = t => { luxTab = t; document.querySelectorAll('#nav-luxbuild .nav-item')[1].click(); renderLux(); };
+
+        const luxPayState = ({ a, b }) => b.ausgezahlt === 2 ? 'bucht' : b.ausgezahlt ? 'bezahlt' : a.status === 'abgebrochen' ? 'storniert' : a.status !== 'fertig' ? 'bau' : b.offen && !b.material_ok ? 'blockiert' : 'offen';
+        const luxSteps = a => `<div class="lux-bar"><div style="width:${a.anzeige}%"></div></div><div class="lux-steps">${['Angenommen', 'Realisierung', 'Fast fertig', 'Endkontrolle', 'Fertig'].map((m, i) => `<div class="${i <= a.stufe ? 'on' : ''}">${m}</div>`).join('')}</div>`;
+        const luxBadge = a => { const s = LUX_STATUS[a.status] || [a.status, 'info']; return `<span class="badge badge-${s[1]}">${bkEsc(s[0])}</span>`; };
+
+        function luxCard(a) {
+            const bs = bkArr(a.builder), gestartet = !!a.bezahlt, laeuft = ['bau', 'endkontrolle'].includes(a.status);
+            const btn = [];
+            if (a.status === 'zahlung') btn.push(`<button class="btn-success" onclick="luxAct('zahlung', ${a.id}, 'Ist das Geld wirklich eingegangen?')">💰 Zahlung bestätigen</button>`);
+            if (a.status === 'zahlung') btn.push(`<button class="btn-warning" onclick="luxAct('anfrage', ${a.id}, 'Neue Geldanfrage anfordern? Nur machen, wenn keine alte mehr offen ist.')">📨 Geldanfrage neu senden</button>`);
+            if (laeuft) btn.push(`<button class="btn-success" onclick="luxAct('abnehmen', ${a.id}, '${a.status === 'bau' ? 'Es sind noch nicht alle Blöcke erfasst. Trotzdem abnehmen?' : 'Auftrag abnehmen?'}')">🏁 Abnehmen</button>`);
+            if (!['fertig', 'abgebrochen'].includes(a.status)) btn.push(`<button class="btn-danger" onclick="luxAct('abbrechen', ${a.id}, 'Auftrag wirklich abbrechen?${gestartet ? ' Die Rückzahlung musst du selbst machen.' : ''}')">Abbrechen</button>`);
+            return `<div class="lux-card"><div class="lux-head"><div><h3>#${a.id} ${bkEsc(a.titel || 'Ohne Namen')} ${luxBadge(a)}${a.status === 'zahlung' && LUX_ANFRAGE[a.anfrage] ? ` <span class="badge badge-${LUX_ANFRAGE[a.anfrage][1]}">${LUX_ANFRAGE[a.anfrage][0]}</span>` : ''}${a.status === 'zahlung' && a.zahlung_erkannt ? ' <span class="badge badge-success">Kura: Zahlung gefunden</span>' : ''}</h3>
+                <div class="lux-sub">👤 ${bkEsc(a.kunde_name)} (${bkEsc(a.ingame || '–')}) · 📍 ${bkEsc(a.cb || '–')} · ${bkEsc(a.plot || '–')} · ${a.art === 'custom' ? '🎨 Custom-Build' : '📐 Schematic'}</div>
+                ${a.bloecke ? `<div class="lux-sub">${formatCoins(a.bloecke)} Blöcke · ${a.blockarten} Arten · ${bkEsc(a.schwierigkeit)} · ${bkEsc(a.masse)}${a.tempo === 'express' ? ' · ⚡ Express' : ''}${a.material ? ` · Material: ${a.material === 'lieferando' ? 'Lieferando' : 'vom Kunden'}` : ''}</div>` : ''}</div>
+                <div style="text-align:right"><div class="kpi-value">${a.preis ? luxGeld(a.preis) : '–'}</div>${gestartet ? `<div class="lux-sub">Kunde sieht ${a.anzeige} % · echt ${Math.floor((a.gebaut || 0) / a.bloecke * 100)} %</div>` : ''}</div></div>
+                ${a.beschreibung ? `<details style="margin-top:12px"><summary>🎨 Beschreibung</summary><div class="details-content lux-sub">${bkEsc(a.beschreibung)}</div></details>` : ''}
+                ${gestartet && a.status !== 'abgebrochen' ? luxSteps(a) : ''}
+                ${gestartet ? `<div class="chip-row" style="margin-top:15px">${bs.map(b => `<button onclick="luxOpen(${a.id}, '${b.user_id}')">👷 ${bkEsc(b.name)}: ${formatCoins(b.bloecke)}${b.offen ? ` · ⚠️ ${formatCoins(b.offen)} offen` : ''}</button>`).join('') || '<span class="lux-sub">Noch keine Builder dabei.</span>'}</div>` : ''}
+                ${btn.length ? `<div class="header-actions" style="margin-top:12px;flex-wrap:wrap">${btn.join('')}</div>` : ''}</div>`;
+        }
+
+        window.renderLux = function() {
+            const as = luxA(), rows = luxB(), sum = (l, f) => l.reduce((s, x) => s + (f(x) || 0), 0);
+            const bau = as.filter(a => ['bau', 'endkontrolle'].includes(a.status)), bezahlt = as.filter(a => a.bezahlt && a.status !== 'abgebrochen');
+            const pay = k => rows.filter(r => luxPayState(r) === k);
+            const umsatz = sum(bezahlt, a => a.preis), offenLohn = sum([...pay('offen'), ...pay('blockiert')], r => r.b.summe);
+            const lohnFertig = sum(rows.filter(r => r.a.status === 'fertig'), r => r.b.ausgezahlt ? r.b.betrag : r.b.summe);
+            const gewinn = sum(as.filter(a => a.status === 'fertig'), a => a.preis) - lohnFertig;
+            bkEl('lux-status').textContent = luxData.updated ? 'Verbunden · Stand ' + new Date(luxData.updated * 1000).toLocaleTimeString('de-DE') : 'Warte auf den Bot...';
+            bkEl('lux-profile-info').textContent = luxData.updated ? `${bau.length} im Bau · ${as.filter(a => a.status === 'zahlung').length} warten auf Zahlung` : 'Aufträge, Builder, Material und Auszahlungen';
+            const kpi = (i, v, l, c = '') => `<div class="overview-card ${c}"><div class="overview-icon">${i}</div><div class="overview-info"><div class="overview-value" style="font-size:1.6em">${v}</div><div class="overview-label">${l}</div></div></div>`;
+            bkEl('lux-kpis').innerHTML = kpi('🏗️', bau.length, 'Im Bau') + kpi('🧱', formatCoins(sum(bau, a => Math.max(0, a.bloecke - (a.gebaut || 0)))), 'Blöcke offen', 'warning') + kpi('💰', luxGeld(umsatz), 'Umsatz', 'success') + kpi('📈', luxGeld(gewinn), 'Gewinn (fertige)', 'success') + kpi('💸', luxGeld(offenLohn), 'Lohn auszuzahlen', 'danger') + kpi('👷', new Set(rows.filter(r => bau.includes(r.a)).map(r => r.b.user_id)).size, 'Aktive Builder');
+
+            const todo = [];
+            const add = (n, t, s, z) => { if (n) todo.push(`<div class="critical-item-row" onclick="${z}"><div class="info"><span class="critical-item-name">${t}</span><span class="critical-item-lager">${s}</span></div><span class="critical-item-values">${n}</span></div>`); };
+            const st = s => as.filter(a => a.status === s).length;
+            add(st('planung'), '🎨 Entwürfe erstellen', 'Fertige .litematic ins Ticket laden', "luxGoto('neu')");
+            add(as.filter(a => a.status === 'zahlung' && ['fehler', 'stumm'].includes(a.anfrage)).length, '📨 Geldanfragen prüfen', 'Kura-Bot meldet Fehler oder antwortet nicht', "luxGoto('zahlung')");
+            add(st('zahlung'), '💰 Offene Zahlungen', 'Warten auf den Kunden', "luxGoto('zahlung')");
+            add(st('endkontrolle'), '🔎 Endkontrollen', 'Alle Blöcke sind gesetzt', "luxGoto('endkontrolle')");
+            add(bau.filter(a => !bkArr(a.builder).length).length, '👷 Aufträge ohne Builder', 'Noch macht niemand mit', "luxGoto('bau')");
+            add(pay('blockiert').length, '📦 Material klären', 'Blockiert die Auszahlung', "luxSetPayTab('blockiert');document.querySelectorAll('#nav-luxbuild .nav-item')[4].click()");
+            add(pay('offen').length, '💸 Löhne auszahlen', 'Abgenommen und bereit', "luxSetPayTab('offen');document.querySelectorAll('#nav-luxbuild .nav-item')[4].click()");
+            add(pay('bucht').filter(r => r.b.unklar).length, '⚠️ Buchung prüfen', 'Kontostand ansehen und klären', "luxSetPayTab('bucht');document.querySelectorAll('#nav-luxbuild .nav-item')[4].click()");
+            const ls = luxData.settings;
+            if (ls && !luxData.server) add('!', '🤖 Bot auf den LuxBuild-Server einladen', 'Link unter Kalkulation', "document.querySelectorAll('#nav-luxbuild .nav-item')[5].click()");
+            else if (ls && [ls.auftrag_channel_id, ls.abgabe_channel_id, ls.rolle_leitung_id].includes('0')) add('!', '🛠️ Server einrichten', 'Ein Klick unter Kalkulation', "document.querySelectorAll('#nav-luxbuild .nav-item')[5].click()");
+            if (ls && !luxData.kura_ok) add('!', '💳 Kein Zugriff auf den Kura-Log', 'Bot dort einladen, Link unter Kalkulation', "document.querySelectorAll('#nav-luxbuild .nav-item')[5].click()");
+            if (ls && !ls.kura_topf) add('!', '🏦 Kura-Topf fehlt', 'Unter Kalkulation eintragen', "document.querySelectorAll('#nav-luxbuild .nav-item')[5].click()");
+            bkEl('lux-todo').innerHTML = todo.join('') || '<p class="empty-state">✅ Alles erledigt.</p>';
+            bkEl('lux-live').innerHTML = bau.slice(0, 6).map(a => `<div style="margin-bottom:22px;cursor:pointer" onclick="luxGoto('${a.status}')"><div style="display:flex;justify-content:space-between;gap:10px"><b>#${a.id} ${bkEsc(a.titel)}</b><b style="color:var(--success)">${a.anzeige} %</b></div>${luxSteps(a)}</div>`).join('') || '<p class="empty-state">Gerade wird nichts gebaut.</p>';
+
+            const inTab = (a, t) => !t[2] || t[2].includes(a.status), q = bkEl('lux-search').value.toLowerCase().replace('#', '');
+            bkEl('lux-tabs').innerHTML = LUX_TABS.map(t => `<button class="${t[0] === luxTab ? 'on' : ''}" onclick="luxSetTab('${t[0]}')">${t[1]} (${as.filter(a => inTab(a, t)).length})</button>`).join('');
+            bkEl('lux-list').innerHTML = as.filter(a => inTab(a, LUX_TABS.find(t => t[0] === luxTab)) && `${a.id} ${a.titel} ${a.kunde_name} ${a.ingame} ${a.cb} ${a.plot}`.toLowerCase().includes(q)).map(luxCard).join('') || '<p class="empty-state">Hier ist nichts.</p>';
+
+            const team = {};
+            rows.forEach(({ a, b }) => {
+                const t = team[b.user_id] ||= { name: b.name, ingame: b.ingame, n: 0, bl: 0, offen: 0, zu: 0, aus: 0 };
+                t.n++; t.bl += b.bloecke;
+                if (b.ausgezahlt) t.aus += b.betrag; else if (a.status !== 'abgebrochen') { t.zu += b.summe; t.offen += b.offen; }
+            });
+            bkEl('lux-builder').innerHTML = Object.values(team).sort((x, y) => y.bl - x.bl).map((t, i) => `<tr><td>${i + 1}</td><td><b>${bkEsc(t.name)}</b></td><td>${bkEsc(t.ingame)}</td><td>${t.n}</td><td>${formatCoins(t.bl)}</td><td style="color:var(--${t.offen ? 'danger' : 'success'})">${formatCoins(t.offen)}</td><td>${luxGeld(t.zu)}</td><td>${luxGeld(t.aus)}</td></tr>`).join('') || luxEmpty(8, 'Noch keine Builder.');
+
+            bkEl('lux-material').innerHTML = rows.filter(r => !r.b.ausgezahlt && r.a.status !== 'abgebrochen').sort((x, y) => y.b.offen - x.b.offen).map(({ a, b }) => `<tr><td>#${a.id} ${bkEsc(a.titel)}</td><td><b>${bkEsc(b.name)}</b></td><td>${formatCoins(b.netto)}</td><td>${formatCoins(b.bloecke)}</td><td style="color:var(--${b.offen ? 'danger' : 'success'})"><b>${formatCoins(b.offen)}</b>${b.offen && b.material_ok ? ' <span class="badge badge-success">geklärt</span>' : ''}</td><td>${formatCoins(b.eigen)}</td><td><button onclick="luxOpen(${a.id}, '${b.user_id}')">Details</button></td></tr>`).join('') || luxEmpty(7, 'Keine offenen Konten.');
+
+            const kp = (t, v, c) => `<div class="kpi-card"><div class="kpi-title">${t}</div><div class="kpi-value" style="color:var(--${c})">${v}</div></div>`;
+            bkEl('lux-pay-kpis').innerHTML = kp('Bereit', luxGeld(sum(pay('offen'), r => r.b.summe)), 'success') + kp('Blockiert', luxGeld(sum(pay('blockiert'), r => r.b.summe)), 'danger') + kp('Schon ausgezahlt', luxGeld(sum(pay('bezahlt'), r => r.b.betrag)), 'primary');
+            bkEl('lux-pay-tabs').innerHTML = [['offen', '💸 Bereit'], ['blockiert', '📦 Blockiert'], ['bau', '🏗️ Noch im Bau'], ['bucht', '⏳ Wird gebucht'], ['bezahlt', '✅ Ausgezahlt'], ['storniert', '✖️ Abgebrochen']].map(([k, l]) => `<button class="${k === luxPayTab ? 'on' : ''}" onclick="luxSetPayTab('${k}')">${l} (${pay(k).length})</button>`).join('');
+            const gesehen = new Set();
+            bkEl('lux-pay').innerHTML = pay(luxPayTab).map(({ a, b }) => {
+                const erste = !gesehen.has(a.id); gesehen.add(a.id);
+                const mehrere = pay('offen').filter(r => r.a.id === a.id).length > 1;
+                const akt = luxPayTab === 'offen' ? `<button class="btn-success" onclick="luxAct('auszahlen', ${a.id}, 'Lohn jetzt auszahlen?', '${b.user_id}')">Auszahlen</button>${erste && mehrere ? `<button onclick="luxAct('auszahlen', ${a.id}, 'Alle Builder von #${a.id} auszahlen?')">Alle von #${a.id}</button>` : ''}` : luxPayTab === 'bucht' ? (b.unklar ? `<button class="btn-success" onclick="luxKlaeren(${a.id}, '${b.user_id}', true)">Ist angekommen</button><button class="btn-warning" onclick="luxKlaeren(${a.id}, '${b.user_id}', false)">Nicht angekommen</button>` : 'Wartet auf den Verwaltungsbot') : luxPayTab === 'bezahlt' ? new Date(b.ausgezahlt_am * 1000).toLocaleDateString('de-DE') : '';
+                return `<tr><td>#${a.id} ${bkEsc(a.titel)}</td><td><b>${bkEsc(b.name)}</b></td><td>${formatCoins(b.bloecke)}</td><td>${luxGeld(b.lohn)}</td><td title="${bkEsc(b.korrektur_grund)}">${b.korrektur ? luxGeld(b.korrektur) : '–'}</td><td><b>${luxGeld(b.ausgezahlt ? b.betrag : b.summe)}</b></td><td><div class="row-actions">${akt}${b.ausgezahlt || a.status === 'abgebrochen' ? '' : `<button style="background:var(--border);color:var(--text)" onclick="luxOpen(${a.id}, '${b.user_id}')">⚙️</button>`}</div></td></tr>`;
+            }).join('') || luxEmpty(7, 'Hier ist nichts.');
+
+            bkEl('lux-log').innerHTML = bkArr(luxData.log).map(l => `<div class="log-row"><div>${l.auftrag ? `<b>#${l.auftrag}</b> ` : ''}${bkEsc(l.text)}</div><span class="lux-sub" style="white-space:nowrap">${new Date(l.ts * 1000).toLocaleString('de-DE')}</span></div>`).join('') || '<p class="empty-state">Noch keine Einträge.</p>';
+        };
+
+        let luxFormStand = null;
+        function luxForm() {
+            const s = luxData.settings; if (!s) return;
+            const stand = JSON.stringify([luxData.server, luxData.kura_ok, s, luxData.kanaele, luxData.rollen]);
+            if (stand === luxFormStand) return;      // Eingaben nicht überschreiben
+            luxFormStand = stand;
+            bkEl('lux-links').innerHTML = `${luxData.server ? `✅ Verbunden mit <b>${bkEsc(luxData.server)}</b>` : `<a style="color:var(--primary)" target="_blank" rel="noopener" href="${bkEsc(luxData.einladung)}">1. Bot auf den LuxBuild-Server einladen</a>`}<br>${luxData.kura_ok ? '✅ Kura-Log ist lesbar' : `<a style="color:var(--primary)" target="_blank" rel="noopener" href="${bkEsc(luxData.einladung_kura)}">2. Bot auf den Server mit dem Kura-Log einladen (Lieferando)</a>`}`;
+            const ch = bkArr(luxData.kanaele), opt = (l, v) => l.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${c.typ === 'kategorie' ? '📁' : '#'} ${bkEsc(c.name)}</option>`).join('');
+            for (const [grp, felder] of Object.entries(LUX_FELDER)) bkEl('lux-set-' + grp).innerHTML = felder.map(([k, l, t]) => {
+                const id = 'lux-s-' + k;
+                if (t === 'check') return `<div class="checkbox-row"><label><input type="checkbox" id="${id}" ${s[k] ? 'checked' : ''}> ${l}</label></div>`;
+                if (t === 'thread') return `<div><label for="${id}">${l}</label><select id="${id}" class="search-bar"><option value="0">– nicht gesetzt –</option>${opt(ch.filter(c => c.typ !== 'kategorie'), s[k])}</select></div>`;
+                if (t === 'rolle') return `<div><label for="${id}">${l}</label><select id="${id}" class="search-bar"><option value="0">– nicht gesetzt –</option>${bkArr(luxData.rollen).map(r => `<option value="${r.id}" ${r.id === s[k] ? 'selected' : ''}>@${bkEsc(r.name)}</option>`).join('')}</select></div>`;
+                if (t === 'kategorie') return `<div><label for="${id}">${l}</label><select id="${id}" class="search-bar"><option value="0">Wie der Panel-Kanal</option>${opt(ch.filter(c => c.typ === 'kategorie'), s[k])}</select></div>`;
+                return `<div><label for="${id}">${l}</label><input id="${id}" class="search-bar" ${t === 'text' ? 'maxlength="100"' : 'type="number" min="0" step="any"'} value="${bkEsc(s[k])}" oninput="luxBeispiel()"></div>`;
+            }).join('');
+            bkEl('lux-panel-ch').innerHTML = opt(ch.filter(c => c.typ === 'text'), '');
+            luxBeispiel();
+        }
+        window.luxBeispiel = () => {
+            const v = k => parseFloat(bkEl('lux-s-' + k).value) || 0, n = 12000;
+            const f = (sch, last) => Math.ceil(Math.max(n * v('preis_pro_block') * sch * last, n * v('lohn_pro_block'), v('mindestpreis')));
+            const zeile = (l, p) => `${l}: ${luxGeld(p)} (dir bleiben ${luxGeld(p - n * v('lohn_pro_block'))})`;
+            bkEl('lux-beispiel').textContent = `Beispiel mit 12.000 Blöcken, leere Warteschlange: ${zeile('Einfach', f(1, v('auslastung_min')))} · ${zeile('Komplex', f(v('faktor_komplex'), v('auslastung_min')))}`;
+        };
+        window.luxSave = () => {
+            if (!luxData.settings) return alert('Der Bot hat noch keine Einstellungen gesendet.');
+            const settings = {};
+            for (const [k, , t] of Object.values(LUX_FELDER).flat()) {
+                const e = bkEl('lux-s-' + k);
+                if (t === 'check') settings[k] = e.checked;
+                else if (t) settings[k] = e.value.trim();
+                else { const z = parseFloat(e.value); if (isNaN(z) || z < 0) return alert('Bitte alle Zahlen gültig ausfüllen.'); settings[k] = z; }
+            }
+            luxCmd('settings', { settings });
+        };
+        window.luxKlaeren = (id, uid, bezahlt) => { if (confirm(bezahlt ? 'Hast du den Kontostand geprüft und der Lohn ist drauf?' : 'Hast du den Kontostand geprüft und der Lohn fehlt? Danach kannst du neu auszahlen.')) luxCmd('lohn_klaeren', { auftrag: id, user_id: uid, bezahlt }); };
+        window.luxSetup = () => { if (confirm('Fehlende Rollen und Kanäle auf dem LuxBuild-Server anlegen?')) luxCmd('einrichten'); };
+        window.luxPanel = () => { const c = bkEl('lux-panel-ch').value; if (c && confirm('Panel in diesen Kanal posten?')) luxCmd('panel', { channel_id: c }); };
+        window.luxOpen = (aid, uid) => {
+            const a = luxFind(aid), b = bkArr(a?.builder).find(x => x.user_id === uid); if (!b) return;
+            luxActive = { auftrag: aid, user_id: uid };
+            bkEl('lux-m-title').textContent = `👷 ${b.name} · #${aid}`;
+            const offen = Object.entries(b.offen_items || {}).map(([i, n]) => `${formatCoins(n)}× ${i.replaceAll('_', ' ')}`).join(', ');
+            bkEl('lux-m-info').textContent = `Verbaut: ${formatCoins(b.bloecke)} · Summe: ${luxGeld(b.summe)}\n${offen ? 'Noch offen: ' + offen : 'Kein Material offen.'}`;
+            bkEl('lux-m-manuell').classList.toggle('hidden', !['bau', 'endkontrolle'].includes(a.status));
+            bkEl('lux-m-n').value = b.manuell || 0; bkEl('lux-m-k').value = b.korrektur || 0; bkEl('lux-m-g').value = b.korrektur_grund || ''; bkEl('lux-m-ok').checked = !!b.material_ok;
+            bkEl('lux-modal').style.display = 'flex';
+        };
+        window.luxBloecke = () => { const n = parseInt(bkEl('lux-m-n').value); if (isNaN(n) || n < 0) return alert('Bitte eine gültige Zahl eingeben.'); luxCmd('bloecke', { ...luxActive, anzahl: n }); closeModal('lux-modal'); };
+        window.luxKorrektur = () => { const n = parseInt(bkEl('lux-m-k').value); if (isNaN(n)) return alert('Bitte einen gültigen Betrag eingeben.'); luxCmd('korrektur', { ...luxActive, betrag: n, grund: bkEl('lux-m-g').value.trim(), material_ok: bkEl('lux-m-ok').checked }); closeModal('lux-modal'); };
+        onValue(ref(db, 'dashboard_data/luxbuild'), snap => {
+            luxData = snap.val() || {};
+            renderLux(); luxForm();
+            const r = luxData.result;
+            if (r && r.req === luxReq) { bkEl('lux-result').textContent = r.text; luxReq = null; clearTimeout(luxWait); }
         });
     </script>
 </body>
