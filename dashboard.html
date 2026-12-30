@@ -154,6 +154,16 @@
 
         .center-box { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg); z-index: 9999; flex-direction: column; }
         .hidden { display: none !important; }
+
+        /* Login und Rechte */
+        body:not(.rolle-admin) .nur-admin { display: none !important; }
+        body.rolle-bauleitung .nur-kasse { display: none !important; }
+        .login-card { width: min(380px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 14px; text-align: center; }
+        .login-code { width: 100%; box-sizing: border-box; text-align: center; font-size: 1.9em; letter-spacing: .25em; padding: 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-family: monospace; }
+        .login-code:focus { outline: none; border-color: var(--primary); }
+        .login-msg { min-height: 1.4em; margin: 0; color: var(--warning); }
+        .notfall { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: monospace; font-size: 1.1em; user-select: all; }
+        .notfall span { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; }
         .error { color: var(--danger); }
 
         .todo-list { display: flex; flex-direction: column; gap: 10px; }
@@ -268,7 +278,27 @@
 
     <div id="error-screen" class="center-box hidden">
         <h1 class="error">⛔ Zugriff verweigert</h1>
-        <p id="error-msg">Du kannst dieses Dashboard nicht direkt aufrufen.</p>
+        <p id="error-msg">Gib in Discord /dashboard ein, um dich anzumelden.</p>
+    </div>
+
+    <!-- ============ LOGIN ============ -->
+    <div id="login-screen" class="center-box hidden">
+        <form id="login-form" class="login-card">
+            <h1>🔐 Anmelden</h1>
+            <label for="login-code">6-stelliger Code aus deiner Authenticator-App</label>
+            <input id="login-code" class="login-code" autocomplete="one-time-code" inputmode="numeric" maxlength="11" required>
+            <button id="login-btn" class="btn-success" type="submit">Anmelden</button>
+            <p id="login-msg" class="login-msg" role="status"></p>
+            <small style="color:var(--text-muted)">Handy weg? Der Admin kann hier auch einen Notfallcode eingeben, alle anderen fragen den Admin.</small>
+        </form>
+    </div>
+    <div id="notfall-screen" class="center-box hidden">
+        <div class="login-card">
+            <h1>🛟 Deine Notfallcodes</h1>
+            <p>Speichere sie jetzt sicher ab, zum Beispiel ausgedruckt. Sie werden nur dieses eine Mal angezeigt. Jeder Code ersetzt einmal die Authenticator-App.</p>
+            <div id="notfall-codes" class="notfall"></div>
+            <button id="notfall-ok" class="btn-success">Ich habe sie gespeichert</button>
+        </div>
     </div>
 
     <!-- ============ SERVER-PROFIL WÄHLEN ============ -->
@@ -284,7 +314,8 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <h2 id="sidebar-title">🖥️ Zentrale</h2>
-            <div class="lux-switch" onclick="showProfiles()">🔀 Server-Profil wechseln</div>
+            <div class="lux-switch nur-kasse" onclick="showProfiles()">🔀 Server-Profil wechseln</div>
+            <div class="lux-switch" onclick="logout()">👋 <span id="wer-bin-ich">Abmelden</span></div>
             <div id="nav-allgemein">
             <div class="nav-item active" onclick="switchView('home', this)">🏠 Übersicht</div>
             <div class="nav-item" onclick="switchView('lager', this)">📦 Lager</div>
@@ -299,14 +330,15 @@
             <div class="nav-item" onclick="switchView('gehalt', this)">💼 Gehalt</div>
             <div class="nav-item" onclick="switchView('streamplan', this)">📺 Streamplan</div>
             <div class="nav-item" onclick="switchView('dokumente', this)">📨 Dokumente</div>
+            <div class="nav-item nur-admin" onclick="switchView('team', this)">🔑 Team & Rechte</div>
             </div>
             <div id="nav-imperia" class="hidden">
                 <div class="nav-item" onclick="switchView('lux-home', this)">🏗️ Übersicht</div>
                 <div class="nav-item" onclick="switchView('lux-auftraege', this)">📐 Aufträge</div>
                 <div class="nav-item" onclick="switchView('lux-builder', this)">👷 Builder</div>
                 <div class="nav-item" onclick="switchView('lux-material', this)">📦 Materialkonten</div>
-                <div class="nav-item" onclick="switchView('lux-auszahlungen', this)">💸 Auszahlungen</div>
-                <div class="nav-item" onclick="switchView('lux-kalkulation', this)">🧮 Kalkulation</div>
+                <div class="nav-item nur-kasse" onclick="switchView('lux-auszahlungen', this)">💸 Auszahlungen</div>
+                <div class="nav-item nur-kasse" onclick="switchView('lux-kalkulation', this)">🧮 Kalkulation</div>
                 <div class="nav-item" onclick="switchView('lux-log', this)">🧾 Verlauf</div>
             </div>
         </div>
@@ -790,6 +822,14 @@
                 <div class="overview-panel"><h3>🧾 Verlauf</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Datum</th><th>Empfänger</th><th>Dokument</th><th>Status</th></tr></thead><tbody id="dk-log"></tbody></table></div></div>
             </div>
 
+            <!-- ============ VIEW: TEAM & RECHTE ============ -->
+            <div id="view-team" class="view">
+                <div class="header-bar"><h1>🔑 Team & Rechte</h1></div>
+                <p class="welcome-subtitle" style="margin-bottom:20px">Wer hier auftauchen soll, gibt einmal /dashboard in Discord ein. Zugang gibt es erst, wenn du die Person freischaltest.</p>
+                <div class="overview-panel" style="margin-bottom:20px"><h3>👥 Personen</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Name</th><th>Rolle</th><th>Zugang</th><th>Authenticator</th><th>Online</th><th></th></tr></thead><tbody id="tm-personen"></tbody></table></div></div>
+                <div class="overview-panel"><h3>🧾 Protokoll</h3><input id="tm-search" class="search-bar" placeholder="🔍 Suche nach Name oder Aktion..." oninput="renderTeam()"><div class="bank-scroll" id="tm-log"></div></div>
+            </div>
+
             <!-- ============ LUXBUILD ============ -->
             <div id="lux-result" class="hidden" aria-live="polite"></div>
             <div id="view-lux-home" class="view">
@@ -1266,20 +1306,45 @@
             <h2 id="lux-m-title"></h2>
             <p class="lux-sub" id="lux-m-info"></p>
             <div id="lux-m-manuell"><label for="lux-m-n">Blöcke von Hand (zusätzlich zu den vom Mod gemeldeten)</label><div style="display:flex; gap:8px"><input type="number" min="0" id="lux-m-n" class="modal-input"><button class="btn-success" style="margin-bottom:15px" onclick="luxBloecke()">Speichern</button></div></div>
-            <label for="lux-m-k">Korrektur in $ (minus = Abzug, plus = Erstattung)</label><input type="number" id="lux-m-k" class="modal-input">
+            <div class="nur-kasse"><label for="lux-m-k">Korrektur in $ (minus = Abzug, plus = Erstattung)</label><input type="number" id="lux-m-k" class="modal-input">
             <label for="lux-m-g">Grund</label><input id="lux-m-g" class="modal-input" maxlength="200" placeholder="z. B. 500 Stein nicht zurückgelegt">
-            <div class="checkbox-row"><label><input type="checkbox" id="lux-m-ok"> Offenes Material ist geklärt, Auszahlung freigeben</label></div>
-            <div class="modal-buttons"><button class="btn-success" onclick="luxKorrektur()">Korrektur speichern</button><button onclick="closeModal('lux-modal')" style="background: var(--border); color: var(--text);">Schließen</button></div>
+            <div class="checkbox-row"><label><input type="checkbox" id="lux-m-ok"> Offenes Material ist geklärt, Auszahlung freigeben</label></div></div>
+            <div class="modal-buttons"><button class="btn-success nur-kasse" onclick="luxKorrektur()">Korrektur speichern</button><button onclick="closeModal('lux-modal')" style="background: var(--border); color: var(--text);">Schließen</button></div>
         </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue as fbOnValue, push as fbPush } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        const firebaseConfig = { databaseURL: "https://hvnt-npc-default-rtdb.europe-west1.firebasedatabase.app" };
+        // Firebase-Konsole > Projekteinstellungen > Allgemein > Meine Apps > Web-App > apiKey
+        // Dieser Schlüssel ist kein Geheimnis und darf hier stehen.
+        const FIREBASE_API_KEY = "HIER_API_KEY_EINTRAGEN";
+
+        const firebaseConfig = { apiKey: FIREBASE_API_KEY, databaseURL: "https://hvnt-npc-default-rtdb.europe-west1.firebasedatabase.app" };
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
+
+        // Angemeldete Person: { rolle, sid, bis, name }. Die Rechte prüft immer der Bot, hier geht es nur um die Anzeige.
+        let ich = null;
+        const wartend = [];
+        const darfKasse = () => ich && ich.rolle !== 'bauleitung';
+        const pfadVon = r => decodeURIComponent(new URL(r.toString()).pathname).slice(1);
+        // Diese Daten enthalten Texte von Fremden (Bewerbungen, Bestellungen). Ohne < > " kann darin kein Code stecken.
+        const FREMDTEXT = ['bewerbungen', 'lieferando', 'probephasen', 'creator_profiles', 'creator_ledger'].map(x => 'dashboard_data/' + x);
+        const saeubern = v => typeof v === 'string' ? v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '″')
+            : Array.isArray(v) ? v.map(saeubern)
+            : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, saeubern(x)])) : v;
+        function verbinden([r, cb, darf]) {
+            const pfad = pfadVon(r);
+            if (!(darf || (() => darfKasse() || pfad === 'dashboard_data/imperia'))()) return;
+            const fremd = FREMDTEXT.includes(pfad);
+            fbOnValue(r, s => cb(fremd ? { val: () => saeubern(s.val()) } : s), e => console.warn('Kein Zugriff auf', pfad, e.message));
+        }
+        // Erst nach der Anmeldung verbinden, vorher lehnt Firebase alles ab
+        const onValue = (r, cb, darf) => { ich ? verbinden([r, cb, darf]) : wartend.push([r, cb, darf]); };
+        const push = (r, daten) => fbPush(r, { ...daten, sid: ich?.sid || '' });
 
         let currentLagerData = {};
         let currentRabattData = {};
@@ -1454,27 +1519,78 @@
         // ==========================================
         // AUTH
         // ==========================================
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
+        const auth = getAuth(app);
+        const zeige = id => ['loading', 'error-screen', 'login-screen', 'notfall-screen', 'app'].forEach(x => document.getElementById(x).classList.toggle('hidden', x !== id));
+        const fehler = t => { document.getElementById('error-msg').textContent = t; zeige('error-screen'); };
+        const NEU = 'Gib in Discord /dashboard ein, um dich anzumelden.';
 
-        if (!token) {
-            document.getElementById('loading').classList.add('hidden');
-            document.getElementById('error-screen').classList.remove('hidden');
+        async function starten(user) {
+            const c = (await user.getIdTokenResult()).claims;
+            if (!c.sid || c.bis < Date.now()) { await signOut(auth); return fehler('Deine Anmeldung ist abgelaufen. ' + NEU); }
+            const ende = async text => { if (ich) ich.weg = true; await signOut(auth).catch(() => {}); fehler(text); };
+            let laeuft = false;
+            fbOnValue(ref(db, 'sitzungen/' + c.sid), snap => {
+                if (ich?.weg) return;
+                if (!snap.val()) return ende('Du wurdest abgemeldet. ' + NEU);
+                if (laeuft) return;
+                laeuft = true;
+                ich = { rolle: c.rolle, sid: c.sid, bis: c.bis };
+                document.body.classList.add('rolle-' + c.rolle);
+                document.getElementById('wer-bin-ich').textContent = `Abmelden (${{ admin: 'Admin', orga: 'Orga', bauleitung: 'Builderleitung' }[c.rolle] || c.rolle})`;
+                zeige('app');
+                wartend.splice(0).forEach(verbinden);
+                if (darfKasse()) syncAll();
+                showProfiles();
+                setTimeout(() => ende('Deine 12 Stunden sind um. ' + NEU), Math.max(0, c.bis - Date.now()));
+            }, () => ende('Deine Anmeldung ist abgelaufen. ' + NEU));
+        }
+
+        window.logout = async () => {
+            if (!confirm('Abmelden?')) return;
+            const s = ich; if (!s) return;
+            s.weg = true;
+            await Promise.race([push(ref(db, darfKasse() ? 'dashboard_commands' : 'dashboard_data/imperia_commands'), { action: 'logout', timestamp: Date.now() }), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+            await signOut(auth);
+            location.reload();
+        };
+
+        // Schickt den Code an den Bot. Die Antwort landet unter einem zufälligen Namen, den nur dieser Browser kennt.
+        function codeSenden(lid, code) {
+            const n = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+            return new Promise((ok, nein) => {
+                const uhr = setTimeout(() => { stop(); nein(new Error('Der Bot antwortet nicht. Läuft er?')); }, 25000);
+                const stop = fbOnValue(ref(db, 'login_out/' + n), snap => { const v = snap.val(); if (v) { clearTimeout(uhr); stop(); ok(v); } }, () => {});
+                set(ref(db, 'login_in/' + lid), { code, n }).catch(() => { clearTimeout(uhr); stop(); ok({ fehler: 'Der Link ist abgelaufen oder wurde schon benutzt. ' + NEU, ende: true }); });
+            });
+        }
+
+        const loginId = new URLSearchParams(location.hash.slice(1)).get('login');
+        history.replaceState({}, document.title, location.pathname);
+        if (FIREBASE_API_KEY.startsWith('HIER')) {
+            fehler('In der dashboard.html fehlt noch der FIREBASE_API_KEY.');
+        } else if (loginId && /^[\w-]{43}$/.test(loginId)) {
+            zeige('login-screen');
+            const feld = document.getElementById('login-code'), knopf = document.getElementById('login-btn'), msg = document.getElementById('login-msg');
+            feld.focus();
+            document.getElementById('login-form').addEventListener('submit', async ev => {
+                ev.preventDefault();
+                knopf.disabled = true; msg.textContent = '⏳ Code wird geprüft...';
+                try {
+                    const r = await codeSenden(loginId, feld.value.trim());
+                    if (r.token) {
+                        const { user } = await signInWithCustomToken(auth, r.token);
+                        if (!r.notfall) return starten(user);
+                        document.getElementById('notfall-codes').innerHTML = r.notfall.map(x => `<span>${String(x).replace(/[^\w-]/g, '')}</span>`).join('');
+                        document.getElementById('notfall-ok').onclick = () => { document.getElementById('notfall-codes').innerHTML = ''; starten(user); };
+                        return zeige('notfall-screen');
+                    }
+                    if (r.ende) return fehler(r.fehler);
+                    msg.textContent = r.fehler; feld.value = ''; feld.focus();
+                } catch (e) { msg.textContent = '❌ ' + (e.message || e); }
+                knopf.disabled = false;
+            });
         } else {
-            onValue(ref(db, 'dashboard_auth/' + token), (snapshot) => {
-                const data = snapshot.val();
-                if (data && data.expires > Date.now() / 1000) {
-                    document.getElementById('loading').classList.add('hidden');
-                    document.getElementById('app').classList.remove('hidden');
-                    window.history.replaceState({}, document.title, "/dashboard.html");
-                    syncAll();
-                    showProfiles();
-                } else {
-                    document.getElementById('loading').classList.add('hidden');
-                    document.getElementById('error-screen').classList.remove('hidden');
-                    document.getElementById('error-msg').textContent = "Token abgelaufen. Bitte neu holen.";
-                }
-            }, { once: true });
+            const stop = onAuthStateChanged(auth, user => { stop(); user ? starten(user).catch(e => fehler('Anmeldung fehlgeschlagen: ' + e.message)) : fehler(NEU); });
         }
 
         // ==========================================
@@ -2986,10 +3102,10 @@
         });
 
         // ========== SERVER-PROFILE ==========
-        function showProfiles() { bkEl('profile-screen').classList.remove('hidden'); }
+        function showProfiles() { darfKasse() ? bkEl('profile-screen').classList.remove('hidden') : openProfile('imperia'); }
         window.showProfiles = showProfiles;
         window.openProfile = function(p) {
-            const lux = p === 'imperia';
+            const lux = p === 'imperia' || !darfKasse();
             bkEl('nav-allgemein').classList.toggle('hidden', lux);
             bkEl('nav-imperia').classList.toggle('hidden', !lux);
             bkEl('lux-result').classList.toggle('hidden', !lux);
@@ -3023,7 +3139,7 @@
                 clearTimeout(luxWait);
                 luxWait = setTimeout(() => { if (luxReq === req) bkEl('lux-result').textContent = '⚠️ Noch keine Antwort vom Bot. Läuft der Imperia-Bot?'; }, 30000);
             }
-            push(ref(db, 'dashboard_data/imperia_commands'), { action, token, req, timestamp: Date.now(), ...extra })
+            push(ref(db, 'dashboard_data/imperia_commands'), { action, req, timestamp: Date.now(), ...extra })
                 .catch(e => { bkEl('lux-result').textContent = '❌ Senden fehlgeschlagen: ' + e.message; });
         };
         window.luxSync = () => luxCmd('sync');
@@ -3073,12 +3189,12 @@
             const zahlt = ['zahlung', 'planzahlung'].includes(a.status), d = a.designer || {};
             if (a.status === 'pruefung' && luxData.settings) {
                 for (const [k, l] of [['klein', 'Klein'], ['mittel', 'Mittel'], ['gross', 'Groß']]) btn.push(`<button class="btn-success" onclick="luxAnnehmen(${a.id}, ${luxData.settings['gebuehr_' + k]})">✅ ${l} (${luxGeld(luxData.settings['gebuehr_' + k])})</button>`);
-                btn.push(`<button onclick="luxAnnehmen(${a.id})">✅ Eigener Betrag</button><button class="btn-warning" onclick="luxAblehnen(${a.id})">Ablehnen</button>`);
+                btn.push(`<button class="nur-kasse" onclick="luxAnnehmen(${a.id})">✅ Eigener Betrag</button><button class="btn-warning" onclick="luxAblehnen(${a.id})">Ablehnen</button>`);
             }
-            if (zahlt) btn.push(`<button class="btn-success" onclick="luxAct('zahlung', ${a.id}, 'Ist das Geld wirklich eingegangen?')">💰 Zahlung bestätigen</button>`);
-            if (zahlt) btn.push(`<button class="btn-warning" onclick="luxAct('anfrage', ${a.id}, 'Neue Geldanfrage anfordern? Nur machen, wenn keine alte mehr offen ist.')">📨 Geldanfrage neu senden</button>`);
+            if (zahlt) btn.push(`<button class="btn-success nur-kasse" onclick="luxAct('zahlung', ${a.id}, 'Ist das Geld wirklich eingegangen?')">💰 Zahlung bestätigen</button>`);
+            if (zahlt) btn.push(`<button class="btn-warning nur-kasse" onclick="luxAct('anfrage', ${a.id}, 'Neue Geldanfrage anfordern? Nur machen, wenn keine alte mehr offen ist.')">📨 Geldanfrage neu senden</button>`);
             if (laeuft) btn.push(`<button class="btn-success" onclick="luxAct('abnehmen', ${a.id}, '${a.status === 'bau' ? 'Es sind noch nicht alle Blöcke erfasst. Trotzdem abnehmen?' : 'Auftrag abnehmen?'}')">🏁 Abnehmen</button>`);
-            if (!['pruefung', 'fertig', 'abgebrochen'].includes(a.status)) btn.push(`<button class="btn-danger" onclick="luxAct('abbrechen', ${a.id}, 'Auftrag wirklich abbrechen?${gestartet ? ' Die Rückzahlung musst du selbst machen.' : ''}')">Abbrechen</button>`);
+            if (!['pruefung', 'fertig', 'abgebrochen'].includes(a.status)) btn.push(`<button class="btn-danger nur-kasse" onclick="luxAct('abbrechen', ${a.id}, 'Auftrag wirklich abbrechen?${gestartet ? ' Die Rückzahlung musst du selbst machen.' : ''}')">Abbrechen</button>`);
             return `<div class="lux-card"><div class="lux-head"><div><h3>#${a.id} ${bkEsc(a.titel || 'Ohne Namen')} ${luxBadge(a)}${zahlt && LUX_ANFRAGE[a.anfrage] ? ` <span class="badge badge-${LUX_ANFRAGE[a.anfrage][1]}">${LUX_ANFRAGE[a.anfrage][0]}</span>` : ''}${zahlt && a.zahlung_erkannt ? ' <span class="badge badge-success">Kura: Zahlung gefunden</span>' : ''}</h3>
                 <div class="lux-sub">👤 ${bkEsc(a.kunde_name)} (${bkEsc(a.ingame || '–')}) · 📍 ${bkEsc(a.cb || '–')} · ${bkEsc(a.plot || '–')} · ${a.art === 'custom' ? '🎨 Custom-Build' : '📐 Schematic'}</div>
                 ${a.bloecke ? `<div class="lux-sub">${formatCoins(a.bloecke)} Blöcke · ${a.blockarten} Arten · ${bkEsc(a.schwierigkeit)} · ${bkEsc(a.masse)}${a.tempo === 'express' ? ' · ⚡ Express' : ''}${a.material ? ` · Material: ${a.material === 'lieferando' ? 'Lieferando' : 'vom Kunden'}` : ''}</div>` : ''}</div>
@@ -3120,10 +3236,10 @@
             add(st('zahlung') + st('planzahlung'), '💰 Offene Zahlungen', 'Warten auf den Kunden', "luxGoto('zahlung')");
             add(st('endkontrolle'), '🔎 Endkontrollen', 'Alle Blöcke sind gesetzt', "luxGoto('endkontrolle')");
             add(bau.filter(a => !bkArr(a.builder).length).length, '👷 Aufträge ohne Builder', 'Noch macht niemand mit', "luxGoto('bau')");
-            add(pay('blockiert').length, '📦 Auszahlung blockiert', 'Material oder Designer klären', "luxSetPayTab('blockiert');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
-            add(pay('offen').length, '💸 Löhne auszahlen', 'Abgenommen und bereit', "luxSetPayTab('offen');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
-            add(pay('bucht').filter(r => r.b.unklar).length, '⚠️ Buchung prüfen', 'Kontostand ansehen und klären', "luxSetPayTab('bucht');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
-            const ls = luxData.settings;
+            if (darfKasse()) add(pay('blockiert').length, '📦 Auszahlung blockiert', 'Material oder Designer klären', "luxSetPayTab('blockiert');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
+            if (darfKasse()) add(pay('offen').length, '💸 Löhne auszahlen', 'Abgenommen und bereit', "luxSetPayTab('offen');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
+            if (darfKasse()) add(pay('bucht').filter(r => r.b.unklar).length, '⚠️ Buchung prüfen', 'Kontostand ansehen und klären', "luxSetPayTab('bucht');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
+            const ls = darfKasse() ? luxData.settings : null;      // Einrichtung ist nichts für die Builderleitung
             if (ls && !luxData.server) add('!', '🤖 Bot auf den Imperia-Server einladen', 'Link unter Kalkulation', "document.querySelectorAll('#nav-imperia .nav-item')[5].click()");
             else if (ls && [ls.auftrag_channel_id, ls.abgabe_channel_id, ls.rolle_leitung_id].includes('0')) add('!', '🛠️ Server einrichten', 'Ein Klick unter Kalkulation', "document.querySelectorAll('#nav-imperia .nav-item')[5].click()");
             if (ls && !luxData.kura_ok) add('!', '💳 Kein Zugriff auf den Kura-Log', 'Bot dort einladen, Link unter Kalkulation', "document.querySelectorAll('#nav-imperia .nav-item')[5].click()");
@@ -3157,7 +3273,7 @@
                 const erste = !gesehen.has(a.id); gesehen.add(a.id);
                 const mehrere = pay('offen').filter(r => r.a.id === a.id && !r.state).length > 1;
                 const akt = luxPayTab === 'offen' ? `<button class="btn-success" onclick="luxAct('auszahlen', ${a.id}, 'Lohn jetzt auszahlen?', '${b.user_id}')">Auszahlen</button>${erste && mehrere ? `<button onclick="luxAct('auszahlen', ${a.id}, 'Alle Builder von #${a.id} auszahlen?')">Alle von #${a.id}</button>` : ''}` : luxPayTab === 'bucht' ? (b.unklar ? `<button class="btn-success" onclick="luxKlaeren(${a.id}, '${b.user_id}', true)">Ist angekommen</button><button class="btn-warning" onclick="luxKlaeren(${a.id}, '${b.user_id}', false)">Nicht angekommen</button>` : 'Wartet auf den Verwaltungsbot') : luxPayTab === 'bezahlt' ? new Date(b.ausgezahlt_am * 1000).toLocaleDateString('de-DE') : '';
-                return `<tr><td>#${a.id} ${bkEsc(a.titel)}</td><td><b>${bkEsc(b.name)}</b></td><td>${formatCoins(b.bloecke)}</td><td>${luxGeld(b.lohn)}</td><td title="${bkEsc(b.korrektur_grund)}">${b.korrektur ? luxGeld(b.korrektur) : '–'}</td><td><b>${luxGeld(b.ausgezahlt ? b.betrag : b.summe)}</b></td><td><div class="row-actions">${akt}${b.ausgezahlt || a.status === 'abgebrochen' ? '' : `<button style="background:var(--border);color:var(--text)" onclick="luxOpen(${a.id}, '${b.user_id}')">⚙️</button>`}</div></td></tr>`;
+                return `<tr><td>#${a.id} ${bkEsc(a.titel)}</td><td><b>${bkEsc(b.name)}</b></td><td>${formatCoins(b.bloecke)}${b.manuell ? `<br><span class="badge badge-warning">davon ${formatCoins(b.manuell)} von Hand</span>` : ''}</td><td>${luxGeld(b.lohn)}</td><td title="${bkEsc(b.korrektur_grund)}">${b.korrektur ? luxGeld(b.korrektur) : '–'}</td><td><b>${luxGeld(b.ausgezahlt ? b.betrag : b.summe)}</b></td><td><div class="row-actions">${akt}${b.ausgezahlt || a.status === 'abgebrochen' ? '' : `<button style="background:var(--border);color:var(--text)" onclick="luxOpen(${a.id}, '${b.user_id}')">⚙️</button>`}</div></td></tr>`;
             }).join('') || luxEmpty(7, 'Hier ist nichts.');
 
             bkEl('lux-log').innerHTML = bkArr(luxData.log).map(l => `<div class="log-row"><div>${l.auftrag ? `<b>#${l.auftrag}</b> ` : ''}${bkEsc(l.text)}</div><span class="lux-sub" style="white-space:nowrap">${new Date(l.ts * 1000).toLocaleString('de-DE')}</span></div>`).join('') || '<p class="empty-state">Noch keine Einträge.</p>';
@@ -3229,6 +3345,32 @@
             const r = luxData.result;
             if (r && r.req === luxReq) { bkEl('lux-result').textContent = r.text; luxReq = null; clearTimeout(luxWait); }
         });
+
+        // ========== TEAM & RECHTE ==========
+        let tmData = {};
+        const TM_ROLLE = { admin: '👑 Admin', orga: '⚔️ Orga', bauleitung: '🏗️ Builderleitung' };
+        const tmCmd = (action, extra = {}) => push(ref(db, 'dashboard_commands'), { action, timestamp: Date.now(), ...extra });
+        window.tmAct = (action, i, frage) => {
+            const p = bkArr(tmData.personen)[i];
+            if (p && confirm(frage.replace('NAME', p.name))) tmCmd(action, { user_id: p.user_id, rolle: p.rolle });
+        };
+        window.renderTeam = () => {
+            const ps = bkArr(tmData.personen), namen = Object.fromEntries(ps.map(p => [p.user_id, p.name]));
+            const badge = (art, t) => `<span class="badge badge-${art}">${t}</span>`;
+            bkEl('tm-personen').innerHTML = ps.map((p, i) => {
+                const chef = p.rolle === 'admin', b = [];
+                if (!chef) b.push(p.frei ? `<button class="btn-warning" onclick="tmAct('team_sperren', ${i}, 'NAME den Zugang entziehen?')">Sperren</button>`
+                    : `<button class="btn-success" onclick="tmAct('team_frei', ${i}, 'NAME als ${TM_ROLLE[p.rolle]} freischalten?')">✅ Freischalten</button><button class="btn-danger" onclick="tmAct('team_loeschen', ${i}, 'NAME aus der Liste löschen?')">🗑️</button>`);
+                if (p.online && !chef) b.push(`<button onclick="tmAct('team_abmelden', ${i}, 'NAME jetzt abmelden?')">Abmelden</button>`);
+                if (p.app) b.push(`<button onclick="tmAct('team_reset', ${i}, '${chef ? 'Deine eigene Authenticator-App zurücksetzen? Du wirst abgemeldet und bekommst mit /dashboard einen neuen QR-Code.' : 'Authenticator-App von NAME zurücksetzen? Beim nächsten /dashboard gibt es einen neuen QR-Code.'}')">📱 Zurücksetzen</button>`);
+                return `<tr><td><b>${bkEsc(p.name)}</b></td><td>${TM_ROLLE[p.rolle] || bkEsc(p.rolle)}</td><td>${chef ? badge('success', 'immer') : p.frei ? badge('success', 'frei') : badge('warning', 'nicht frei')}${p.gesperrt ? ' ' + badge('danger', '15 Min. gesperrt') : ''}</td><td>${p.app ? '✅ eingerichtet' : '– noch nicht'}</td><td>${p.online ? '🟢 seit ' + new Date(p.online.seit * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–'}</td><td><div class="row-actions" style="flex-wrap:wrap">${b.join('')}</div></td></tr>`;
+            }).join('');
+            const q = bkEl('tm-search').value.toLowerCase();
+            const text = t => String(t).replace(/\d{17,20}/g, id => namen[id] || currentBank.users[id]?.name || id);
+            bkEl('tm-log').innerHTML = bkArr(tmData.log).map(l => ({ ...l, text: text(l.text) })).filter(l => `${l.name} ${l.text}`.toLowerCase().includes(q))
+                .map(l => `<div class="log-row"><div><b>${bkEsc(l.name)}</b> <span style="color:var(--text-muted);font-size:.8em">${bkEsc(TM_ROLLE[l.rolle] || l.rolle)}</span><br><span style="font-size:.9em;overflow-wrap:anywhere">${bkEsc(l.text)}</span></div><span style="color:var(--text-muted);font-size:.8em;white-space:nowrap">${new Date(l.ts * 1000).toLocaleString('de-DE')}</span></div>`).join('') || '<p class="empty-state">Keine Einträge.</p>';
+        };
+        onValue(ref(db, 'dashboard_admin'), snap => { tmData = snap.val() || {}; renderTeam(); }, () => ich.rolle === 'admin');
     </script>
 </body>
 </html>
