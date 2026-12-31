@@ -155,9 +155,61 @@
         .center-box { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg); z-index: 9999; flex-direction: column; }
         .hidden { display: none !important; }
 
+        .rollen-wahl { display: flex; flex-wrap: wrap; gap: 8px; max-height: 220px; overflow-y: auto; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+        .rollen-wahl label { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer; }
+        .rollen-wahl label:has(input:checked) { border-color: var(--primary); }
+
         /* Login und Rechte */
         body:not(.rolle-admin) .nur-admin { display: none !important; }
-        body.rolle-bauleitung .nur-kasse { display: none !important; }
+        /* ===== Team & Rechte: eigener Look, gilt nur für diese Seite ===== */
+        .r-geld, .r-preise, .r-loeschen { }
+        body.ohne-geld .r-geld, body.ohne-preise .r-preise, body.ohne-loeschen .r-loeschen { display: none !important; }
+        .view.nur-sehen::before { content: "👁️ Nur ansehen. Zum Bearbeiten fehlt dir hier das Recht."; display: block; margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); color: var(--warning); }
+        #view-team { --muted: #b0b8d3; --rand: #ffffff1f; --kante: inset 0 1px 0 #ffffff2e; position: relative; isolation: isolate; max-width: 1240px; }
+        #view-team::before { content: ""; position: absolute; inset: -30px -30px auto; height: 620px; z-index: -1; pointer-events: none; background: radial-gradient(760px 420px at 12% -6%, #89b4fa30, transparent 70%), radial-gradient(700px 460px at 100% 40%, #89b4fa17, transparent 70%); }
+        #view-team *:focus-visible, #tr-dlg *:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        #view-team h2 { font-size: 1.15em; margin: 0; } #view-team h3 { font-size: 1em; margin: 0 0 8px; color: var(--text); display: block; }
+        #view-team button, #tr-dlg button { font: inherit; opacity: 1; color: var(--text); }
+        #view-team .tr-hinweis { color: var(--muted); margin: 4px 0 18px; }
+        #view-team .tr-glas { background: linear-gradient(180deg, #2a2b3ee0, #1e1e2ed9 90px); border: 1px solid var(--rand); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--kante), 0 10px 26px -14px #000a; }
+        #view-team .tr-tabs { display: inline-flex; gap: 4px; border: 1px solid var(--rand); border-radius: 99px; padding: 4px; background: #1e1e2ecc; box-shadow: var(--kante); margin-bottom: 20px; }
+        #view-team .tr-tabs button { background: none; border-radius: 99px; padding: 8px 18px; color: var(--muted); }
+        #view-team .tr-tabs [aria-selected=true] { color: #11111b; font-weight: 600; background: linear-gradient(180deg, #b5d0ff, #89b4fa); }
+        #view-team .tr-zwei { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+        #view-team .tr-suche, #view-team select { background: #11111b99; color: var(--text); border: 1px solid var(--rand); border-radius: 10px; padding: 9px 12px; width: 100%; box-sizing: border-box; font: inherit; }
+        #view-team select { width: auto; max-width: 100%; } #view-team select option { background: #1e1e2e; }
+        #view-team .tr-gruppe { color: var(--muted); font-size: .87em; margin: 14px 0 4px; }
+        #view-team .tr-person { display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: 1px solid transparent; border-radius: 12px; padding: 8px 10px; width: 100%; }
+        #view-team .tr-person:hover { background: #ffffff0d; } #view-team .tr-person[aria-current=true] { background: #89b4fa24; border-color: #89b4fa99; }
+        #view-team .tr-person > div { min-width: 0; flex: 1; overflow-wrap: anywhere; } #view-team small, #view-team .tr-leise { color: var(--muted); font-size: .87em; font-weight: 400; }
+        #view-team small.tr-warte { color: var(--warning); } #view-team .tr-aus { opacity: .6; }
+        #view-team .tr-kopf { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(180deg, #45475a, #313244); box-shadow: var(--kante); display: grid; place-items: center; font-weight: 700; flex: none; position: relative; }
+        #view-team .tr-an::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--success); border: 2px solid #1e1e2e; }
+        #view-team .tr-btn, #tr-dlg .tr-btn { background: linear-gradient(180deg, #3b3d52, #2c2d3f); border: 1px solid #ffffff1f; border-radius: 10px; padding: 8px 14px; box-shadow: inset 0 1px 0 #ffffff2e; }
+        #view-team .tr-btn:hover, #tr-dlg .tr-btn:hover { filter: brightness(1.2); }
+        #view-team .tr-btn.ok { background: linear-gradient(180deg, #c4f0bf, #a6e3a1); color: #11111b; font-weight: 600; } #view-team .tr-btn.weg, #tr-dlg .tr-btn.weg { color: #f7a3ba; }
+        #view-team .tr-oben { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; } #view-team .tr-oben > div { display: flex; gap: 12px; align-items: center; }
+        #view-team .tr-opt { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; } #view-team .tr-opt label { display: grid; gap: 4px; color: var(--muted); font-size: .87em; } #view-team .tr-opt select { font-size: 15px; }
+        #view-team .tr-titel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 6px 14px; margin-bottom: 6px; } #view-team .tr-titel h3 { margin: 0; } #view-team .tr-titel div { display: flex; gap: 14px; }
+        #view-team .tr-link { background: none; padding: 3px 0; color: #b5d0ff; font-size: .87em; }
+        #view-team .tr-recht { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ffffff1a; margin: 0; color: var(--text); } #view-team .tr-recht:last-child { border-bottom: 0; padding-bottom: 0; }
+        #view-team .tr-abw { color: var(--warning); font-size: .82em; margin-left: 8px; background: none; padding: 3px 0; text-decoration: underline; font-weight: 400; }
+        #view-team .tr-stufen { display: flex; background: #11111bb3; border: 1px solid var(--rand); border-radius: 10px; padding: 3px; flex: none; }
+        #view-team .tr-stufen button { background: none; border-radius: 7px; padding: 5px 11px; color: var(--muted); font-size: .9em; font-weight: 400; }
+        #view-team .tr-stufen [aria-pressed=true] { background: #3b3d52; color: var(--text); box-shadow: var(--kante); }
+        #view-team .tr-stufen [data-s="1"][aria-pressed=true] { background: linear-gradient(180deg, #b5d0ff, #89b4fa); color: #11111b; font-weight: 600; }
+        #view-team .tr-stufen [data-s="2"][aria-pressed=true] { background: linear-gradient(180deg, #c4f0bf, #a6e3a1); color: #11111b; font-weight: 600; }
+        #view-team .tr-schalter { appearance: none; width: 44px; height: 24px; border-radius: 12px; background: #11111b; box-shadow: 0 0 0 1px #ffffff1f; position: relative; margin: 0; flex: none; cursor: pointer; transition: background .15s; }
+        #view-team .tr-schalter::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(180deg, #fff, #c9d2ea); transition: transform .15s; }
+        #view-team .tr-schalter:checked { background: linear-gradient(180deg, #f0708f, #ffa3b8); } #view-team .tr-schalter:checked::after { transform: translateX(20px); }
+        #view-team .tr-sicht { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } #view-team .tr-sicht span { background: #313244; border: 1px solid #ffffff1a; border-radius: 99px; padding: 4px 12px; font-size: .9em; }
+        #view-team .tr-leiste { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 18px; background: #26273af5; border: 1px solid #89b4fa80; border-radius: 16px; box-shadow: var(--kante), 0 14px 34px #000a; }
+        #view-team .tr-aend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .92em; min-width: 0; flex: 1; } #view-team .plus { color: var(--success); } #view-team .minus { color: var(--danger); }
+        #view-team .tr-log { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid #ffffff1a; overflow-wrap: anywhere; }
+        #view-team .tr-konto { display: flex; flex-wrap: wrap; gap: 8px; }
+        #tr-dlg { background: #26273a; color: var(--text); border: 1px solid #ffffff40; border-radius: 16px; padding: 22px; max-width: 420px; } #tr-dlg::backdrop { background: #05060f99; } #tr-dlg div { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+        @media (max-width: 1000px) { #view-team .tr-zwei { grid-template-columns: minmax(0, 1fr); gap: 0; } #view-team .tr-recht { flex-wrap: wrap; } #view-team .tr-log { grid-template-columns: 1fr; gap: 2px; } }
+        @media (prefers-reduced-motion: reduce) { #view-team * { transition: none !important; } }
         .login-card { width: min(380px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 14px; text-align: center; }
         .login-code { width: 100%; box-sizing: border-box; text-align: center; font-size: 1.9em; letter-spacing: .25em; padding: 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-family: monospace; }
         .login-code:focus { outline: none; border-color: var(--primary); }
@@ -314,7 +366,7 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <h2 id="sidebar-title">🖥️ Zentrale</h2>
-            <div class="lux-switch nur-kasse" onclick="showProfiles()">🔀 Server-Profil wechseln</div>
+            <div class="lux-switch" id="profil-wechsel" onclick="showProfiles()">🔀 Server-Profil wechseln</div>
             <div class="lux-switch" onclick="logout()">👋 <span id="wer-bin-ich">Abmelden</span></div>
             <div id="nav-allgemein">
             <div class="nav-item active" onclick="switchView('home', this)">🏠 Übersicht</div>
@@ -337,8 +389,8 @@
                 <div class="nav-item" onclick="switchView('lux-auftraege', this)">📐 Aufträge</div>
                 <div class="nav-item" onclick="switchView('lux-builder', this)">👷 Builder</div>
                 <div class="nav-item" onclick="switchView('lux-material', this)">📦 Materialkonten</div>
-                <div class="nav-item nur-kasse" onclick="switchView('lux-auszahlungen', this)">💸 Auszahlungen</div>
-                <div class="nav-item nur-kasse" onclick="switchView('lux-kalkulation', this)">🧮 Kalkulation</div>
+                <div class="nav-item" onclick="switchView('lux-auszahlungen', this)">💸 Auszahlungen</div>
+                <div class="nav-item" onclick="switchView('lux-kalkulation', this)">🧮 Kalkulation</div>
                 <div class="nav-item" onclick="switchView('lux-log', this)">🧾 Verlauf</div>
             </div>
         </div>
@@ -824,10 +876,12 @@
 
             <!-- ============ VIEW: TEAM & RECHTE ============ -->
             <div id="view-team" class="view">
-                <div class="header-bar"><h1>🔑 Team & Rechte</h1></div>
-                <p class="welcome-subtitle" style="margin-bottom:20px">Wer hier auftauchen soll, gibt einmal /dashboard in Discord ein. Zugang gibt es erst, wenn du die Person freischaltest.</p>
-                <div class="overview-panel" style="margin-bottom:20px"><h3>👥 Personen</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Name</th><th>Rolle</th><th>Zugang</th><th>Authenticator</th><th>Online</th><th></th></tr></thead><tbody id="tm-personen"></tbody></table></div></div>
-                <div class="overview-panel"><h3>🧾 Protokoll</h3><input id="tm-search" class="search-bar" placeholder="🔍 Suche nach Name oder Aktion..." oninput="renderTeam()"><div class="bank-scroll" id="tm-log"></div></div>
+                <h1>🔑 Team & Rechte</h1>
+                <p class="tr-hinweis">Neue Leute geben einmal /dashboard in Discord ein und erscheinen dann hier.</p>
+                <div class="tr-tabs" role="tablist"><button role="tab" data-t="personen">Personen</button><button role="tab" data-t="vorlagen">Vorlagen</button><button role="tab" data-t="protokoll">Protokoll</button></div>
+                <div id="tr-inhalt"></div>
+                <div class="tr-leiste hidden" id="tr-leiste"><div class="tr-aend" id="tr-aend" role="status"></div><span style="display:flex;gap:8px"><button class="tr-btn" id="tr-verwerfen">Verwerfen</button><button class="tr-btn ok" id="tr-speichern">Speichern</button></span></div>
+                <dialog id="tr-dlg"><p id="tr-dlg-t" style="margin:0"></p><div><button class="tr-btn" id="tr-dlg-n">Abbrechen</button><button class="tr-btn weg" id="tr-dlg-j"></button></div></dialog>
             </div>
 
             <!-- ============ LUXBUILD ============ -->
@@ -1306,10 +1360,10 @@
             <h2 id="lux-m-title"></h2>
             <p class="lux-sub" id="lux-m-info"></p>
             <div id="lux-m-manuell"><label for="lux-m-n">Blöcke von Hand (zusätzlich zu den vom Mod gemeldeten)</label><div style="display:flex; gap:8px"><input type="number" min="0" id="lux-m-n" class="modal-input"><button class="btn-success" style="margin-bottom:15px" onclick="luxBloecke()">Speichern</button></div></div>
-            <div class="nur-kasse"><label for="lux-m-k">Korrektur in $ (minus = Abzug, plus = Erstattung)</label><input type="number" id="lux-m-k" class="modal-input">
+            <div class="r-geld"><label for="lux-m-k">Korrektur in $ (minus = Abzug, plus = Erstattung)</label><input type="number" id="lux-m-k" class="modal-input">
             <label for="lux-m-g">Grund</label><input id="lux-m-g" class="modal-input" maxlength="200" placeholder="z. B. 500 Stein nicht zurückgelegt">
             <div class="checkbox-row"><label><input type="checkbox" id="lux-m-ok"> Offenes Material ist geklärt, Auszahlung freigeben</label></div></div>
-            <div class="modal-buttons"><button class="btn-success nur-kasse" onclick="luxKorrektur()">Korrektur speichern</button><button onclick="closeModal('lux-modal')" style="background: var(--border); color: var(--text);">Schließen</button></div>
+            <div class="modal-buttons"><button class="btn-success r-geld" onclick="luxKorrektur()">Korrektur speichern</button><button onclick="closeModal('lux-modal')" style="background: var(--border); color: var(--text);">Schließen</button></div>
         </div>
     </div>
 
@@ -1328,8 +1382,26 @@
 
         // Angemeldete Person: { rolle, sid, bis, name }. Die Rechte prüft immer der Bot, hier geht es nur um die Anzeige.
         let ich = null;
-        const wartend = [];
-        const darfKasse = () => ich && ich.rolle !== 'bauleitung';
+        const wartend = [], verbindungen = [];
+        const recht = k => Number(ich?.r?.[k] || 0);        // 0 = aus, 1 = sehen, 2 = bearbeiten
+        const hatAllgemein = () => ich && (ich.rolle === 'admin' || Object.keys(TR.allgemein).some(recht));
+        const TR = {      // dieselbe Liste wie in modules/dashboard_auth.py
+            allgemein: {"lager":"📦 Lager","rabatte":"🎟️ Rabattcodes","creators":"🎨 Creators","lieferando":"🛒 Bestellungen","probephasen":"🧪 Probephasen","bewerbungen":"📝 Bewerbungen","todos":"📋 Aufgaben & Logs","bank":"🏦 Bank","luckydrop":"🍀 Lucky Drops","gehalt":"💼 Gehalt","streamplan":"📺 Streamplan","dokumente":"📨 Dokumente"},
+            imperia: {"auftraege":"📐 Aufträge","builder":"👷 Builder","material":"📦 Materialkonten","auszahlungen":"💸 Auszahlungen","kalkulation":"🧮 Kalkulation","verlauf":"🧾 Verlauf"},
+            nurSehen: ["builder","material","verlauf"],
+            aktionen: {"sync_lager":["lager",1,""],"sync_rabatte":["rabatte",1,""],"sync_lieferando":["lieferando",1,""],"sync_creator":["creators",1,""],"sync_todos":["todos",1,""],"sync_bewerbungen":["bewerbungen",1,""],"sync_probephasen":["probephasen",1,""],"sync_bank":["bank",1,""],"sync_luckydrop":["luckydrop",1,""],"sync_gehalt":["gehalt",1,""],"sync_streamplan":["streamplan",1,""],"sync_dokumente":["dokumente",1,""],"lager_delete":["lager",2,"loeschen"],"lager_removeitem":["lager",2,"loeschen"],"rabatt_delete":["rabatte",2,"loeschen"],"lieferando_delete":["lieferando",2,"loeschen"],"lieferando_custom_pay":["lieferando",2,"preise"],"creator_credit":["creators",2,"geld"],"creator_delete":["creators",2,"loeschen"],"bewerbung_delete":["bewerbungen",2,"loeschen"],"bank_delete":["bank",2,"loeschen"],"bank_settings":["bank",2,"preise"],"bank_reset_cooldown":["bank",2,""],"bank_reset_daily":["bank",2,""],"bank_set_streak":["bank",2,""],"luckydrop_remove":["luckydrop",2,""],"gehalt_settings":["gehalt",2,"preise"]},
+            anfang: {"lager_":["lager",2,""],"rabatt_":["rabatte",2,""],"lieferando_":["lieferando",2,""],"creator_":["creators",2,""],"todo_":["todos",2,""],"meeting_":["todos",2,""],"bewerbung_":["bewerbungen",2,""],"probephase_":["probephasen",2,""],"bank_":["bank",2,"geld"],"luckydrop_":["luckydrop",2,"geld"],"gehalt_":["gehalt",2,"geld"],"mdm_":["gehalt",2,"geld"],"sp_":["streamplan",2,""],"dok_":["dokumente",2,""]},
+            aktionenImperia: {"annehmen":["auftraege",2,""],"ablehnen":["auftraege",2,""],"entwurf":["auftraege",2,""],"abnehmen":["auftraege",2,""],"bloecke":["auftraege",2,""],"abbrechen":["auftraege",2,"loeschen"],"zahlung":["auftraege",2,"geld"],"anfrage":["auftraege",2,"geld"],"auszahlen":["auszahlungen",2,"geld"],"designer_auszahlen":["auszahlungen",2,"geld"],"designer_klaeren":["auszahlungen",2,"geld"],"lohn_klaeren":["auszahlungen",2,"geld"],"korrektur":["auszahlungen",2,"geld"],"settings":["kalkulation",2,"preise"],"einrichten":["kalkulation",2,""],"panel":["kalkulation",2,""]},
+            pfade: {"lager":"lager","rabatte":"rabatte","lieferando":"lieferando","creator_profiles":"creators","creator_ledger":"creators","todos":"todos","meetings":"todos","bewerbungen":"bewerbungen","probephasen":"probephasen","bank":"bank","luckydrop":"luckydrop","gehalt":"gehalt","streamplan":"streamplan","dokumente":"dokumente","imperia":"imperia"},
+            reiter: {"lager":"lager","rabatte":"rabatte","creators":"creators","lieferando":"lieferando","probephasen":"probephasen","bewerbungen":"bewerbungen","todos":"todos","bank":"bank","luckydrop":"luckydrop","gehalt":"gehalt","streamplan":"streamplan","dokumente":"dokumente","lux-auftraege":"auftraege","lux-builder":"builder","lux-material":"material","lux-auszahlungen":"auszahlungen","lux-kalkulation":"kalkulation","lux-log":"verlauf"}
+        };
+        function darfBefehl(imperia, a) {
+            if (a === 'logout') return true;
+            if (a.startsWith('team_')) return ich.rolle === 'admin';
+            if (imperia && a === 'sync') return !!recht('imperia');
+            const n = imperia ? TR.aktionenImperia[a] : TR.aktionen[a] || Object.entries(TR.anfang).find(([k]) => a.startsWith(k))?.[1];
+            return !!n && recht(n[0]) >= n[1] && (!n[2] || !!recht(n[2]));
+        }
         const pfadVon = r => decodeURIComponent(new URL(r.toString()).pathname).slice(1);
         // Diese Daten enthalten Texte von Fremden (Bewerbungen, Bestellungen). Ohne < > " kann darin kein Code stecken.
         const FREMDTEXT = ['bewerbungen', 'lieferando', 'probephasen', 'creator_profiles', 'creator_ledger'].map(x => 'dashboard_data/' + x);
@@ -1338,13 +1410,35 @@
             : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, saeubern(x)])) : v;
         function verbinden([r, cb, darf]) {
             const pfad = pfadVon(r);
-            if (!(darf || (() => darfKasse() || pfad === 'dashboard_data/imperia'))()) return;
+            const erlaubt = darf || (() => !!recht(TR.pfade[pfad.replace('dashboard_data/', '')]));
+            const v = { erlaubt, stop: null };
             const fremd = FREMDTEXT.includes(pfad);
-            fbOnValue(r, s => cb(fremd ? { val: () => saeubern(s.val()) } : s), e => console.warn('Kein Zugriff auf', pfad, e.message));
+            v.start = () => { v.stop = fbOnValue(r, s => cb(fremd ? { val: () => saeubern(s.val()) } : s), e => { v.stop = null; console.warn('Kein Zugriff auf', pfad, e.message); }); };
+            verbindungen.push(v);
+            if (erlaubt()) v.start();
         }
         // Erst nach der Anmeldung verbinden, vorher lehnt Firebase alles ab
         const onValue = (r, cb, darf) => { ich ? verbinden([r, cb, darf]) : wartend.push([r, cb, darf]); };
-        const push = (r, daten) => fbPush(r, { ...daten, sid: ich?.sid || '' });
+        const push = (r, daten) => {
+            if (ich && !darfBefehl(pfadVon(r).endsWith('imperia_commands'), daten.action)) {
+                if (daten.action.startsWith('sync')) return Promise.resolve();
+                alert('Dafür fehlt dir das Recht. Freischalten kann es der Admin.');
+                return Promise.reject(new Error('kein Recht'));
+            }
+            return fbPush(r, { ...daten, sid: ich?.sid || '' });
+        };
+        // Blendet Reiter und Knöpfe passend zu den Rechten ein und aus. Läuft auch, wenn der Admin etwas ändert.
+        function rechteAnwenden() {
+            document.querySelectorAll('.nav-item').forEach(n => {
+                const v = n.getAttribute('onclick')?.match(/switchView\('([\w-]+)'/)?.[1], k = TR.reiter[v];
+                if (!k) return;
+                n.classList.toggle('hidden', !recht(k));
+                document.getElementById('view-' + v)?.classList.toggle('nur-sehen', recht(k) === 1 && !TR.nurSehen.includes(k));
+            });
+            ['geld', 'preise', 'loeschen'].forEach(k => document.body.classList.toggle('ohne-' + k, !recht(k)));
+            document.getElementById('profil-wechsel').classList.toggle('hidden', !(hatAllgemein() && recht('imperia')));
+            verbindungen.forEach(v => { if (v.erlaubt() && !v.stop) v.start(); else if (!v.erlaubt() && v.stop) { v.stop(); v.stop = null; } });
+        }
 
         let currentLagerData = {};
         let currentRabattData = {};
@@ -1532,14 +1626,23 @@
             fbOnValue(ref(db, 'sitzungen/' + c.sid), snap => {
                 if (ich?.weg) return;
                 if (!snap.val()) return ende('Du wurdest abgemeldet. ' + NEU);
-                if (laeuft) return;
+                if (laeuft) {
+                    const vorher = JSON.stringify(ich.r);
+                    ich.r = snap.val().r || {};
+                    if (JSON.stringify(ich.r) === vorher) return;
+                    rechteAnwenden(); syncAll();
+                    const aktiv = document.querySelector('.nav-item.active');
+                    if (!aktiv || aktiv.classList.contains('hidden') || aktiv.parentElement.classList.contains('hidden') || !(hatAllgemein() || recht('imperia'))) showProfiles();
+                    return;
+                }
                 laeuft = true;
-                ich = { rolle: c.rolle, sid: c.sid, bis: c.bis };
+                ich = { rolle: c.rolle, sid: c.sid, bis: c.bis, r: snap.val().r || {} };
                 document.body.classList.add('rolle-' + c.rolle);
                 document.getElementById('wer-bin-ich').textContent = `Abmelden (${{ admin: 'Admin', orga: 'Orga', bauleitung: 'Builderleitung' }[c.rolle] || c.rolle})`;
                 zeige('app');
                 wartend.splice(0).forEach(verbinden);
-                if (darfKasse()) syncAll();
+                rechteAnwenden();
+                syncAll();
                 showProfiles();
                 setTimeout(() => ende('Deine 12 Stunden sind um. ' + NEU), Math.max(0, c.bis - Date.now()));
             }, () => ende('Deine Anmeldung ist abgelaufen. ' + NEU));
@@ -1549,7 +1652,7 @@
             if (!confirm('Abmelden?')) return;
             const s = ich; if (!s) return;
             s.weg = true;
-            await Promise.race([push(ref(db, darfKasse() ? 'dashboard_commands' : 'dashboard_data/imperia_commands'), { action: 'logout', timestamp: Date.now() }), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+            await Promise.race([push(ref(db, 'dashboard_commands'), { action: 'logout', timestamp: Date.now() }), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
             await signOut(auth);
             location.reload();
         };
@@ -3102,10 +3205,13 @@
         });
 
         // ========== SERVER-PROFILE ==========
-        function showProfiles() { darfKasse() ? bkEl('profile-screen').classList.remove('hidden') : openProfile('imperia'); }
+        function showProfiles() {
+            if (hatAllgemein() && recht('imperia')) return bkEl('profile-screen').classList.remove('hidden');
+            openProfile(recht('imperia') ? 'imperia' : 'allgemein');
+        }
         window.showProfiles = showProfiles;
         window.openProfile = function(p) {
-            const lux = p === 'imperia' || !darfKasse();
+            const lux = recht('imperia') && (p === 'imperia' || !hatAllgemein());
             bkEl('nav-allgemein').classList.toggle('hidden', lux);
             bkEl('nav-imperia').classList.toggle('hidden', !lux);
             bkEl('lux-result').classList.toggle('hidden', !lux);
@@ -3124,7 +3230,7 @@
             preis: [['preis_pro_block', 'Grundpreis pro Block ($)'], ['lohn_pro_block', 'Builder-Lohn pro Block ($)'], ['mindestpreis', 'Mindestpreis ($)'], ['faktor_mittel', 'Faktor Schwierigkeit Mittel'], ['faktor_komplex', 'Faktor Schwierigkeit Komplex'], ['faktor_express', 'Faktor Express'], ['auslastung_min', 'Faktor bei leerer Warteschlange'], ['auslastung_max', 'Faktor bei voller Warteschlange'], ['kapazitaet', 'Warteschlange gilt als voll ab (Blöcke)'], ['bloecke_pro_tag', 'Blöcke pro Tag (für die Bauzeit)']],
             planung: [['gebuehr_klein', 'Planungsgebühr Klein ($)'], ['gebuehr_mittel', 'Planungsgebühr Mittel ($)'], ['gebuehr_gross', 'Planungsgebühr Groß ($)'], ['aenderung_gratis', 'Änderungen inklusive (Anzahl)'], ['aenderung_pauschale', 'Pauschale je weitere Änderung ($)']],
             zahlung: [['kura_topf', 'Name des Kura-Topfs (z. B. Imperiapot)', 'text'], ['kura_befehl', 'Befehl an den Kura-Bot', 'text'], ['kura_channel_id', 'Kanal-ID vom Kura-Log', 'text'], ['kura_befehl_channel_id', 'Kanal-ID für den Befehl (0 = im Kura-Log)', 'text'], ['pay_cb', 'CB für die Zahlung', 'text'], ['pay_befehl', 'Ingame-Befehl für den Kunden', 'text'], ['kura_auto', 'Zahlungen in diesen Topf automatisch bestätigen', 'check']],
-            discord: [['rolle_leitung_id', 'Rolle Bauleitung', 'rolle'], ['rolle_builder_id', 'Rolle Builder', 'rolle'], ['auftrag_channel_id', 'Bau-Aufträge', 'thread'], ['abgabe_channel_id', 'Bau-Abnahme', 'thread'], ['kategorie_id', 'Kategorie für Tickets', 'kategorie'], ['panel_channel_id', 'Panel für Kunden', 'thread']]
+            discord: [['rolle_leitung_id', 'Rollen der Bauleitung: dürfen Tickets sehen und bearbeiten (mehrere möglich)', 'rollen'], ['rolle_builder_id', 'Rolle Builder', 'rolle'], ['auftrag_channel_id', 'Bau-Aufträge', 'thread'], ['abgabe_channel_id', 'Bau-Abnahme', 'thread'], ['kategorie_id', 'Kategorie für Tickets', 'kategorie'], ['panel_channel_id', 'Panel für Kunden', 'thread']]
         };
         const luxA = () => bkArr(luxData.auftraege);
         const luxB = () => luxA().flatMap(a => bkArr(a.builder).map(b => ({ a, b })));
@@ -3189,12 +3295,12 @@
             const zahlt = ['zahlung', 'planzahlung'].includes(a.status), d = a.designer || {};
             if (a.status === 'pruefung' && luxData.settings) {
                 for (const [k, l] of [['klein', 'Klein'], ['mittel', 'Mittel'], ['gross', 'Groß']]) btn.push(`<button class="btn-success" onclick="luxAnnehmen(${a.id}, ${luxData.settings['gebuehr_' + k]})">✅ ${l} (${luxGeld(luxData.settings['gebuehr_' + k])})</button>`);
-                btn.push(`<button class="nur-kasse" onclick="luxAnnehmen(${a.id})">✅ Eigener Betrag</button><button class="btn-warning" onclick="luxAblehnen(${a.id})">Ablehnen</button>`);
+                btn.push(`<button class="r-preise" onclick="luxAnnehmen(${a.id})">✅ Eigener Betrag</button><button class="btn-warning" onclick="luxAblehnen(${a.id})">Ablehnen</button>`);
             }
-            if (zahlt) btn.push(`<button class="btn-success nur-kasse" onclick="luxAct('zahlung', ${a.id}, 'Ist das Geld wirklich eingegangen?')">💰 Zahlung bestätigen</button>`);
-            if (zahlt) btn.push(`<button class="btn-warning nur-kasse" onclick="luxAct('anfrage', ${a.id}, 'Neue Geldanfrage anfordern? Nur machen, wenn keine alte mehr offen ist.')">📨 Geldanfrage neu senden</button>`);
+            if (zahlt) btn.push(`<button class="btn-success r-geld" onclick="luxAct('zahlung', ${a.id}, 'Ist das Geld wirklich eingegangen?')">💰 Zahlung bestätigen</button>`);
+            if (zahlt) btn.push(`<button class="btn-warning r-geld" onclick="luxAct('anfrage', ${a.id}, 'Neue Geldanfrage anfordern? Nur machen, wenn keine alte mehr offen ist.')">📨 Geldanfrage neu senden</button>`);
             if (laeuft) btn.push(`<button class="btn-success" onclick="luxAct('abnehmen', ${a.id}, '${a.status === 'bau' ? 'Es sind noch nicht alle Blöcke erfasst. Trotzdem abnehmen?' : 'Auftrag abnehmen?'}')">🏁 Abnehmen</button>`);
-            if (!['pruefung', 'fertig', 'abgebrochen'].includes(a.status)) btn.push(`<button class="btn-danger nur-kasse" onclick="luxAct('abbrechen', ${a.id}, 'Auftrag wirklich abbrechen?${gestartet ? ' Die Rückzahlung musst du selbst machen.' : ''}')">Abbrechen</button>`);
+            if (!['pruefung', 'fertig', 'abgebrochen'].includes(a.status)) btn.push(`<button class="btn-danger r-loeschen" onclick="luxAct('abbrechen', ${a.id}, 'Auftrag wirklich abbrechen?${gestartet ? ' Die Rückzahlung musst du selbst machen.' : ''}')">Abbrechen</button>`);
             return `<div class="lux-card"><div class="lux-head"><div><h3>#${a.id} ${bkEsc(a.titel || 'Ohne Namen')} ${luxBadge(a)}${zahlt && LUX_ANFRAGE[a.anfrage] ? ` <span class="badge badge-${LUX_ANFRAGE[a.anfrage][1]}">${LUX_ANFRAGE[a.anfrage][0]}</span>` : ''}${zahlt && a.zahlung_erkannt ? ' <span class="badge badge-success">Kura: Zahlung gefunden</span>' : ''}</h3>
                 <div class="lux-sub">👤 ${bkEsc(a.kunde_name)} (${bkEsc(a.ingame || '–')}) · 📍 ${bkEsc(a.cb || '–')} · ${bkEsc(a.plot || '–')} · ${a.art === 'custom' ? '🎨 Custom-Build' : '📐 Schematic'}</div>
                 ${a.bloecke ? `<div class="lux-sub">${formatCoins(a.bloecke)} Blöcke · ${a.blockarten} Arten · ${bkEsc(a.schwierigkeit)} · ${bkEsc(a.masse)}${a.tempo === 'express' ? ' · ⚡ Express' : ''}${a.material ? ` · Material: ${a.material === 'lieferando' ? 'Lieferando' : 'vom Kunden'}` : ''}</div>` : ''}</div>
@@ -3236,10 +3342,10 @@
             add(st('zahlung') + st('planzahlung'), '💰 Offene Zahlungen', 'Warten auf den Kunden', "luxGoto('zahlung')");
             add(st('endkontrolle'), '🔎 Endkontrollen', 'Alle Blöcke sind gesetzt', "luxGoto('endkontrolle')");
             add(bau.filter(a => !bkArr(a.builder).length).length, '👷 Aufträge ohne Builder', 'Noch macht niemand mit', "luxGoto('bau')");
-            if (darfKasse()) add(pay('blockiert').length, '📦 Auszahlung blockiert', 'Material oder Designer klären', "luxSetPayTab('blockiert');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
-            if (darfKasse()) add(pay('offen').length, '💸 Löhne auszahlen', 'Abgenommen und bereit', "luxSetPayTab('offen');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
-            if (darfKasse()) add(pay('bucht').filter(r => r.b.unklar).length, '⚠️ Buchung prüfen', 'Kontostand ansehen und klären', "luxSetPayTab('bucht');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
-            const ls = darfKasse() ? luxData.settings : null;      // Einrichtung ist nichts für die Builderleitung
+            if (recht('auszahlungen')) add(pay('blockiert').length, '📦 Auszahlung blockiert', 'Material oder Designer klären', "luxSetPayTab('blockiert');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
+            if (recht('auszahlungen')) add(pay('offen').length, '💸 Löhne auszahlen', 'Abgenommen und bereit', "luxSetPayTab('offen');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
+            if (recht('auszahlungen')) add(pay('bucht').filter(r => r.b.unklar).length, '⚠️ Buchung prüfen', 'Kontostand ansehen und klären', "luxSetPayTab('bucht');document.querySelectorAll('#nav-imperia .nav-item')[4].click()");
+            const ls = recht('kalkulation') ? luxData.settings : null;      // Einrichtung nur für Leute mit Kalkulation
             if (ls && !luxData.server) add('!', '🤖 Bot auf den Imperia-Server einladen', 'Link unter Kalkulation', "document.querySelectorAll('#nav-imperia .nav-item')[5].click()");
             else if (ls && [ls.auftrag_channel_id, ls.abgabe_channel_id, ls.rolle_leitung_id].includes('0')) add('!', '🛠️ Server einrichten', 'Ein Klick unter Kalkulation', "document.querySelectorAll('#nav-imperia .nav-item')[5].click()");
             if (ls && !luxData.kura_ok) add('!', '💳 Kein Zugriff auf den Kura-Log', 'Bot dort einladen, Link unter Kalkulation', "document.querySelectorAll('#nav-imperia .nav-item')[5].click()");
@@ -3291,6 +3397,10 @@
                 const id = 'lux-s-' + k;
                 if (t === 'check') return `<div class="checkbox-row"><label><input type="checkbox" id="${id}" ${s[k] ? 'checked' : ''}> ${l}</label></div>`;
                 if (t === 'thread') return `<div><label for="${id}">${l}</label><select id="${id}" class="search-bar"><option value="0">– nicht gesetzt –</option>${opt(ch.filter(c => c.typ !== 'kategorie'), s[k])}</select></div>`;
+                if (t === 'rollen') {
+                    const an = String(s[k] || '').split(',');
+                    return `<div style="grid-column:1/-1;flex-basis:100%"><label id="${id}-l">${l}</label><div id="${id}" class="rollen-wahl" role="group" aria-labelledby="${id}-l">${bkArr(luxData.rollen).map(r => `<label><input type="checkbox" value="${r.id}" ${an.includes(r.id) ? 'checked' : ''}> @${bkEsc(r.name)}</label>`).join('') || 'Noch keine Rollen vom Bot erhalten.'}</div></div>`;
+                }
                 if (t === 'rolle') return `<div><label for="${id}">${l}</label><select id="${id}" class="search-bar"><option value="0">– nicht gesetzt –</option>${bkArr(luxData.rollen).map(r => `<option value="${r.id}" ${r.id === s[k] ? 'selected' : ''}>@${bkEsc(r.name)}</option>`).join('')}</select></div>`;
                 if (t === 'kategorie') return `<div><label for="${id}">${l}</label><select id="${id}" class="search-bar"><option value="0">Wie der Panel-Kanal</option>${opt(ch.filter(c => c.typ === 'kategorie'), s[k])}</select></div>`;
                 return `<div><label for="${id}">${l}</label><input id="${id}" class="search-bar" ${t === 'text' ? 'maxlength="100"' : 'type="number" min="0" step="any"'} value="${bkEsc(s[k])}" oninput="luxBeispiel()"></div>`;
@@ -3310,6 +3420,11 @@
             for (const [k, , t] of Object.values(LUX_FELDER).flat()) {
                 const e = bkEl('lux-s-' + k);
                 if (t === 'check') settings[k] = e.checked;
+                else if (t === 'rollen') {
+                    const an = [...e.querySelectorAll('input:checked')].map(x => x.value);
+                    if (an.length > 10) return alert('Höchstens 10 Rollen für die Bauleitung.');
+                    settings[k] = an.join(',') || '0';
+                }
                 else if (t) settings[k] = e.value.trim();
                 else { const z = parseFloat(e.value); if (isNaN(z) || z < 0) return alert('Bitte alle Zahlen gültig ausfüllen.'); settings[k] = z; }
             }
@@ -3347,30 +3462,144 @@
         });
 
         // ========== TEAM & RECHTE ==========
-        let tmData = {};
-        const TM_ROLLE = { admin: '👑 Admin', orga: '⚔️ Orga', bauleitung: '🏗️ Builderleitung' };
-        const tmCmd = (action, extra = {}) => push(ref(db, 'dashboard_commands'), { action, timestamp: Date.now(), ...extra });
-        window.tmAct = (action, i, frage) => {
-            const p = bkArr(tmData.personen)[i];
-            if (p && confirm(frage.replace('NAME', p.name))) tmCmd(action, { user_id: p.user_id, rolle: p.rolle });
-        };
-        window.renderTeam = () => {
-            const ps = bkArr(tmData.personen), namen = Object.fromEntries(ps.map(p => [p.user_id, p.name]));
-            const badge = (art, t) => `<span class="badge badge-${art}">${t}</span>`;
-            bkEl('tm-personen').innerHTML = ps.map((p, i) => {
-                const chef = p.rolle === 'admin', b = [];
-                if (!chef) b.push(p.frei ? `<button class="btn-warning" onclick="tmAct('team_sperren', ${i}, 'NAME den Zugang entziehen?')">Sperren</button>`
-                    : `<button class="btn-success" onclick="tmAct('team_frei', ${i}, 'NAME als ${TM_ROLLE[p.rolle]} freischalten?')">✅ Freischalten</button><button class="btn-danger" onclick="tmAct('team_loeschen', ${i}, 'NAME aus der Liste löschen?')">🗑️</button>`);
-                if (p.online && !chef) b.push(`<button onclick="tmAct('team_abmelden', ${i}, 'NAME jetzt abmelden?')">Abmelden</button>`);
-                if (p.app) b.push(`<button onclick="tmAct('team_reset', ${i}, '${chef ? 'Deine eigene Authenticator-App zurücksetzen? Du wirst abgemeldet und bekommst mit /dashboard einen neuen QR-Code.' : 'Authenticator-App von NAME zurücksetzen? Beim nächsten /dashboard gibt es einen neuen QR-Code.'}')">📱 Zurücksetzen</button>`);
-                return `<tr><td><b>${bkEsc(p.name)}</b></td><td>${TM_ROLLE[p.rolle] || bkEsc(p.rolle)}</td><td>${chef ? badge('success', 'immer') : p.frei ? badge('success', 'frei') : badge('warning', 'nicht frei')}${p.gesperrt ? ' ' + badge('danger', '15 Min. gesperrt') : ''}</td><td>${p.app ? '✅ eingerichtet' : '– noch nicht'}</td><td>${p.online ? '🟢 seit ' + new Date(p.online.seit * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–'}</td><td><div class="row-actions" style="flex-wrap:wrap">${b.join('')}</div></td></tr>`;
-            }).join('');
-            const q = bkEl('tm-search').value.toLowerCase();
-            const text = t => String(t).replace(/\d{17,20}/g, id => namen[id] || currentBank.users[id]?.name || id);
-            bkEl('tm-log').innerHTML = bkArr(tmData.log).map(l => ({ ...l, text: text(l.text) })).filter(l => `${l.name} ${l.text}`.toLowerCase().includes(q))
-                .map(l => `<div class="log-row"><div><b>${bkEsc(l.name)}</b> <span style="color:var(--text-muted);font-size:.8em">${bkEsc(TM_ROLLE[l.rolle] || l.rolle)}</span><br><span style="font-size:.9em;overflow-wrap:anywhere">${bkEsc(l.text)}</span></div><span style="color:var(--text-muted);font-size:.8em;white-space:nowrap">${new Date(l.ts * 1000).toLocaleString('de-DE')}</span></div>`).join('') || '<p class="empty-state">Keine Einträge.</p>';
-        };
-        onValue(ref(db, 'dashboard_admin'), snap => { tmData = snap.val() || {}; renderTeam(); }, () => ich.rolle === 'admin');
+        (() => {
+            const STUFE = ['Aus', 'Sehen', 'Bearbeiten'], ROLLE = { admin: '👑 Admin', orga: '⚔️ Orga', bauleitung: '🏗️ Builderleitung' };
+            const HEIKEL = [['geld', 'Geld auszahlen', 'Bank, Gehalt, Lucky Drops, Creator-Guthaben, Imperia-Löhne und Zahlungen bestätigen'], ['preise', 'Preise ändern', 'Kalkulation, Gebühren, eigene Beträge, Bank- und Gehaltseinstellungen'], ['loeschen', 'Löschen', 'Bestellungen, Bewerbungen, Creators, Konten, Rabattcodes, Lager und Aufträge abbrechen']];
+            const ALLE = { ...TR.allgemein, ...TR.imperia }, NAME = { ...ALLE, ...Object.fromEntries(HEIKEL) };
+            const view = bkEl('view-team'), dlg = bkEl('tr-dlg');
+            let daten = {}, tab = 'personen', wahl = null, vWahl = 'orga', suche = '', logSuche = '', E = null, wartet = 0, ja = null;
+            const kopie = x => JSON.parse(JSON.stringify(x)), id = p => p.user_id + ':' + p.rolle;
+            const personen = () => bkArr(daten.personen), vorlagen = () => daten.vorlagen || {};
+            const cmd = (action, extra = {}) => push(ref(db, 'dashboard_commands'), { action, timestamp: Date.now(), ...extra }).catch(() => {});
+            // E ist die Fassung, die gerade bearbeitet wird: eine Person (rechte = Ausnahmen von der Vorlage) oder eine Vorlage (r)
+            const original = () => {
+                if (tab === 'vorlagen') return vorlagen()[vWahl] ? { r: vorlagen()[vWahl] } : null;
+                const p = personen().find(p => id(p) === wahl);
+                return p && { ...p, rechte: p.rechte || {}, tage: '' };
+            };
+            const laden = () => { const o = original(); E = o ? kopie(o) : null; };
+            const wirksam = x => x.r || { ...vorlagen()[x.vorlage], ...x.rechte };
+            const setze = (k, w) => { if (E.r) E.r[k] = w; else if (vorlagen()[E.vorlage]?.[k] === w) delete E.rechte[k]; else E.rechte[k] = w; };
+            const TAGE = { 0: 'Unbegrenzt', 1: '24 Stunden ab jetzt', 7: '7 Tage ab jetzt', 30: '30 Tage ab jetzt' };
+            const zeit = ts => new Date(ts * 1000).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+
+            function unterschied() {
+                const o = original();
+                if (!E || !o || tab === 'protokoll' || E.rolle === 'admin') return [];
+                const a = wirksam(o), b = wirksam(E), r = [];
+                if (!E.r && o.vorlage !== E.vorlage) r.push(['', 'Vorlage: ' + ROLLE[E.vorlage]]);
+                if (!E.r && E.tage !== '') r.push(['', 'Gültig: ' + TAGE[E.tage]]);
+                Object.keys(NAME).filter(k => Number(a[k] || 0) !== Number(b[k] || 0)).forEach(k => {
+                    const auf = Number(b[k] || 0) > Number(a[k] || 0);
+                    r.push([auf ? 'plus' : 'minus', `${auf ? '+' : '−'} ${NAME[k]}${k in ALLE ? ': ' + STUFE[b[k] || 0] : ''}`]);
+                });
+                return r;
+            }
+
+            function editor() {
+                const r = wirksam(E), abw = k => !E.r && k in E.rechte ? `<button class="tr-abw" data-zur="${k}">abweichend, zurücksetzen</button>` : '';
+                const zeile = ([k, n]) => `<div class="tr-recht"><span>${n}${abw(k)}</span><span class="tr-stufen" role="group" aria-label="${n}">${STUFE.slice(0, TR.nurSehen.includes(k) ? 2 : 3).map((s, i) => `<button data-k="${k}" data-s="${i}" aria-pressed="${(r[k] || 0) === i}">${s}</button>`).join('')}</span></div>`;
+                const block = (g, t) => `<div class="tr-glas"><div class="tr-titel"><h3>${t}</h3><div>${['Alles aus', 'Alles sehen', 'Alles bearbeiten'].map((s, i) => `<button class="tr-link" data-g="${g}" data-a="${i}">${s}</button>`).join('')}</div></div>${Object.entries(TR[g]).map(zeile).join('')}</div>`;
+                const sicht = Object.entries(ALLE).filter(([k]) => r[k]);
+                return block('allgemein', 'Profil Allgemein') + block('imperia', 'Profil Imperia') +
+                    `<div class="tr-glas"><h3>Heikle Rechte</h3><p class="tr-leise" style="margin:0 0 6px">Gelten nur in Bereichen, die auf „Bearbeiten“ stehen.</p>${HEIKEL.map(([k, n, t]) => `<div class="tr-recht"><span>${n}${abw(k)}<br><span class="tr-leise">${t}</span></span><input type="checkbox" class="tr-schalter" data-h="${k}" aria-label="${n}" ${r[k] ? 'checked' : ''}></div>`).join('')}</div>
+                    <div class="tr-glas"><h3>${E.r ? 'Diese Reiter sieht man mit der Vorlage' : `Diese Reiter sieht ${bkEsc(E.name)}`}</h3><div class="tr-sicht">${sicht.map(x => `<span>${x[1]}</span>`).join('') || '<span>Keine</span>'}</div></div>`;
+            }
+
+            function seitePersonen() {
+                const f = personen().filter(p => String(p.name).toLowerCase().includes(suche));
+                const gruppen = [['Admin', f.filter(p => p.rolle === 'admin')], ['Wartet auf dich', f.filter(p => p.neu)], ['Hat Zugang', f.filter(p => p.rolle !== 'admin' && p.frei)], ['Kein Zugang', f.filter(p => !p.frei && !p.neu)]];
+                const kopf = p => `<span class="tr-kopf ${p.online ? 'tr-an' : ''}">${bkEsc([...String(p.name)][0] || '?')}</span>`;
+                const unter = p => p.neu ? 'möchte Zugang' : p.abgelaufen ? 'Zugang abgelaufen' : ROLLE[p.vorlage || p.rolle] + (Object.keys(p.rechte || {}).length ? ', angepasst' : '') + (p.gesperrt ? ', 15 Min. gesperrt' : '');
+                const liste = gruppen.filter(g => g[1].length).map(([t, ps]) => `<div class="tr-gruppe">${t}${t === 'Admin' ? '' : ` (${ps.length})`}</div>` + ps.map(p => `<button class="tr-person ${!p.frei && !p.neu ? 'tr-aus' : ''}" data-p="${bkEsc(id(p))}" aria-current="${id(p) === wahl}">${kopf(p)}<div>${bkEsc(p.name)}<br><small class="${p.neu ? 'tr-warte' : ''}">${unter(p)}</small></div></button>`).join('')).join('') || '<p class="tr-leise">Niemand gefunden.</p>';
+                const p = original();
+                let d = '<div class="tr-glas"><p class="tr-leise" style="margin:0">Wähle eine Person aus der Liste.</p></div>';
+                if (p && E) {
+                    const chef = p.rolle === 'admin';
+                    const status = `${p.online ? 'Online seit ' + zeit(p.online.seit) : 'Offline'}, Authenticator ${p.app ? 'eingerichtet' : 'noch nicht eingerichtet'}`;
+                    const knopf = chef ? '' : p.frei ? '<button class="tr-btn weg" data-x="sperren">Zugang sperren</button>' : `<button class="tr-btn ok" data-x="frei">${p.neu ? 'Zugang freischalten' : 'Wieder freischalten'}</button>`;
+                    const gilt = p.bis ? (p.abgelaufen ? 'Abgelaufen am ' : 'Bis ') + zeit(p.bis) : 'Unbegrenzt';
+                    d = `<div class="tr-glas"><div class="tr-oben"><div>${kopf(p)}<div style="display:block"><h2>${bkEsc(p.name)}</h2><span class="tr-leise">${status}</span></div></div>${knopf}</div>${chef ? '<p class="tr-leise" style="margin:14px 0 0">Du hast immer alle Rechte. Diese Seite siehst nur du.</p>' :
+                        `<div class="tr-opt"><label>Vorlage<select id="tr-vorl">${Object.keys(vorlagen()).map(k => `<option value="${k}" ${k === E.vorlage ? 'selected' : ''}>${ROLLE[k]}</option>`).join('')}</select></label><label>Gültig<select id="tr-zeit"><option value="">${gilt}</option>${Object.entries(TAGE).filter(([k]) => k !== '0' || p.bis).map(([k, t]) => `<option value="${k}" ${k === E.tage ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`}</div>${chef ? '' : editor()}
+                        <div class="tr-glas"><h3>Konto</h3><div class="tr-konto">${p.online && !chef ? '<button class="tr-btn" data-x="raus">Jetzt abmelden</button>' : ''}${p.app ? '<button class="tr-btn" data-x="app">Authenticator zurücksetzen</button>' : ''}${chef ? '' : '<button class="tr-btn weg" data-x="weg">Aus dem Team entfernen</button>'}</div></div>`;
+                }
+                return `<div class="tr-zwei"><section class="tr-glas" aria-label="Personen"><input class="tr-suche" id="tr-suche" placeholder="Person suchen" aria-label="Person suchen" value="${bkEsc(suche)}">${liste}</section><section>${d}</section></div>`;
+            }
+
+            function seiteProtokoll() {
+                const namen = Object.fromEntries(personen().map(p => [p.user_id, p.name]));
+                const zeilen = bkArr(daten.log).map(l => ({ ...l, text: String(l.text).replace(/\d{17,20}/g, x => namen[x] || currentBank.users[x]?.name || x) })).filter(l => `${l.name} ${l.text}`.toLowerCase().includes(logSuche));
+                return `<div class="tr-glas"><input class="tr-suche" id="tr-logsuche" placeholder="Nach Name oder Aktion suchen" aria-label="Protokoll durchsuchen" value="${bkEsc(logSuche)}">${zeilen.map(l => `<div class="tr-log"><span class="tr-leise">${zeit(l.ts)}</span><span><b>${bkEsc(l.name)}</b> <span class="tr-leise">${ROLLE[l.rolle] || ''}</span><br>${bkEsc(l.text)}</span></div>`).join('') || '<p class="tr-leise">Keine Einträge.</p>'}</div>`;
+            }
+
+            function zeige() {
+                if (!wahl) { wahl = (personen().find(p => p.neu) || personen().find(p => p.rolle !== 'admin') || personen()[0] || null) && id(personen().find(p => p.neu) || personen().find(p => p.rolle !== 'admin') || personen()[0]); laden(); }
+                const f = document.activeElement, fid = f?.id, cur = ['tr-suche', 'tr-logsuche'].includes(fid) ? f.selectionStart : null;
+                view.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
+                bkEl('tr-inhalt').innerHTML = tab === 'personen' ? seitePersonen() : tab === 'protokoll' ? seiteProtokoll() : !E ? '' :
+                    `<div class="tr-glas"><div class="tr-opt" style="margin:0"><label>Vorlage bearbeiten<select id="tr-vwahl">${Object.keys(vorlagen()).map(k => `<option value="${k}" ${k === vWahl ? 'selected' : ''}>${ROLLE[k]}</option>`).join('')}</select></label></div><p class="tr-leise" style="margin:12px 0 0">Änderungen gelten sofort für alle mit dieser Vorlage (${personen().filter(p => p.vorlage === vWahl).length}). Einzeln angepasste Rechte bleiben, wie sie sind.</p></div>${editor()}`;
+                if (cur !== null) { const n = bkEl(fid); if (n) { n.focus(); n.setSelectionRange(cur, cur); } }
+                leiste();
+            }
+            function leiste() {
+                const u = unterschied(), m = u.slice(0, 6);
+                bkEl('tr-leiste').classList.toggle('hidden', !u.length);
+                bkEl('tr-speichern').disabled = !!wartet;
+                bkEl('tr-aend').innerHTML = wartet ? '⏳ Wird gespeichert...' : `<b>${u.length} ${u.length === 1 ? 'Änderung' : 'Änderungen'}</b>` + m.map(([c, t]) => `<span class="${c}">${t}</span>`).join('') + (u.length > 6 ? `<span class="tr-leise">und ${u.length - 6} weitere</span>` : '');
+            }
+            const frage = (t, k, f) => { bkEl('tr-dlg-t').textContent = t; bkEl('tr-dlg-j').textContent = k; ja = f; dlg.showModal(); };
+            const wechsel = f => { const los = () => { f(); laden(); zeige(); }; unterschied().length && !wartet ? frage('Du hast ungespeicherte Änderungen. Wirklich verwerfen?', 'Verwerfen', los) : los(); };
+            // Nach dem Senden warten, bis der Bot den neuen Stand zurückmeldet
+            function warten() {
+                clearTimeout(wartet);
+                wartet = setTimeout(() => { wartet = 0; zeige(); alert('Der Bot hat noch nicht geantwortet. Läuft der hvnt-Bot?'); }, 20000);
+                leiste();
+            }
+            const fertig = () => { clearTimeout(wartet); wartet = 0; laden(); };
+            const person = frei => ({ user_id: E.user_id, rolle: E.rolle, vorlage: E.vorlage, rechte: E.rechte, ...(E.tage !== '' ? { tage: Number(E.tage) } : {}), ...(frei ? { frei: true } : {}) });
+
+            bkEl('tr-dlg-n').onclick = () => { dlg.close(); zeige(); };
+            bkEl('tr-dlg-j').onclick = () => { dlg.close(); ja(); };
+            bkEl('tr-verwerfen').onclick = () => { laden(); zeige(); };
+            bkEl('tr-speichern').onclick = () => { E.r ? cmd('team_vorlage', { vorlage: vWahl, rechte: E.r }) : cmd('team_speichern', person()); warten(); };
+            view.addEventListener('click', e => {
+                const b = e.target.closest('button'), t = b?.dataset;
+                if (!b) return;
+                if (t.t) return wechsel(() => { tab = t.t; });
+                if (t.p) return wechsel(() => { wahl = t.p; });
+                if (t.zur) { delete E.rechte[t.zur]; return zeige(); }
+                if (t.k) { setze(t.k, Number(t.s)); zeige(); view.querySelector(`[data-k="${t.k}"][data-s="${t.s}"]`)?.focus(); return; }
+                if (t.g) { Object.keys(TR[t.g]).forEach(k => setze(k, TR.nurSehen.includes(k) ? Math.min(Number(t.a), 1) : Number(t.a))); return zeige(); }
+                if (!t.x) return;
+                const p = original(), ziel = { user_id: p.user_id, rolle: p.rolle };
+                if (t.x === 'frei') { cmd('team_speichern', person(true)); return warten(); }
+                const [text, knopf, action] = {
+                    sperren: [`${p.name} den Zugang sperren? Die Rechte bleiben gespeichert, falls du später wieder freischaltest.`, 'Sperren', 'team_sperren'],
+                    raus: [`${p.name} jetzt abmelden? Danach ist ein neuer Login mit Code nötig.`, 'Abmelden', 'team_abmelden'],
+                    app: [p.rolle === 'admin' ? 'Deine eigene Authenticator-App zurücksetzen? Du wirst abgemeldet und bekommst mit /dashboard einen neuen QR-Code.' : `Authenticator von ${p.name} zurücksetzen? Beim nächsten /dashboard gibt es einen neuen QR-Code.`, 'Zurücksetzen', 'team_reset'],
+                    weg: [`${p.name} aus dem Team entfernen? Alle angepassten Rechte gehen verloren. Mit /dashboard kann ${p.name} neu anfragen.`, 'Entfernen', 'team_loeschen']
+                }[t.x];
+                frage(text, knopf, () => { cmd(action, ziel); warten(); });
+            });
+            view.addEventListener('change', e => {
+                const t = e.target;
+                if (t.dataset.h) { setze(t.dataset.h, t.checked); zeige(); view.querySelector(`[data-h="${t.dataset.h}"]`)?.focus(); }
+                if (t.id === 'tr-vorl') { E.vorlage = t.value; E.rechte = {}; zeige(); }
+                if (t.id === 'tr-zeit') { E.tage = t.value; leiste(); }
+                if (t.id === 'tr-vwahl') { const w = t.value; wechsel(() => { vWahl = w; }); }
+            });
+            view.addEventListener('input', e => {
+                if (e.target.id === 'tr-suche') { suche = e.target.value.toLowerCase(); zeige(); }
+                if (e.target.id === 'tr-logsuche') { logSuche = e.target.value.toLowerCase(); zeige(); }
+            });
+            onValue(ref(db, 'dashboard_admin'), snap => {
+                const offen = unterschied().length && !wartet;
+                daten = snap.val() || {};
+                if (wartet) fertig(); else if (!offen) laden();
+                if (wahl && !personen().some(p => id(p) === wahl)) { wahl = null; }
+                if (!dlg.open) zeige();
+            }, () => ich.rolle === 'admin');
+        })();
     </script>
 </body>
 </html>
