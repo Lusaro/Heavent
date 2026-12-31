@@ -1621,7 +1621,14 @@
         async function starten(user) {
             const c = (await user.getIdTokenResult()).claims;
             if (!c.sid || c.bis < Date.now()) { await signOut(auth); return fehler('Deine Anmeldung ist abgelaufen. ' + NEU); }
-            const ende = async text => { if (ich) ich.weg = true; await signOut(auth).catch(() => {}); fehler(text); };
+            const ende = async text => {
+                if (ich) ich.weg = true;
+                // Alle Tabs teilen sich eine Anmeldung. Hat sich ein anderer Tab neu angemeldet, darf dieser hier sie nicht beenden.
+                const jetzt = auth.currentUser ? (await auth.currentUser.getIdTokenResult().catch(() => null))?.claims.sid : null;
+                if (jetzt && jetzt !== c.sid) return fehler('Du hast dich in einem anderen Tab neu angemeldet. Mach dort weiter oder lade diese Seite neu.');
+                await signOut(auth).catch(() => {});
+                fehler(text);
+            };
             let laeuft = false;
             fbOnValue(ref(db, 'sitzungen/' + c.sid), snap => {
                 if (ich?.weg) return;
